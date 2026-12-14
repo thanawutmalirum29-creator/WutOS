@@ -60,9 +60,9 @@
     <string name="tools_copy_here">Copy here</string>
     <string name="tools_need_move">Select a different writable folder on the same storage provider.</string>
     <string name="tools_need_copy">Select a different writable folder.</string>
-    <string name="tools_limit">Showing up to %1$d items. Type a name to search the whole folder.</string>
+    <string name="tools_limit">This list stops at %1$d. Search by name to check the whole folder.</string>
     <string name="tools_match_count">Matching items · %1$d</string>
-    <string name="tools_match_limit">Showing the first %1$d matches. Narrow your search to find more.</string>
+    <string name="tools_match_limit">Results limited to %1$d. Try a more specific name.</string>
     <string name="tools_searching">Searching this folder… Clear the search to stop.</string>
     <string name="tools_search_error">Could not finish searching. Choose the folder again or change your search.</string>
     <string name="tools_search">Search this folder</string>
