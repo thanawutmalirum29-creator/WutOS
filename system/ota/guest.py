@@ -15,6 +15,24 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 
+def installation(package, dump):
+    # Only the active package for user 0. Exclude shared UID and hidden system package sections.
+    sections = re.findall(r"(?ms)^Packages:\n(.*?)(?=^\S|\Z)", dump)
+    check(len(sections) == 1, "Missing active packages")
+    blocks = re.findall(r"(?ms)^  Package \[" + re.escape(package)
+                        + r"\] \([0-9a-f]+\):\n(.*?)(?=^  Package \[|\Z)", sections[0])
+    check(len(blocks) == 1, "Missing or duplicate Wut package")
+    ids = re.findall(r"(?m)^    appId=([1-9]\d*)$", blocks[0])
+    users = re.findall(r"(?ms)^    User 0: ([^\n]+)\n((?:      [^\n]*\n?)*)", blocks[0])
+    check(len(ids) == 1 and len(users) == 1, "Missing Wut installation")
+    state, details = users[0]
+    inodes = re.findall(r"\bdeDataInode=([1-9]\d*)\b", state)
+    times = re.findall(r"(?m)^      firstInstallTime=(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)$", details)
+    check("installed=true" in state.split() and len(inodes) == 1 and len(times) == 1,
+          "Incomplete Wut installation evidence")
+    return digest("\n".join((package, ids[0], inodes[0], times[0])))
+
+
 def read_guest(shell):
     def prop(name):
         return shell("getprop", name)
@@ -41,8 +59,11 @@ def read_guest(shell):
           and fingerprint.endswith(":userdebug/test-keys"), "Unexpected guest fingerprint")
     boot = shell("cat", "/proc/sys/kernel/random/boot_id")
     check(re.fullmatch(r"[a-f0-9-]{36}", boot), "Missing boot identity")
+    apps = {pkg: installation(pkg, shell("dumpsys", "package", pkg))
+            for pkg in ("dev.wut.os", "dev.wut.browser")}
     return dict(slot=slot, boot=digest(boot), fingerprint=fingerprint, avb=prop("ro.boot.verifiedbootstate"),
-                timestamp=int(prop("ro.build.date.utc")), patch=prop("ro.build.version.security_patch"))
+                timestamp=int(prop("ro.build.date.utc")), patch=prop("ro.build.version.security_patch"),
+                apps=apps)
 
 
 def evaluate(source, current, metadata):
@@ -59,6 +80,7 @@ def evaluate(source, current, metadata):
         check(current["slot"] != source["slot"] and current["boot"] != source["boot"],
               "No reboot into the other slot")
         check(current["avb"] == source["avb"], "Verified boot state changed")
+        check(current["apps"] == source["apps"], "Wut installation or data directory changed")
         check(current["fingerprint"] == target and current["timestamp"] == int(metadata["post-timestamp"])
               and current["patch"] == metadata["post-security-patch-level"], "Wrong running target")
 
@@ -75,7 +97,7 @@ def check_transition(phase, record, serial, evidence, metadata, shell):
         saved = json.loads(record.read_text(encoding="utf-8"))
         check(saved["binding"] == binding, "Serial or verified OTA record changed")
         evaluate(saved["source"], read_guest(shell), metadata)
-        print("Verified target fingerprint, reboot, alternate successful slot and completed merge.")
+        print("Verified target, reboot, alternate successful slot, merge and Wut installation identities.")
 
 
 def main():

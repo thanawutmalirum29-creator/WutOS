@@ -26,7 +26,7 @@ def settings_task(dump):
     return ids[0]
 
 
-def exercise(shell, ui):
+def require_guest(shell):
     for name, value in (("ro.product.name", "wutos_cf_x86_64_phone"), ("ro.hardware", "cutf_cvm"),
                         ("ro.hardware.virtual_device", "1"), ("ro.build.type", "userdebug"),
                         ("ro.build.version.sdk", "37"), ("sys.boot_completed", "1")):
@@ -35,6 +35,10 @@ def exercise(shell, ui):
           "Expected user 0 and enforcing SELinux")
     check(shell("pm", "path", TASKS) == "package:/system_ext/app/WutTasks/WutTasks.apk",
           "Expected the built-in task manager")
+
+
+def exercise(shell, ui):
+    require_guest(shell)
     ui.home()
     ui.wait_for("Open all apps", required="Wut Recents")
     # An explicit external launch without Home as the result recipient must finish immediately.

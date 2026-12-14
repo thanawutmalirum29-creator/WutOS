@@ -34,6 +34,14 @@ class Transition(unittest.TestCase):
         for slot in "01":
             self.responses["bootctl is-slot-marked-successful " + slot] = "1"
             self.responses["bootctl is-slot-bootable " + slot] = "1"
+        for i, package in enumerate(("dev.wut.os", "dev.wut.browser")):
+            self.responses["dumpsys package " + package] = (
+                f"Packages:\n  Package [{package}] (3ba5c):\n    appId={10150 + i}\n"
+                f"    User 0: ceDataInode=0 deDataInode={41023 + i} installed=true hidden=false\n"
+                "      firstInstallTime=2026-12-12 14:25:31\n"
+                "    User 10: ceDataInode=0 deDataInode=50320 installed=true\n"
+                "      firstInstallTime=2026-12-13 12:00:00\n"
+                "Shared users:\n    appId=1000\n")
 
     def shell(self, *args):
         return self.responses[" ".join(args)]
@@ -88,6 +96,24 @@ class Transition(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.run_check("after")
             self.responses[key] = original
+
+    def test_installation_evidence(self):
+        self.run_check("before")
+        record = self.record.read_text(encoding="utf-8")
+        for value in ("10150", "41023", "14:25:31", "firstInstallTime"):
+            self.assertNotIn(value, record)
+        self.switched()
+        for pkg in ("dev.wut.os", "dev.wut.browser"):
+            cmd = "dumpsys package " + pkg
+            original = self.responses[cmd]
+            for old, new in (("appId=1015", "appId=1016"), ("14:25:31", "15:25:31"),
+                             ("deDataInode=4102", "deDataInode=4402"), ("installed=true", "installed=false"),
+                             (pkg, "wrong.app"), ("User 0:", "User 15:"), ("Packages:", "Unknown:")):
+                self.responses[cmd] = original.replace(old, new)
+                with self.subTest(pkg=pkg, change=old), self.assertRaises(ValueError):
+                    self.run_check("after")
+            self.responses[cmd] = original.replace("50320", "50700").replace("ceDataInode=0", "ceDataInode=33")
+        self.run_check("after")
 
 
 if __name__ == "__main__":

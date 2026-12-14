@@ -26,3 +26,21 @@ jobs:
           bash system/tests/compile_recents.sh
       - name: Apply and reverse the Wut SystemUI and IME patches on pinned AOSP sources
         run: bash system/tests/check_patches.sh
+  stock-android-17:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build the test APK and prepare the emulator
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'platforms;android-36' 'build-tools;36.0.0' 'emulator'
+          sudo chown "$USER" /dev/kvm
+          bash scripts/build.sh
+      - name: Verify the APK Recents boundary and controls on stock Android 17
+        run: bash system/tests/task_probe/avd.sh

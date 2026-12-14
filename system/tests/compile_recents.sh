@@ -22,3 +22,4 @@ jar cf "$d/tasks.jar" -C "$d/classes" .
 "$bt/d8" --min-api 36 --lib "$jar_path" --output "$d" "$d/tasks.jar"
 test -s "$d/classes.dex"
 echo 'WutTasks resources, Android 17 API compilation and DEX passed. Soong and guest checks are separate.'
+bash system/tests/task_probe/run.sh --build-only
