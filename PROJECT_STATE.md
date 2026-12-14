@@ -1,5 +1,11 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## รับช่วงหลัง PR 10 · ตรวจการลงนาม
+
+ฐาน WutOS `bd4cbce` และ Wut Browser `f38df59` ไม่มี PR เปิดอยู่เมื่อรับช่วง ไฟล์สาธารณะมีเฉพาะ Alpha 1 และ Developer Preview 1 ส่วน API รุ่น Stable ของ WutOS คืน 404 ชื่อไฟล์ใน Git และตัวแปรของเครื่องไม่พบกุญแจ GitHub Environments คืน 0 รายการ ส่วน Secrets และ Variables ระดับคลังอ่านชื่อไม่ได้ (403) **ยังไม่ยืนยันว่าไม่มีสำเนาอื่น** จึงไม่สร้างกุญแจถาวรและไม่เผยแพร่ Stable
+
+เพิ่ม `scripts/release-key.py audit` และตรวจซ้ำก่อน `create` พร้อม [ขั้นตอนสำหรับเจ้าของ](docs/signing.md) ทดสอบจำลอง 9 กรณีด้วย `python3 -m unittest discover -s tests/release -p 'test_release_key.py'` ผ่านเมื่อใช้ TMPDIR=/dev/shm นอก Git ตรวจจริงด้วย audit หยุดเมื่อ GitHub ปฏิเสธสิทธิ์ ไม่มีการส่งหรือเขียนค่าใด ตรวจ Wut Keyboard 1.0.0 ข้ามสองคลังและ `scripts/browser-release.py` ผ่านกับ Browser 0.2.0 code 11 ใบรับรองและแฮชตรงเดิม
+
 ## เริ่มพัฒนา 0.2.0 · versionCode 3
 
 APK ที่แจกให้ดาวน์โหลดยังเป็น **0.1.1 Developer Preview 1** ดู SHA-256 ด้านล่าง รหัส 0.2.0 ใน WutOS หมายถึงซอร์สระหว่างพัฒนา ส่วน Wut Browser 0.2.0 คือรุ่นเสถียรที่ต้นทางเผยแพร่แล้ว
