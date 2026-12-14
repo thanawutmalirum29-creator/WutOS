@@ -80,8 +80,12 @@ def exercise(apk):
     if b"Success" not in adb("install", "-r", apk, timeout=max(120, TIMEOUT)):
         raise RuntimeError("APK installation failed")
     home()
-    if b"dev.wut.os/.WutKeyboard" not in adb("shell", "ime", "list", "-a", "-s"):
-        raise RuntimeError("Wut Keyboard was not registered by Android")
+    # The input method service refreshes asynchronously after the package broadcast.
+    deadline = time.monotonic() + TIMEOUT
+    while b"dev.wut.os/.WutKeyboard" not in adb("shell", "ime", "list", "-a", "-s").splitlines():
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Wut Keyboard was not registered by Android")
+        time.sleep(0.5)
     drawer = wait_for("Explore Wut Home", "Open all apps")
     if "Explore Wut Home" in labels(drawer):
         tap(drawer)
