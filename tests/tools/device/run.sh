@@ -27,7 +27,7 @@ fi
     -A "$tmp/assets" -0 apk --custom-package dev.wut.os --java "$tmp/gen" -o "$tmp/test.apk" "$tmp/res.zip"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:all,-options,-deprecation \
     -bootclasspath "$api" -classpath "$bt/core-lambda-stubs.jar" -d "$tmp/classes" \
-    "$src"/{Ui,Tide,ToolsPolicy,SafStorage,FilesActivity,PerformanceActivity,Update*}.java \
+    "$src"/{Ui,Navigation,Tide,ToolsPolicy,HomeModel,BackupActivity,BackupStore,SettingsBackup,SafStorage,FilesActivity,PerformanceActivity,Update*}.java \
     "$tmp/gen/dev/wut/os/R.java" "$testdir"/*.java
 jar cf "$tmp/classes.jar" -C "$tmp/classes" .
 "$bt/d8" --min-api 26 --lib "$api" --output "$tmp" "$tmp/classes.jar"

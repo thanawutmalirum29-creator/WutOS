@@ -1,12 +1,20 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
+ตรวจงาน android ที่ HEAD ใหม่ก่อนรันซ้ำ ค้นหา Self-update denied, allowed, confirm และ Retained ใน [ขั้นตอนติดตั้งทับ](tests/upgrade/README.md) รุ่นถัดไปสร้างในพื้นที่ทดสอบเท่านั้น การออก Stable ยังรอเจ้าของตรวจและสำรองกุญแจ จากนั้นตั้งค่า Environment ตาม [คู่มือ](docs/signing.md)
+
+ตรวจผลล่าสุดที่ต่างจาก 1cc5933 ใน [ประวัติ CI](https://github.com/thanawutmalirum29-creator/WutOS/actions) ก่อนสั่งรันซ้ำ ให้ตรวจรหัสรุ่น ใบรับรอง และข้อมูลติดตั้งจาก session ของ Android หลังโปรเซสเริ่มใหม่แม้ไม่มีข้อมูลรุ่นในแคชแล้ว
+
+## APK Edition · PR 11
+
+ตรวจ [สำรองการตั้งค่า](docs/settings-backup.md) และ [แผงควบคุม](docs/control.md) บน AVD โดยใช้ `bash tests/tools/device/run.sh` และ `python3 scripts/smoke.py build/WutOS.apk` ตามลำดับ รัน `bash tests/upgrade/run.sh --device` บน emulator ว่างก่อนติดตั้งแอปอื่นเพื่อทดสอบการเก็บข้อมูลข้ามรุ่น ชุดทดสอบสร้างใหม่จากซอร์สทั้งคู่และใช้ใบรับรองทดสอบเดียวกัน รุ่น 0.1.1 ที่แจกไปแล้วไม่มีปุ่มส่งออก
+
 เริ่มจาก [AGENTS](AGENTS.md), [สถานะพร้อมหลักฐาน](PROJECT_STATE.md), [ปัญหา](KNOWN_ISSUES.md) และ [งานถัดไป](NEXT_TASKS.md) ตรวจสถานะทั้งสองคลังและผล CI ที่ SHA ปัจจุบันก่อนรันงานซ้ำ ดู [ประวัติการทดสอบก่อนรวม PR 4](https://github.com/thanawutmalirum29-creator/WutOS/blob/37fb55aeb3d1db2debd2bf63d8f7ed26b8da7d7c/HANDOFF.md) เมื่อต้องวิเคราะห์บั๊กเดิม
 
 ## ไฟล์เผยแพร่และการลงนาม
 
 [0.1.1 Developer Preview 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.1-dev.1) เผยแพร่จาก `37fb55a` แล้ว ตรวจไฟล์สาธารณะและ checksum ตรงกับ APK ที่ผ่าน CI รวมถึงตรวจภาพ 9 ภาพจากงานเดียวกัน ห้ามเผยแพร่ทับแท็กเดิม กุญแจทดสอบต่างจาก Alpha และรุ่นถาวร จึงติดตั้งทับกันไม่ได้ เปลี่ยน Home และแป้นพิมพ์กลับก่อนถอน WutOS ข้อมูลใน WutOS จะหาย ไม่ต้องถอน Wut Browser
 
-ผู้พัฒนาเลือกเตรียมกุญแจสำหรับรุ่นถัดไป **ยังไม่มีการสร้างกุญแจถาวร** ให้เจ้าของสร้างและทดสอบกู้คืนบนเครื่องที่ควบคุมได้ตาม [คู่มือภาษาไทย](docs/signing.md) จำกัด Environment `wutos-signing` ไว้ที่ main เท่านั้น ห้ามส่งกุญแจหรือรหัสผ่านในแชต ห้ามใช้กุญแจทดสอบแทน เมื่อพร้อมจริงให้ปฏิบัติตาม [BUILD](BUILD.md) การกรอก version ใน APK Edition บน main เป็นคำสั่งเผยแพร่สาธารณะ เว้นว่างไว้เมื่อต้องการทดสอบอย่างเดียว
+**ยังยืนยันกุญแจถาวรไม่ได้** ตรวจชื่อไฟล์และประวัติ Git แล้ว ไม่พบกุญแจในพื้นที่งาน GitHub คืน Environments 0 รายการ แต่การอ่านชื่อ Secrets และ Variables ระดับคลังถูกปฏิเสธ (HTTP 403) ให้เจ้าของรัน `python3 scripts/release-key.py audit` ตรวจสำเนาออฟไลน์และทดสอบกู้คืนบนเครื่องที่ควบคุมได้ตาม [คู่มือภาษาไทย](docs/signing.md) จำกัด Environment `wutos-signing` ไว้ที่ main เท่านั้น ห้ามส่งกุญแจหรือรหัสผ่านในแชต ห้ามใช้กุญแจทดสอบแทน เมื่อพร้อมจริงให้ปฏิบัติตาม [BUILD](BUILD.md) การกรอก version ใน APK Edition บน main เป็นคำสั่งเผยแพร่สาธารณะ เว้นว่างไว้เมื่อต้องการทดสอบอย่างเดียว
 
 ## WutOS 0.2.0 บิลด์ 3 อยู่ระหว่างพัฒนา
 

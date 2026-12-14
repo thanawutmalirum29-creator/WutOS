@@ -122,6 +122,12 @@ final class Ui {
         h.setPadding(gap / 2, 0, 0, 0);
         h.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         bar.addView(h, new LinearLayout.LayoutParams(0, WRAP, 1));
+        if (Build.VERSION.SDK_INT >= 28) h.setAccessibilityHeading(true);
+        bar.addView(icon(a, R.drawable.ic_home, R.string.nav_home, ink(a), 0, v -> Navigation.home(a)));
+        if (!a.getClass().getName().equals("dev.wut.os.RecentsActivity")) {
+            bar.addView(icon(a, R.drawable.ic_recents, R.string.recents_title, ink(a), 0,
+                    v -> Navigation.recents(a)));
+        }
         root.addView(bar, MATCH, WRAP);
         ScrollView scroll = new ScrollView(a);
         LinearLayout content = column(a);

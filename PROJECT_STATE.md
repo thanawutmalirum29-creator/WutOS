@@ -1,5 +1,29 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## ตรวจเครื่องจำลอง API 26 และ API 35
+
+ที่ 1cc5933 ใช้ Android 8 API 26 x86 แบบ software emulation กับ `bash tests/upgrade/run.sh --device` ผ่านการเก็บข้อมูลจาก 0.1.1 (2) เป็น 0.2.0 (3) ด้วยใบรับรองทดสอบเดียวกัน แผงควบคุมและการล็อกรายการผ่าน แต่ Android 8 ป้องกันภาพหน้าจอ Recents ด้วย FLAG_SECURE จึงตัดการบันทึกภาพหน้านี้ออกโดยคงการทดสอบการใช้งานไว้ [Android 15](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271997226/job/151592987728) ผ่านการปฏิเสธกุญแจต่างกัน การเก็บข้อมูล การปิดและเปิดแจ้งเตือน และติดตั้งตัวเองผ่าน Android ตรง SHA-256 แต่ขั้นยืนยันผลของชุดทดสอบอ่าน metadata ที่ไม่มีแล้ว จึงแก้ให้ตรวจจาก session ที่บันทึกกับแพ็กเกจที่ติดตั้งจริงแทน [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271997205/job/151592347706) ภาพ missing-target พบ GitHub จำกัดโควตาการตรวจรุ่น เก็บการตรวจผ่านเครือข่ายจริงไว้
+
+[APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49270576840) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49270576821) ที่ 1a51aec ผ่าน รวมการเปิดซ้ำ ล็อก ล้างประวัติ และกลับ Home
+
+## ตรวจการติดตั้งทับใน Android 15 และการแจ้งเตือน
+
+[APK CI ที่ 9f05d7b](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49269452601/job/151584231090) ผ่าน Android คืน INSTALL_FAILED_UPDATE_INCOMPATIBLE เมื่อกุญแจต่างกัน ตรวจข้อมูล 0.1.1 หลังถูกปฏิเสธแล้วจึงติดตั้งทับเป็น 0.2.0 ด้วยกุญแจทดสอบเดียวกัน ตรวจไฟล์ส่วนตัว โฟลเดอร์ไทย dock คีย์บอร์ด การตั้งค่า UID และ firstInstallTime ผ่านทั้งสองรอบ เพิ่มการทดสอบการแจ้งเตือนและ Android PackageInstaller สำหรับตัวแอปเองด้วยรุ่นถัดไปจำลอง ตรวจ build-only ของชุดทดสอบและ scripts/verify.sh แล้ว ต้องดูผล CI บน Android ของ HEAD ใหม่แยกต่างหาก
+
+เพิ่ม [Wut Recents และแผงควบคุม](docs/control.md) ที่ Home และหน้ารอง ใช้ TMPDIR=/dev/shm bash scripts/verify.sh ผ่าน SDK 36 และ lint 0 errors 4 warnings เดิม ตรวจภาพงาน Browser ที่ 393d64b และ 9f05d7b พบว่ายังค้างที่ปุ่มดาวน์โหลดและหน้าว่างตามลำดับ เพิ่มการรอให้ Android ประมวลผลการติดตั้งและแสดง Home ครบก่อนแตะ ยังต้องตรวจผลรวมใน CI
+
+ตรวจ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897629) ที่ c6399b2 ผ่านบน API 35 รวมแผงควบคุม สำรองการตั้งค่าและคืน IME [log เดิม](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653/job/151575468274) ยืนยัน Seeded ที่ 0.1.1 (2) และ Retained ที่ 0.2.0 (3) จาก smoke.py ย้ายการเรียกไปยัง workflow บิลด์ทดสอบเพียงจุดเดียว และเพิ่มการตรวจข้อมูลหลัง Android ปฏิเสธกุญแจต่างกัน ตรวจ GitHub พบ Environments 0 และอ่านชื่อ Secrets และ Variables ไม่ได้ (403) ไม่สร้างกุญแจใหม่
+
+## ย้ายการตั้งค่าและเพิ่มแผงควบคุมใน Home · PR 11
+
+จาก `956f920` เพิ่ม SAF ที่อ่านกลับเพื่อตรวจไฟล์ก่อนรายงานผล และให้ดูก่อนยืนยันการนำเข้า ทดสอบ round trip และกรณีผิดรูปแบบ 25 แบบบนโฮสต์ผ่าน ตรวจ SDK 36 ด้วย `bash scripts/verify.sh` ผ่าน lint 0 errors 4 warnings เดิม แผงควบคุมใช้ Android Settings และ panels ตาม API ขณะนี้มีแบบทดสอบติดตั้งทับและทดสอบการตั้ง Home เพิ่มแล้ว แยกผลการรันบน Android ไว้ต่างหาก
+
+## รับช่วงหลัง PR 10 · ตรวจการลงนาม
+
+ฐาน WutOS `bd4cbce` และ Wut Browser `f38df59` ไม่มี PR เปิดอยู่เมื่อรับช่วง ไฟล์สาธารณะมีเฉพาะ Alpha 1 และ Developer Preview 1 ส่วน API รุ่น Stable ของ WutOS คืน 404 ชื่อไฟล์ใน Git และตัวแปรของเครื่องไม่พบกุญแจ GitHub Environments คืน 0 รายการ ส่วน Secrets และ Variables ระดับคลังอ่านชื่อไม่ได้ (403) **ยังไม่ยืนยันว่าไม่มีสำเนาอื่น** จึงไม่สร้างกุญแจถาวรและไม่เผยแพร่ Stable
+
+เพิ่ม `scripts/release-key.py audit` และตรวจซ้ำก่อน `create` พร้อม [ขั้นตอนสำหรับเจ้าของ](docs/signing.md) ทดสอบจำลอง 9 กรณีด้วย `python3 -m unittest discover -s tests/release -p 'test_release_key.py'` ผ่านเมื่อใช้ TMPDIR=/dev/shm นอก Git ตรวจจริงด้วย audit หยุดเมื่อ GitHub ปฏิเสธสิทธิ์ ไม่มีการส่งหรือเขียนค่าใด ตรวจ Wut Keyboard 1.0.0 ข้ามสองคลังและ `scripts/browser-release.py` ผ่านกับ Browser 0.2.0 code 11 ใบรับรองและแฮชตรงเดิม
+
 ## เริ่มพัฒนา 0.2.0 · versionCode 3
 
 APK ที่แจกให้ดาวน์โหลดยังเป็น **0.1.1 Developer Preview 1** ดู SHA-256 ด้านล่าง รหัส 0.2.0 ใน WutOS หมายถึงซอร์สระหว่างพัฒนา ส่วน Wut Browser 0.2.0 คือรุ่นเสถียรที่ต้นทางเผยแพร่แล้ว

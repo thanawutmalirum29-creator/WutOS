@@ -26,7 +26,7 @@ public final class UpdateJob extends JobService {
         JobScheduler scheduler = context.getSystemService(JobScheduler.class);
         try {
             if (scheduler != null && scheduler.getPendingJob(ID) == null) schedule(context);
-        } catch (IllegalStateException | SecurityException unavailable) {
+        } catch (IllegalArgumentException | IllegalStateException | SecurityException unavailable) {
             // A restricted user or OEM scheduler must not prevent Home from opening.
         }
     }
@@ -36,11 +36,15 @@ public final class UpdateJob extends JobService {
         if (scheduler == null) return false;
         SharedPreferences prefs = UpdateSource.preferences(context);
         if (!prefs.getBoolean(UpdateSource.AUTO, false)) {
-            scheduler.cancel(ID);
+            try {
+                scheduler.cancel(ID);
+            } catch (IllegalStateException | SecurityException restricted) {
+                return false;
+            }
             return true;
         }
         JobInfo.Builder job = new JobInfo.Builder(ID, new ComponentName(context, UpdateJob.class))
-                .setRequiresBatteryNotLow(true).setPeriodic(TimeUnit.DAYS.toMillis(1));
+                .setPersisted(true).setRequiresBatteryNotLow(true).setPeriodic(TimeUnit.DAYS.toMillis(1));
         if (Build.VERSION.SDK_INT >= 28 && prefs.getBoolean(UpdateSource.WIFI, false)) {
             job.setRequiredNetwork(new NetworkRequest.Builder()
                     .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
@@ -50,7 +54,7 @@ public final class UpdateJob extends JobService {
         }
         try {
             return scheduler.schedule(job.build()) == JobScheduler.RESULT_SUCCESS;
-        } catch (IllegalStateException | SecurityException unavailable) {
+        } catch (IllegalArgumentException | IllegalStateException | SecurityException unavailable) {
             return false;
         }
     }
@@ -64,7 +68,11 @@ public final class UpdateJob extends JobService {
             for (UpdatePolicy.App app : UpdatePolicy.App.values()) {
                 if (!source.prefs.getBoolean(UpdateSource.AUTO, false)) break;
                 try {
-                    source.prefetch(source.refresh(app));
+                    if (app == UpdatePolicy.App.OS && Navigation.system(this)) continue;
+                    UpdatePolicy.Release release = source.refresh(app);
+                    source.prefetch(release);
+                    source.checkActive();
+                    UpdateAlerts.publish(this, app, release);
                 } catch (UpdateSource.RateLimited limit) {
                     break;
                 } catch (IOException | RuntimeException failure) {

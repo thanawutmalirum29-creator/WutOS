@@ -2,6 +2,9 @@
 
 ## 0.2.0 · development, build 3
 
+- Open [Wut Recents and Control Center](docs/control.md) from Home. Reopen, lock, remove or disable recent launch history locally. Tool pages share Back, Home and Recents actions.
+- Export and preview a [settings backup](docs/settings-backup.md). Launch history, credentials and update permissions stay out of the export.
+- Opt into daily update alerts separately from Wi-Fi prefetch. Recheck installation identity after a process replacement. The System Edition Home package stays on the system channel.
 - Search beyond the first 2,000 folder entries in Wut Files. New requests cancel previous scans. Results stay bounded.
 - Restart Wut Performance measurements and see how many observed frames exceeded their Android deadlines on supported devices.
 - Show the GitHub API retry time in Thai or English and share quota waits across update checks.

@@ -18,7 +18,7 @@ public final class SettingsActivity extends Activity {
     private LinearLayout page;
     private final List<TextView> entries = new ArrayList<>();
     private final List<View> headings = new ArrayList<>();
-    private TextView empty;
+    private TextView empty, homeRow;
 
     static void open(Activity a, Intent intent) {
         try { a.startActivity(intent); }
@@ -127,7 +127,8 @@ public final class SettingsActivity extends Activity {
         page.requestFocus();
         page.addView(search(this, R.string.settings_search, this::filter), MATCH, WRAP);
         group(R.string.personal);
-        row(isHome(this) ? R.string.is_home : R.string.set_home, null, () -> chooseHome(this));
+        row(R.string.set_home, null, () -> chooseHome(this));
+        homeRow = entries.get(entries.size() - 1);
         choice(R.string.appearance, "theme", getResources().getStringArray(R.array.themes));
         if (Build.VERSION.SDK_INT >= 31) {
             boolean on = prefs(this).getBoolean("dynamic", false);
@@ -148,6 +149,7 @@ public final class SettingsActivity extends Activity {
         row(R.string.keyboard_pick, null, () -> getSystemService(InputMethodManager.class).showInputMethodPicker());
         row(R.string.browser_default, null, () -> Browser.chooseDefault(this));
         row(R.string.updates_title, null, () -> UpdateActivity.open(this));
+        row(R.string.backup_title, null, () -> startActivityForResult(new Intent(this, BackupActivity.class), 51));
         group(R.string.device);
         system(R.string.display, Settings.ACTION_DISPLAY_SETTINGS);
         system(R.string.sound, Settings.ACTION_SOUND_SETTINGS);
@@ -165,8 +167,14 @@ public final class SettingsActivity extends Activity {
         page.addView(empty);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        // The user may have switched Home through Android Settings, with no activity result.
+        homeRow.setText(isHome(this) ? R.string.is_home : R.string.set_home);
+    }
+
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == 50 && result == RESULT_OK) recreate();
+        if ((request == 50 || request == 51) && result == RESULT_OK) recreate();
     }
 }

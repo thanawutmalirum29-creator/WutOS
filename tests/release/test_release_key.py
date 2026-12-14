@@ -95,3 +95,56 @@ class ProvisionTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class AuditTests(unittest.TestCase):
+    empty = b'{"total_count":0,"names":[]}'
+    environment = b'{"total_count":1,"names":["wutos-signing"]}'
+    previews = b'[{"draft":false,"prerelease":true}]'
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / 'wutos.p12'
+        for change in (patch.object(Path, 'home', return_value=self.path.parent),
+                       patch.dict('os.environ', {}, clear=True)):
+            change.start()
+            self.addCleanup(change.stop)
+
+    def test_only_reads_names_and_release_flags(self):
+        with patch.object(key, 'gh', side_effect=[self.empty, self.empty, self.environment,
+                                                self.empty, self.empty, self.previews]) as gh:
+            key.audit(self.path)
+        self.assertEqual(gh.call_count, 6)
+        for call in gh.call_args_list:
+            self.assertEqual(call.args[0], 'api')
+            self.assertIn('--jq', call.args)
+            self.assertNotIn('--method', call.args)
+            self.assertFalse(call.kwargs)
+
+    def test_refuses_local_store_and_backup_without_reading_them(self):
+        self.path.touch()
+        with patch.object(key, 'gh') as gh:
+            with self.assertRaises(ValueError):
+                key.audit(self.path)
+            with self.assertRaises(ValueError):
+                key.audit(self.path.with_name('other.p12'), self.path)
+            gh.assert_not_called()
+
+    def test_rejects_partial_or_existing_state_and_any_stable_or_draft(self):
+        present = b'{"total_count":1,"names":["wut_cert_sha256"]}'
+        for replies in ([present], [self.empty, present], [b'{"total_count":101,"names":[]}'],
+                        [self.empty, self.empty, self.environment, present],
+                        [self.empty, self.empty, self.environment, self.empty, present],
+                        [self.empty] * 3 + [b'[{"draft":true,"prerelease":true}]'],
+                        [self.empty] * 3 + [self.previews + b'\n[{"draft":false,"prerelease":false}]']):
+            with patch.object(key, 'gh', side_effect=replies), self.assertRaises(ValueError):
+                key.audit(self.path)
+
+    def test_denied_api_never_prompts_or_generates(self):
+        error = subprocess.CalledProcessError(1, ['gh'])
+        with patch('sys.argv', ['release-key.py', 'create', str(self.path)]), \
+                patch.object(key, 'gh', side_effect=error), patch.object(key, 'create') as create, \
+                patch.object(key.getpass, 'getpass') as prompt, self.assertRaises(subprocess.CalledProcessError):
+            key.main()
+        create.assert_not_called()
+        prompt.assert_not_called()
