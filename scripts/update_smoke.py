@@ -110,6 +110,8 @@ def upgrade_from_home(manifest):
     if b"Success" not in adb("install", str(apk), timeout=180):
         raise RuntimeError("Cannot install the verified baseline")
     installed_digest(base)
+    adb("shell", "am", "wait-for-broadcast-idle")
+    home()
     identity = installation_identity()
     tap(wait_for("Browser"))
     # Both official builds default to Thai, regardless of the system locale.

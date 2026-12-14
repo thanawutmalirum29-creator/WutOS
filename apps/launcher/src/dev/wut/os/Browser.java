@@ -54,17 +54,20 @@ public final class Browser {
         return false;
     }
 
-    public static void open(Activity activity) {
+    public static boolean open(Activity activity) {
         try {
             Intent intent = launcher(activity);
             if (intent != null) {
-                if (ready(activity)) activity.startActivity(intent);
-                return;
+                if (!ready(activity)) return false;
+                activity.startActivity(intent);
+                RecentsActivity.remember(activity, intent.getComponent());
+                return true;
             }
         } catch (android.content.ActivityNotFoundException | SecurityException ignored) {
             // The app may have been disabled or removed since the last package query.
         }
         UpdateActivity.browser(activity);
+        return false;
     }
 
     private static boolean handlesWebLinks(Context context, String scheme) {

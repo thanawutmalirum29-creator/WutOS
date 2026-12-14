@@ -17,6 +17,8 @@ The build uses aapt2, javac, D8, zipalign and apksigner. After SDK setup these s
 On a clean English **test emulator** select its serial from `adb devices`. Set ANDROID_SERIAL to that serial when using multiple targets. The smoke test installs the indicated APK and opens apps. Do not use personal profiles.
 
 ```bash
+# On a fresh emulator before smoke, outside the release environment
+bash tests/upgrade/run.sh --device
 python3 scripts/smoke.py build/WutOS.apk
 bash tests/ime/device/run.sh
 bash tests/tools/device/run.sh
@@ -36,7 +38,7 @@ The first command expects matching [Wut Keyboard](keyboard/README.md) revisions 
 
 By default a test key is created in build/test.p12 and reused in that working directory. For a controlled signing job, provide WUT_KEYSTORE, WUT_ALIAS, WUT_STORE_PASSWORD and WUT_KEY_PASSWORD through protected secrets outside Git. Record the app ID, versionCode, version, certificate SHA-256, APK hash, source SHA and test evidence. Preserve the key across upgrades and increment the code. Never use the test key for stable distribution.
 
-[APK CI](.github/workflows/apk.yml) passes the same signed artifact to a fresh API 35 emulator. Pushes, PRs and manual runs with an empty version use isolated test keys. Wut Update Center ignores prereleases. [Browser compatibility](.github/workflows/browser.yml) and [system checks](.github/workflows/system.yml) run separately.
+[APK CI](.github/workflows/apk.yml) passes the same signed artifact to a fresh API 35 emulator. Pushes, PRs and manual runs with an empty version use isolated test keys. These hosted tests also run the [WutOS migration and self-update suite](tests/upgrade/README.md) on a disposable emulator before the ordinary APK smoke test. Wut Update Center ignores prereleases. [Browser compatibility](.github/workflows/browser.yml) and [system checks](.github/workflows/system.yml) run separately.
 
 ### Publish a stable APK
 
@@ -48,4 +50,4 @@ By default a test key is created in build/test.p12 and reused in that working di
 
 ## System Edition
 
-Follow [Cuttlefish setup](docs/system.md) for preflight, pinned repo sync, verified prebuilt, build, boot, smoke and stop. Use a dedicated Linux x86_64 host with KVM, 64 GB RAM and at least 400 GB free disk. Keep its AOSP checkout outside this repository. `bash system/check.sh` runs offline integration checks only. Run `bash system/tests/check_patches.sh` with Git, curl and GNU coreutils to verify the two patches against Android source over HTTPS. Never use the virtual phone images on physical hardware.
+Follow [Cuttlefish setup](docs/system.md) for preflight, pinned repo sync, verified prebuilt, build, boot, smoke and stop. Use a dedicated Linux x86_64 host with KVM, 64 GB RAM and at least 400 GB free disk. Keep its AOSP checkout outside this repository. `bash system/check.sh` runs offline integration checks only. Run `bash system/tests/check_patches.sh` with Git, curl and GNU coreutils to verify the two patches against Android source over HTTPS. Run `bash system/tests/compile_recents.sh` with the SDK and JDK above to check WutTasks against a hash-pinned Android 17 framework JAR. This is a compile check. Use `verify-boot` and then `verify-recents` on the unlocked disposable English guest after onboarding. Follow [the OTA steps](docs/system.md) for local test artifacts, replay and read-only slot verification. Never use the virtual phone images on physical hardware.

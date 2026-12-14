@@ -9,7 +9,7 @@ src=apps/launcher/src/dev/wut/os
 python3 keyboard/generate.py --check
 python3 -m unittest discover -s tests/release -p "test_*.py"
 javac -encoding UTF-8 --release 8 -Xlint:all,-options -cp "$sdk/platforms/android-36/android.jar" \
-    -d "$out" cloud/src/dev/wut/os/CloudPolicy.java "$src"/{DisplayController,KeyboardStandard,KeyboardLayout,UpdatePolicy,HomeModel,ToolsPolicy}.java tests/*/*Test.java
+    -d "$out" cloud/src/dev/wut/os/CloudPolicy.java "$src"/{DisplayController,KeyboardStandard,KeyboardLayout,UpdatePolicy,HomeModel,SettingsBackup,ToolsPolicy}.java tests/*/*Test.java
 for test in tests/*/*Test.java; do
     echo "Running $test"
     java -ea -cp "$out" "dev.wut.os.$(basename "$test" .java)"

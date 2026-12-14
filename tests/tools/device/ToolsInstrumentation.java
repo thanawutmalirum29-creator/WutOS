@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Instrumentation;
 import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.CancellationSignal;
@@ -16,6 +17,10 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import java.io.IOException;
+import java.io.OutputStream;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /** Exercise production code through Android's resolver with no storage permissions. */
@@ -44,8 +49,9 @@ public final class ToolsInstrumentation extends Instrumentation {
             exerciseStorage();
             exerciseLargeFolder();
             exercisePanels();
+            exerciseBackup();
             String updates = ReleaseCheck.exercise(getTargetContext());
-            report.putString("stream", "Tools device tests passed / " + updates);
+            report.putString("stream", "Tools device tests passed / settings backup verified / " + updates);
             finish(Activity.RESULT_OK, report);
         } catch (Throwable e) {
             report.putString("stream", android.util.Log.getStackTraceString(e));
@@ -127,14 +133,74 @@ public final class ToolsInstrumentation extends Instrumentation {
         return startActivitySync(new Intent(getTargetContext(), activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
     }
 
-    private void waitFor(FilesActivity files, String text) {
+    private void waitFor(Activity screen, String text) {
         AtomicBoolean loaded = new AtomicBoolean();
         long timeout = SystemClock.uptimeMillis() + 15000;
         while (!loaded.get() && SystemClock.uptimeMillis() < timeout) {
-            runOnMainSync(() -> loaded.set(find(files.getWindow().getDecorView(), text) != null));
+            runOnMainSync(() -> loaded.set(find(screen.getWindow().getDecorView(), text) != null));
             if (!loaded.get()) SystemClock.sleep(100);
         }
-        check(loaded.get(), "missing Files result: " + text);
+        check(loaded.get(), "missing result: " + text);
+    }
+
+    private void exerciseBackup() throws IOException {
+        SharedPreferences home = Ui.prefs(getTargetContext());
+        SharedPreferences ime = getTargetContext().getSharedPreferences("wut_keyboard", Activity.MODE_PRIVATE);
+        SharedPreferences updates = UpdateSource.preferences(getTargetContext());
+        String id = "folder.1476755b-0f66-4a42-a4a6-4246e33ae140";
+        String pin = "com.android.settings/com.android.settings.Settings";
+        home.edit().putInt("theme", 3).putBoolean("preview.SLEEP_AOD", true)
+                .putInt("widget-id", 1).putString("dock", pin)
+                .putStringSet("folders", Collections.singleton(id)).putString("title." + id, "ทดสอบ")
+                .putStringSet(id, Collections.singleton(pin)).apply();
+        ime.edit().putInt("theme", 2).putInt("height", 2).putInt("haptics", 1).apply();
+        updates.edit().putBoolean(UpdateSource.AUTO, true).apply();
+        Uri uri = DocumentsContract.buildDocumentUri(AUTHORITY, "backup");
+        BackupActivity screen = (BackupActivity) open(BackupActivity.class);
+        runOnMainSync(() -> screen.onActivityResult(BackupActivity.EXPORT,
+                Activity.RESULT_OK, new Intent().setData(uri)));
+        waitFor(screen, screen.getString(R.string.backup_exported));
+
+        home.edit().putInt("theme", 1).putInt("wallpaper", 2).putString("dock", "")
+                .putInt("widget-id", 7).putBoolean("welcome", true).putString("title." + id, "Other").apply();
+        ime.edit().putInt("height", 0).putInt("sound", 1).apply();
+        updates.edit().putBoolean(UpdateSource.AUTO, false).apply();
+        Map<String, ?> before = home.getAll(), beforeIme = ime.getAll();
+        Runnable inspect = () -> screen.onActivityResult(BackupActivity.INSPECT, Activity.RESULT_OK,
+                new Intent().setData(uri));
+        runOnMainSync(inspect);
+        waitFor(screen, screen.getString(R.string.backup_review, 1));
+        runOnMainSync(() -> find(screen.getWindow().getDecorView(), screen.getString(R.string.cancel)).performClick());
+        check(home.getAll().equals(before) && ime.getAll().equals(beforeIme), "cancel changed preferences");
+
+        runOnMainSync(inspect);
+        waitFor(screen, screen.getString(R.string.backup_confirm));
+        // Changing the document after review must not change what the user approves.
+        try (OutputStream out = getTargetContext().getContentResolver().openOutputStream(uri, "wt")) {
+            out.write(0);
+        }
+        runOnMainSync(() -> find(screen.getWindow().getDecorView(),
+                screen.getString(R.string.backup_confirm)).performClick());
+        waitFor(screen, screen.getString(R.string.backup_restored));
+        check(home.getInt("theme", 0) == 3 && !home.contains("wallpaper")
+                && home.getBoolean("preview.SLEEP_AOD", false) && pin.equals(home.getString("dock", null)),
+                "Home preferences");
+        Set<String> folders = home.getStringSet("folders", Collections.emptySet());
+        check(folders.size() == 1 && !folders.contains(id) && !home.contains(id)
+                && !home.contains("title." + id), "old folder entries retained");
+        String newId = folders.iterator().next();
+        check("ทดสอบ".equals(home.getString("title." + newId, null))
+                && Collections.singleton(pin).equals(home.getStringSet(newId, null)), "restored folder");
+        check(ime.getInt("height", 1) == 2 && !ime.contains("sound"), "keyboard preferences");
+        check(home.getInt("widget-id", 0) == 7 && home.getBoolean("welcome", false)
+                && !updates.getBoolean(UpdateSource.AUTO, true), "consent or widget overwritten");
+
+        Map<String, ?> restored = home.getAll(), restoredIme = ime.getAll();
+        runOnMainSync(inspect);
+        waitFor(screen, screen.getString(R.string.backup_read_error));
+        check(home.getAll().equals(restored) && ime.getAll().equals(restoredIme), "bad import changed settings");
+        runOnMainSync(screen::finish);
+        waitForIdleSync();
     }
 
     private void exercisePanels() {

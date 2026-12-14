@@ -8,6 +8,7 @@
     <string name="lock">Lock</string>
     <string name="unlock">Unlock</string>
     <string name="clear">Clear unlocked tasks</string>
+    <string name="confirm_one">Remove the task for %1$s from Android Recents? Unsaved work may be lost.</string>
     <string name="confirm">Remove %1$d tasks from Android Recents? Unsaved work may be lost.</string>
     <string name="changed">Some tasks changed or are unavailable. Review the list.</string>
     <string name="action">%1$s · %2$s</string>

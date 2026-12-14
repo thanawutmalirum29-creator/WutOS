@@ -47,4 +47,10 @@
     <string name="updates_waiting">กำลังรอให้ Android ติดตั้งเสร็จ…</string>
     <string name="updates_not_installed">ยืนยันเวอร์ชันใหม่ไม่ได้ โปรดตรวจสอบแอปก่อนลองอีกครั้ง</string>
     <string name="updates_limited">GitHub จำกัดจำนวนครั้งที่ตรวจอัปเดต ลองอีกครั้งหลัง %1$s ไฟล์ที่ดาวน์โหลดไว้ยังอยู่</string>
+    <string name="updates_alerts">แจ้งเตือนเมื่อมีอัปเดต</string>
+    <string name="updates_channel">อัปเดตรุ่นเสถียร</string>
+    <string name="updates_available">มี %1$s รุ่น %2$s ให้ดาวน์โหลด</string>
+    <string name="updates_review">ดูรายละเอียดที่ศูนย์อัปเดต Wut</string>
+    <string name="updates_alerts_off">Android ปิดการแจ้งเตือนอยู่ ระบบยังตรวจอัปเดตอัตโนมัติได้</string>
+    <string name="updates_system">Wut Home เป็นส่วนหนึ่งของระบบนี้ ให้อัปเดตผ่าน OTA ของ System Edition</string>
 </resources>

@@ -12,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import warnings
+from urllib.parse import quote
 
 REPO = 'thanawutmalirum29-creator/WutOS'
 ENVIRONMENT = 'wutos-signing'
@@ -83,6 +84,49 @@ def gh(*args, data=b''):
     return subprocess.run(['gh', *args], input=data, env=env, capture_output=True, check=True).stdout
 
 
+def audit(store, backup=None):
+    # A failed/partial inventory must never be treated as an empty inventory.
+    default = Path.home() / '.local/share/wutos/wutos.p12'
+    for path in (store, default, backup):
+        if path is None:
+            continue
+        try:
+            path.lstat()
+        except FileNotFoundError:
+            continue
+        raise ValueError('Store or backup already exists. Recover and verify it instead of creating a key.')
+    require(not any(os.environ.get(k) for k in (STORE, PASSWORD, PIN, 'WUT_KEYSTORE')),
+            'Signing configuration detected. Check the existing key first.')
+
+    def inventory(endpoint, group):
+        response = json.loads(gh('api', f'repos/{REPO}/{endpoint}?per_page=100',
+                                 '--jq', '{total_count, names: [.' + group + '[].name]}'))
+        names = response['names']
+        require(isinstance(names, list) and len(names) == response['total_count']
+                and all(isinstance(n, str) and n for n in names),
+                'Incomplete GitHub inventory. Review all pages before proceeding.')
+        return names
+
+    def check_scope(scope):
+        for group in ('secrets', 'variables'):
+            names = inventory(scope + '/' + group, group)
+            require(not {STORE, PASSWORD, PIN, 'WUT_KEYSTORE', 'WUT_ALIAS', 'WUT_KEY_PASSWORD'}
+                    .intersection(name.upper() for name in names),
+                    'Signing configuration found on GitHub. Recover it before any changes.')
+
+    check_scope('actions')
+    for env in inventory('environments', 'environments'):
+        check_scope('environments/' + quote(env, safe=''))
+    pages = gh('api', '--paginate', f'repos/{REPO}/releases?per_page=100',
+               '--jq', '[.[] | {draft, prerelease}]').splitlines()
+    require(pages, 'Could not check release history.')
+    for page in pages:
+        releases = json.loads(page)
+        require(isinstance(releases, list) and all(r['prerelease'] is True and r['draft'] is False
+                for r in releases), 'An existing draft or stable release needs manual verification.')
+    print('No known signing entries found. Check offline copies and other maintainers too.')
+
+
 def provision(data, password, pin):
     # No environment creation or policy changes. Never fall back to repository secrets.
     environment = json.loads(gh('api', API))
@@ -107,6 +151,9 @@ def provision(data, password, pin):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
+    check = commands.add_parser('audit', help='Read-only check for prior signing material')
+    check.add_argument('store', type=Path, nargs='?', default=Path.home() / '.local/share/wutos/wutos.p12')
+    check.add_argument('backup', type=Path, nargs='?')
     for action in ('create', 'verify', 'provision'):
         command = commands.add_parser(action)
         command.add_argument('store', type=Path)
@@ -115,6 +162,13 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     warnings.simplefilter('error', getpass.GetPassWarning)
+    if args.action == 'audit':
+        audit(args.store, args.backup)
+        return
+    if args.action == 'create':
+        audit(args.store)
+        require(input('Checked offline backups and other maintainers? Type CREATE to continue: ')
+                == 'CREATE', 'Canceled.')
     password = getpass.getpass('PKCS12 password: ')
     require(24 <= len(password) <= 128 and password.isascii() and password.isprintable()
             and ' ' not in password, 'Use 24–128 printable ASCII characters without spaces.')
@@ -133,7 +187,9 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (ValueError, OSError, KeyError, getpass.GetPassWarning, EOFError) as error:
+    except (ValueError, OSError, KeyError, TypeError, getpass.GetPassWarning, EOFError) as error:
         sys.exit(str(error))
     except subprocess.CalledProcessError as error:
-        sys.exit(f'{error.cmd[0]} failed. Check the password or GitHub settings. See docs/signing.md.')
+        if error.cmd[0] == 'gh':
+            sys.exit('GitHub check or write failed. Do not create a replacement key. See docs/signing.md.')
+        sys.exit('Key operation failed. Check the password and original store. See docs/signing.md.')

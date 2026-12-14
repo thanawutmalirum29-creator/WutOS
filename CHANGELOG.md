@@ -2,11 +2,16 @@
 
 ## 0.2.0 · development, build 3
 
+- Open [Wut Recents and Control Center](docs/control.md) from Home. Reopen, lock, remove or disable recent launch history locally. Tool pages share Back, Home and Recents actions.
+- Export and preview a [settings backup](docs/settings-backup.md). Launch history, credentials and update permissions stay out of the export.
+- Opt into daily update alerts separately from Wi-Fi prefetch. Recheck installation identity after a process replacement. The System Edition Home package stays on the system channel.
 - Search beyond the first 2,000 folder entries in Wut Files. New requests cancel previous scans. Results stay bounded.
 - Restart Wut Performance measurements and see how many observed frames exceeded their Android deadlines on supported devices.
 - Show the GitHub API retry time in Thai or English and share quota waits across update checks.
 - Verify general HTTP and HTTPS handling before opening browser defaults. Check the two upstream Wut Keyboard bindings against the central spec in CI.
 - Gate stable APK publication on protected signing, version checks, emulator tests and draft asset digests. The owner still needs to provision a key.
+- Add [WutTasks](docs/system.md) to Cuttlefish for foreground-user task switching and confirmed removal. Verify SystemUI shade and Quick Settings state against Android.
+- Check full Virtual A/B packages and record read-only boot evidence before and after a separate Cuttlefish update. Guest testing and production OTA remain pending.
 - Record Cuttlefish build hashes and compare Android and WutOS files with the running guest before changing roles.
 
 ## 0.1.1 · [APK Edition developer preview 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.1-dev.1), build 2

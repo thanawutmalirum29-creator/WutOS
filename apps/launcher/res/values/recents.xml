@@ -1,0 +1,11 @@
+<resources>
+    <string name="recents_title">Wut Recents</string>
+    <string name="recents_scope">Up to 20 apps opened from Wut Home, stored on this device. Removing an entry leaves the Android task running.</string>
+    <string name="recents_record">Save launches. Turning this off clears all entries, including locked apps.</string>
+    <string name="recents_empty">No recent apps</string>
+    <string name="recents_clear">Clear unlocked entries</string>
+    <string name="recents_lock">Lock %1$s in Recents</string>
+    <string name="recents_unlock">Unlock %1$s in Recents</string>
+    <string name="recents_remove">Remove %1$s from Recents</string>
+    <string name="nav_home">Go to Wut Home</string>
+</resources>

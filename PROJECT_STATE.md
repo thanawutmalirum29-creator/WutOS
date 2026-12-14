@@ -1,5 +1,19 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## WutOS 0.2.0 บิลด์ 3 · รอการตรวจรุ่น Stable
+
+รวม [PR 11](https://github.com/thanawutmalirum29-creator/WutOS/pull/11) ที่ [b7a3e0e](https://github.com/thanawutmalirum29-creator/WutOS/commit/b7a3e0e2bf2f8c8f3ba06d16b9408e21de449234) จาก 4522e4e แล้ว [APK Edition บน API 35](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49273302728/job/151597416830) ผ่านการแจ้งเตือนแบบสมัครใจ การปฏิเสธสิทธิ์ การยกเลิกงานรายวันและการไม่แจ้งซ้ำ Android ปฏิเสธ APK ที่ใช้คนละกุญแจและเก็บข้อมูลเดิม จากนั้นติดตั้งทับ 0.1.1 → 0.2.0 ด้วยกุญแจทดสอบเดียวกัน และอัปเดตตัวเองผ่านหน้าต่างยืนยันของ Android เป็น 0.2.1 จำลอง ตรวจ SHA-256, session หลังโปรเซสเริ่มใหม่ เลขบิลด์ ลายเซ็นและข้อมูลตัวอย่างผ่านทั้งสองช่วง รวม UID และ firstInstallTime ดู [วิธีทดสอบ](tests/upgrade/README.md) ไม่มีการเผยแพร่ 0.2.1
+
+[Browser CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49273302759) ทดสอบกับแพ็กเกจทางการแยกจาก WutOS อัปเกรด 0.1.9 → 0.2.0 ผ่านพร้อมภาษาอังกฤษ รหัสแอป และเวลาติดตั้งเดิม งานติดตั้งใหม่ครั้งแรกติดโควตา GitHub ดูภาพ missing-target ใน attempt 1 รันซ้ำเฉพาะ [งานติดตั้งใหม่](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49273302759/job/151600215093) ผ่านการยกเลิกก่อนให้สิทธิ์และยกเลิกใน Android จึงติดตั้งจนสำเร็จ ไฟล์ตรงกับ SHA-256 ของรุ่นทางการ
+
+Android 8 x86 จำลองแบบซอฟต์แวร์ที่ 1cc5933 ผ่านการติดตั้งทับ 0.1.1 → 0.2.0 และการใช้ Control Center, Recents, Back, Home และหน้าจอตัวอย่างรวมจุดตัด 15% รันส่วนที่เหลือต่อจาก Recents หลังนำการถ่ายภาพหน้าต่าง FLAG_SECURE ออกจากชุดทดสอบ โค้ดแอปตรงกับ 4522e4e การตรวจสำรองการตั้งค่าด้วย `bash tests/tools/device/run.sh` ผ่านและปฏิเสธแพ็กเกจอื่นได้ จอจำลอง 1080 × 800 ที่ 160 dpi และ font_scale 1.35 ผ่านการเปิดแผงและการปิดบันทึกประวัติ เมื่อกลับเข้า Recents ยังคงปิดอยู่และเปิดใหม่ได้ เปลี่ยนขนาดจอกลับแล้ว การเรียก am start -W ตอนปรับขนาดครั้งแรกหมดเวลาแม้ Home แสดงอยู่ จึงตรวจผ่าน UI Automator โดยไม่รอผลจาก -W ในรอบจอกว้าง
+
+## การรวม System Edition
+
+[PR 12](https://github.com/thanawutmalirum29-creator/WutOS/pull/12) ต่อจาก b548221 ซึ่งผ่าน [System](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49272559136) และ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49272559124) แล้ว เพิ่มการยืนยันชื่อแพ็กเกจก่อนลบงานเดียว และคำสั่ง verify-recents ใน [คู่มือ](docs/system.md) จากนั้นรวมฐาน PR 11 ตรวจผล System Edition และ APK Edition ที่ HEAD ล่าสุดใน PR 12 ก่อนสั่งรันใหม่
+
+`bash system/check.sh` และ `bash system/tests/compile_recents.sh` ผ่านบนโฮสต์ รวมรายการงานจำลองที่เลขเปลี่ยน ซ้ำและผิดผู้ใช้ การทดสอบบน Cuttlefish ยังไม่เกิดขึ้น ต้องมี Linux x86_64 พร้อม KVM, RAM 64 GB และพื้นที่ว่าง 400 GB ตรวจ Soong, SystemUI, Quickstep, WutTasks และ OTA บนเครื่องนั้นแยกกัน
+
 [System CI ที่ a1aade1](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271171210) ผ่านการคอมไพล์ WutTasks กับ Android 17 และการตรวจแพตช์ เพิ่มการตรวจแผงขณะใช้นิ้วและเมื่อ Android จำกัดการเข้าถึง ทดสอบบนโฮสต์ปฏิเสธสถานะผิด 13 แบบใน smoke และอีก 11 แบบในขั้นสร้างและตรวจบูต ตรวจ OTA เดิม 6 ชุดและการเปลี่ยนสล็อตจำลอง 3 ชุด รวมตรวจเวลา ระดับแพตช์ บูตใหม่และ snapshot merge ไม่มีการส่งคำสั่งติดตั้ง OTA
 
 ตรวจ [CI ของ 7f662b8](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49267129870) ก่อนแก้ไข จากนั้นเพิ่ม WutTasks แยก UID เฉพาะ System Edition ทดสอบการกรอง 128 แบบ งานเปลี่ยนตัว การล็อก และการตรวจสิทธิ์กับ ADB จำลองผ่าน ตรวจ API ใน Android 17 r2 และคอมไพล์ Java กับ android-all 17-robolectric-16653203 ผ่าน AAPT2 และ D8 ยังไม่มีผล Soong หรือการสลับงานในเครื่องที่บูตจริง
@@ -7,6 +21,30 @@
 ## SystemUI และ OTA สำหรับ Cuttlefish · PR 12
 
 จากฐาน `bd4cbce` [System CI ที่ a84f22a](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266584950) ผ่าน รวมการตรวจไฟล์จริงจาก Android 17 เทียบ overlay และการปฏิเสธสถานะแผงจำลองที่ผิด เพิ่มสคริปต์ตรวจ OTA A/B แบบเต็มด้วยลายเซ็นทดสอบของ AOSP เฉพาะเครื่องเสมือน ตรวจไฟล์จำลองบนโฮสต์ 6 กรณีผ่าน ยังไม่ได้สร้าง OTA จริง เครื่องนี้มี RAM 16 GiB พื้นที่ว่างน้อยกว่า 30 GiB และไม่มี KVM
+
+## ตรวจเครื่องจำลอง API 26 และ API 35
+
+ที่ 1cc5933 ใช้ Android 8 API 26 x86 แบบ software emulation กับ `bash tests/upgrade/run.sh --device` ผ่านการเก็บข้อมูลจาก 0.1.1 (2) เป็น 0.2.0 (3) ด้วยใบรับรองทดสอบเดียวกัน แผงควบคุมและการล็อกรายการผ่าน แต่ Android 8 ป้องกันภาพหน้าจอ Recents ด้วย FLAG_SECURE จึงตัดการบันทึกภาพหน้านี้ออกโดยคงการทดสอบการใช้งานไว้ [Android 15](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271997226/job/151592987728) ผ่านการปฏิเสธกุญแจต่างกัน การเก็บข้อมูล การปิดและเปิดแจ้งเตือน และติดตั้งตัวเองผ่าน Android ตรง SHA-256 แต่ขั้นยืนยันผลของชุดทดสอบอ่าน metadata ที่ไม่มีแล้ว จึงแก้ให้ตรวจจาก session ที่บันทึกกับแพ็กเกจที่ติดตั้งจริงแทน [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271997205/job/151592347706) ภาพ missing-target พบ GitHub จำกัดโควตาการตรวจรุ่น เก็บการตรวจผ่านเครือข่ายจริงไว้
+
+[APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49270576840) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49270576821) ที่ 1a51aec ผ่าน รวมการเปิดซ้ำ ล็อก ล้างประวัติ และกลับ Home
+
+## ตรวจการติดตั้งทับใน Android 15 และการแจ้งเตือน
+
+[APK CI ที่ 9f05d7b](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49269452601/job/151584231090) ผ่าน Android คืน INSTALL_FAILED_UPDATE_INCOMPATIBLE เมื่อกุญแจต่างกัน ตรวจข้อมูล 0.1.1 หลังถูกปฏิเสธแล้วจึงติดตั้งทับเป็น 0.2.0 ด้วยกุญแจทดสอบเดียวกัน ตรวจไฟล์ส่วนตัว โฟลเดอร์ไทย dock คีย์บอร์ด การตั้งค่า UID และ firstInstallTime ผ่านทั้งสองรอบ เพิ่มการทดสอบการแจ้งเตือนและ Android PackageInstaller สำหรับตัวแอปเองด้วยรุ่นถัดไปจำลอง ตรวจ build-only ของชุดทดสอบและ scripts/verify.sh แล้ว ต้องดูผล CI บน Android ของ HEAD ใหม่แยกต่างหาก
+
+เพิ่ม [Wut Recents และแผงควบคุม](docs/control.md) ที่ Home และหน้ารอง ใช้ TMPDIR=/dev/shm bash scripts/verify.sh ผ่าน SDK 36 และ lint 0 errors 4 warnings เดิม ตรวจภาพงาน Browser ที่ 393d64b และ 9f05d7b พบว่ายังค้างที่ปุ่มดาวน์โหลดและหน้าว่างตามลำดับ เพิ่มการรอให้ Android ประมวลผลการติดตั้งและแสดง Home ครบก่อนแตะ ยังต้องตรวจผลรวมใน CI
+
+ตรวจ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897629) ที่ c6399b2 ผ่านบน API 35 รวมแผงควบคุม สำรองการตั้งค่าและคืน IME [log เดิม](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653/job/151575468274) ยืนยัน Seeded ที่ 0.1.1 (2) และ Retained ที่ 0.2.0 (3) จาก smoke.py ย้ายการเรียกไปยัง workflow บิลด์ทดสอบเพียงจุดเดียว และเพิ่มการตรวจข้อมูลหลัง Android ปฏิเสธกุญแจต่างกัน ตรวจ GitHub พบ Environments 0 และอ่านชื่อ Secrets และ Variables ไม่ได้ (403) ไม่สร้างกุญแจใหม่
+
+## ย้ายการตั้งค่าและเพิ่มแผงควบคุมใน Home · PR 11
+
+จาก `956f920` เพิ่ม SAF ที่อ่านกลับเพื่อตรวจไฟล์ก่อนรายงานผล และให้ดูก่อนยืนยันการนำเข้า ทดสอบ round trip และกรณีผิดรูปแบบ 25 แบบบนโฮสต์ผ่าน ตรวจ SDK 36 ด้วย `bash scripts/verify.sh` ผ่าน lint 0 errors 4 warnings เดิม แผงควบคุมใช้ Android Settings และ panels ตาม API ขณะนี้มีแบบทดสอบติดตั้งทับและทดสอบการตั้ง Home เพิ่มแล้ว แยกผลการรันบน Android ไว้ต่างหาก
+
+## รับช่วงหลัง PR 10 · ตรวจการลงนาม
+
+ฐาน WutOS `bd4cbce` และ Wut Browser `f38df59` ไม่มี PR เปิดอยู่เมื่อรับช่วง ไฟล์สาธารณะมีเฉพาะ Alpha 1 และ Developer Preview 1 ส่วน API รุ่น Stable ของ WutOS คืน 404 ชื่อไฟล์ใน Git และตัวแปรของเครื่องไม่พบกุญแจ GitHub Environments คืน 0 รายการ ส่วน Secrets และ Variables ระดับคลังอ่านชื่อไม่ได้ (403) **ยังไม่ยืนยันว่าไม่มีสำเนาอื่น** จึงไม่สร้างกุญแจถาวรและไม่เผยแพร่ Stable
+
+เพิ่ม `scripts/release-key.py audit` และตรวจซ้ำก่อน `create` พร้อม [ขั้นตอนสำหรับเจ้าของ](docs/signing.md) ทดสอบจำลอง 9 กรณีด้วย `python3 -m unittest discover -s tests/release -p 'test_release_key.py'` ผ่านเมื่อใช้ TMPDIR=/dev/shm นอก Git ตรวจจริงด้วย audit หยุดเมื่อ GitHub ปฏิเสธสิทธิ์ ไม่มีการส่งหรือเขียนค่าใด ตรวจ Wut Keyboard 1.0.0 ข้ามสองคลังและ `scripts/browser-release.py` ผ่านกับ Browser 0.2.0 code 11 ใบรับรองและแฮชตรงเดิม
 
 ## เริ่มพัฒนา 0.2.0 · versionCode 3
 

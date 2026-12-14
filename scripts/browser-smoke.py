@@ -40,9 +40,12 @@ def launch(update_center=False, upgrade=False):
     for apk in ((home_apk,) if update_center else (browser, home_apk)):
         require(b"Success" in adb("install", str(apk), timeout=180), "Installation failed")
     if update_center:
+        # Let Android finish package and input-method registration before touching Home.
+        adb("shell", "am", "wait-for-broadcast-idle")
         welcome = initial_home()
         if "Explore Wut Home" in labels(welcome):
             tap(welcome)
+        wait_for("Open all apps", required="Browser")
         if upgrade:
             upgrade_from_home(manifest)
         else:

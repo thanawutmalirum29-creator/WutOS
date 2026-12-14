@@ -5,7 +5,10 @@ import static dev.wut.os.UpdatePolicy.Offer;
 import static dev.wut.os.UpdatePolicy.Package;
 import static dev.wut.os.UpdatePolicy.Release;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
@@ -66,6 +69,7 @@ public final class UpdateActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         visible = new WeakReference<>(this);
+        for (App app : App.values()) UpdateAlerts.cancel(this, app);
         if (afterPermission != null) {
             Offer offer = afterPermission;
             afterPermission = null;
@@ -122,15 +126,15 @@ public final class UpdateActivity extends Activity {
         line(page, getString(R.string.updates_notice), 14, Ui.muted(this));
         boolean first = getIntent().getBooleanExtra("browserFirst", false);
         Offer browser = offer(App.BROWSER);
-        Offer os = offer(App.OS);
+        Offer os = Navigation.system(this) ? null : offer(App.OS);
         if (first) card(browser);
         button(page, R.string.updates_check, this::check);
-        if (browser.canUpdate() || os.canUpdate()) {
+        if (browser.canUpdate() || (os != null && os.canUpdate())) {
             button(page, R.string.updates_all, () -> {
                 queue.clear();
                 // Browser first. A successful self-update can replace this process.
                 if (browser.canUpdate()) queue.add(browser);
-                if (os.canUpdate()) queue.add(os);
+                if (os != null && os.canUpdate()) queue.add(os);
                 begin(queue.removeFirst());
             });
         }
@@ -138,9 +142,22 @@ public final class UpdateActivity extends Activity {
         option(UpdateSource.AUTO, R.string.updates_auto);
         if (prefs.getBoolean(UpdateSource.AUTO, false)) {
             option(UpdateSource.PREFETCH, R.string.updates_prefetch);
+            option(UpdateAlerts.ENABLED, R.string.updates_alerts);
+            if (!UpdateAlerts.allowed(this)) {
+                line(page, getString(R.string.updates_alerts_off), 14, Ui.muted(this));
+                button(page, R.string.updates_settings, () -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()));
+                    } catch (ActivityNotFoundException | SecurityException unavailable) {
+                        stop(R.string.unavailable);
+                    }
+                });
+            }
         }
         line(page, getString(R.string.updates_daily), 13, Ui.muted(this));
-        card(os);
+        if (os != null) card(os);
+        else line(page, getString(R.string.updates_system), 14, Ui.muted(this));
         if (!first) card(browser);
         line(page, getString(R.string.updates_scope), 14, Ui.muted(this));
     }
@@ -153,19 +170,44 @@ public final class UpdateActivity extends Activity {
         control.setMinHeight(dp(52));
         control.setGravity(Gravity.CENTER_VERTICAL);
         control.setSwitchPadding(dp(12));
-        control.setChecked(prefs.getBoolean(key, false));
+        control.setChecked(prefs.getBoolean(key, false)
+                && (!UpdateAlerts.ENABLED.equals(key) || UpdateAlerts.allowed(this)));
         control.setOnCheckedChangeListener((view, checked) -> {
+            if (UpdateAlerts.ENABLED.equals(key)) {
+                if (!checked) UpdateAlerts.disable(this);
+                else if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                        != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 84);
+                    return;
+                } else if (UpdateAlerts.allowed(this)) {
+                    prefs.edit().putBoolean(key, true).apply();
+                }
+                render();
+                return;
+            }
             SharedPreferences.Editor edit = prefs.edit().putBoolean(key, checked);
             if (UpdateSource.AUTO.equals(key) && !checked) edit.remove(UpdateSource.PREFETCH);
             edit.apply();
+            if (UpdateSource.AUTO.equals(key) && !checked) UpdateAlerts.disable(this);
             if (!UpdateJob.schedule(this) && prefs.getBoolean(UpdateSource.AUTO, false)) {
-                prefs.edit().putBoolean(UpdateSource.AUTO, false).apply();
+                prefs.edit().putBoolean(UpdateSource.AUTO, false).remove(UpdateSource.PREFETCH).apply();
+                UpdateAlerts.disable(this);
                 stop(R.string.updates_schedule_failed);
             } else if (UpdateSource.AUTO.equals(key)) {
                 render();
             }
         });
         page.addView(control, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(request, permissions, results);
+        if (request != 84) return;
+        if (results.length == 1 && results[0] == PackageManager.PERMISSION_GRANTED
+                && prefs.getBoolean(UpdateSource.AUTO, false) && UpdateAlerts.allowed(this)) {
+            prefs.edit().putBoolean(UpdateAlerts.ENABLED, true).apply();
+        } else UpdateAlerts.disable(this);
+        if (active == null && prefs.getInt(UpdateInstall.SESSION, -1) < 0) render();
     }
 
     private void card(Offer offer) {
@@ -264,6 +306,7 @@ public final class UpdateActivity extends Activity {
             int state = R.string.updates_done;
             for (App app : App.values()) {
                 try {
+                    if (app == App.OS && Navigation.system(this)) continue;
                     source.refresh(app);
                 } catch (UpdateSource.RateLimited limit) {
                     rateLimited(source, limit);
@@ -434,6 +477,7 @@ public final class UpdateActivity extends Activity {
         App app = App.valueOf(prefs.getString("product", App.OS.name()));
         if (UpdateInstall.installed(this, app)) {
             UpdateInstall.clear(prefs);
+            UpdateAlerts.cancel(this, app);
             result = getString(R.string.updates_confirmed, title(app));
             if (!queue.isEmpty()) begin(queue.removeFirst());
             else render();

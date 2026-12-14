@@ -1,0 +1,11 @@
+<resources>
+    <string name="recents_title">แอปล่าสุดของ Wut</string>
+    <string name="recents_scope">เก็บเฉพาะแอปที่เปิดจาก Wut Home สูงสุด 20 รายการในเครื่องนี้ เมื่อลบรายการ แอปยังทำงานได้ตามปกติ</string>
+    <string name="recents_record">บันทึกแอปที่เปิด เมื่อปิดจะล้างทุกรายการรวมถึงแอปที่ล็อกไว้</string>
+    <string name="recents_empty">ยังไม่มีแอปล่าสุด</string>
+    <string name="recents_clear">ล้างรายการที่ไม่ได้ล็อก</string>
+    <string name="recents_lock">ล็อก %1$s ไว้ในแอปล่าสุด</string>
+    <string name="recents_unlock">ปลดล็อก %1$s ในแอปล่าสุด</string>
+    <string name="recents_remove">ลบ %1$s จากแอปล่าสุด</string>
+    <string name="nav_home">ไปหน้าแรกของ Wut</string>
+</resources>

@@ -197,11 +197,16 @@ public final class TasksActivity extends Activity {
 
     private void requestRemoval(List<Key> chosen) {
         if (busy || chosen.isEmpty()) return;
+        String message = chosen.size() == 1
+                ? getString(R.string.confirm_one, ComponentName.unflattenFromString(
+                        chosen.get(0).component).getPackageName())
+                : getString(R.string.confirm, chosen.size());
         confirm = new AlertDialog.Builder(this)
-                .setMessage(getString(R.string.confirm, chosen.size()))
+                .setMessage(message)
                 .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.remove, (d, i) -> load(chosen, true)).show();
+                .setPositiveButton(R.string.remove, (d, i) -> load(chosen, true)).create();
         confirm.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        confirm.show();
         confirm.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
     }
 

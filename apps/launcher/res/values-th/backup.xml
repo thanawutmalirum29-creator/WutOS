@@ -1,0 +1,16 @@
+<resources>
+    <string name="backup_title">สำรองและกู้คืนการตั้งค่า</string>
+    <string name="backup_scope">ย้ายการจัดหน้าหลัก แอปที่ปักหมุด โฟลเดอร์ รูปลักษณ์ โหมดประสิทธิภาพ ตัวอย่างหน้าจอล็อก และการตั้งค่า Wut Keyboard</string>
+    <string name="backup_privacy">ไฟล์นี้ไม่ได้เข้ารหัส มีชื่อโฟลเดอร์และรหัสแอป ควรเก็บในโฟลเดอร์ส่วนตัวบนเครื่องที่ยังคงอยู่หลังถอนการติดตั้ง WutOS</string>
+    <string name="backup_exclusions">เมื่อติดตั้งใหม่ ให้เพิ่มวิดเจ็ต เลือกแอปเริ่มต้นและแป้นพิมพ์อีกครั้ง ไฟล์นี้ไม่รวมสิทธิ์ รายการแอปล่าสุด การตั้งค่าอัปเดต หรือข้อมูล Wut Browser</string>
+    <string name="backup_export">ส่งออกการตั้งค่า</string>
+    <string name="backup_import">นำเข้าการตั้งค่า</string>
+    <string name="backup_review">จำนวนโฟลเดอร์ในไฟล์สำรอง · %1$d\n\nการกู้คืนจะแทนที่การจัดหน้าหลัก โฟลเดอร์ รูปลักษณ์ โหมดประสิทธิภาพ ตัวอย่างหน้าจอล็อก และการตั้งค่าแป้นพิมพ์ปัจจุบัน ใช้เฉพาะไฟล์ที่คุณสร้างเอง ทางลัดของแอปที่ยังไม่ได้ติดตั้งจะถูกซ่อนไว้</string>
+    <string name="backup_confirm">แทนที่การตั้งค่า</string>
+    <string name="backup_working">กำลังประมวลผลการตั้งค่า…</string>
+    <string name="backup_exported">บันทึกและตรวจสอบไฟล์สำรองแล้ว</string>
+    <string name="backup_restored">กู้คืนการตั้งค่าแล้ว เปิด Wut Keyboard อีกครั้งเพื่อดูผล</string>
+    <string name="backup_read_error">อ่านไฟล์นี้เป็นไฟล์สำรอง WutOS รุ่นที่รองรับไม่ได้ การตั้งค่าเดิมยังอยู่ครบ</string>
+    <string name="backup_write_error">บันทึกหรือตรวจสอบไฟล์สำรองไม่สำเร็จ อย่าเพิ่งถอน WutOS ให้ลองบันทึกเป็นไฟล์ใหม่ในเครื่อง</string>
+    <string name="backup_apply_error">กู้คืนการตั้งค่าไม่สำเร็จ ตรวจสอบพื้นที่ว่างและการตั้งค่าปัจจุบันก่อนลองอีกครั้ง</string>
+</resources>

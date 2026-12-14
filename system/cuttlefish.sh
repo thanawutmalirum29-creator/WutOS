@@ -9,8 +9,8 @@ product=wutos_cf_x86_64_phone
 fail() { echo "$*" >&2; exit 1; }
 case ${1:-} in
     preflight|sync|build|build-ota|verify-ota|boot|stop) [[ $# == 2 ]] || fail "Expected AOSP_DIR only." ;;
-    verify-boot|ota-before|ota-after) [[ $# == 3 && -n $3 ]] || fail "Expected AOSP_DIR and ADB_SERIAL." ;;
-    *) fail "Usage: bash system/cuttlefish.sh {preflight|sync|build|build-ota|verify-ota|boot|verify-boot|ota-before|ota-after|stop} AOSP_DIR [ADB_SERIAL]" ;;
+    verify-boot|verify-recents|ota-before|ota-after) [[ $# == 3 && -n $3 ]] || fail "Expected AOSP_DIR and ADB_SERIAL." ;;
+    *) fail "Usage: bash system/cuttlefish.sh {preflight|sync|build|build-ota|verify-ota|boot|verify-boot|verify-recents|ota-before|ota-after|stop} AOSP_DIR [ADB_SERIAL]" ;;
 esac
 [[ -d $2 ]] || fail "Give an existing AOSP workspace directory."
 cd -P "$2"
@@ -143,7 +143,7 @@ ota_hashes() {
 verify_ota() {
     python3 "$root/system/ota/verify.py" "$ANDROID_PRODUCT_OUT" "$ANDROID_HOST_OUT/bin"
 }
-if [[ $1 == boot || $1 == verify-boot || $1 == verify-ota || $1 == ota-before || $1 == ota-after ]]; then
+if [[ $1 == boot || $1 == verify-boot || $1 == verify-recents || $1 == verify-ota || $1 == ota-before || $1 == ota-after ]]; then
     [[ -s $evidence ]] || fail "No successful WutOS build recorded. Run build first."
     build_hashes | diff -u "$evidence" -
 fi
@@ -191,9 +191,12 @@ case $1 in
             --system_image_dir="$ANDROID_PRODUCT_OUT" --daemon
         echo "Run verify-boot with this guest's ADB serial to confirm Android startup."
         ;;
-    verify-boot)
+    verify-boot|verify-recents)
         PATH="$ANDROID_HOST_OUT/bin:$PATH" bash "$root/system/smoke.sh" "$3" --boot-only "$ANDROID_PRODUCT_OUT"
         echo "Verified boot of WutOS $revision using $(sha256sum "$evidence")"
+        if [[ $1 == verify-recents ]]; then
+            PATH="$ANDROID_HOST_OUT/bin:$PATH" python3 -B "$root/system/tests/recents_guest.py" "$3"
+        fi
         ;;
     stop)
         HOME="$ANDROID_PRODUCT_OUT/wutos-cvd" "$ANDROID_HOST_OUT/bin/stop_cvd"

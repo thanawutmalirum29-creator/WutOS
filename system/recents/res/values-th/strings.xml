@@ -8,6 +8,7 @@
     <string name="lock">ล็อก</string>
     <string name="unlock">ปลดล็อก</string>
     <string name="clear">ล้างงานที่ไม่ได้ล็อก</string>
+    <string name="confirm_one">ลบงานของ %1$s ออกจากรายการล่าสุดของ Android หรือไม่ ข้อมูลที่ยังไม่ได้บันทึกอาจสูญหาย</string>
     <string name="confirm">ลบ %1$d งานออกจากรายการล่าสุดของ Android หรือไม่ ข้อมูลที่ยังไม่ได้บันทึกอาจสูญหาย</string>
     <string name="changed">บางงานเปลี่ยนไปหรือใช้งานไม่ได้ โปรดตรวจรายการอีกครั้ง</string>
     <string name="action">%1$s · %2$s</string>

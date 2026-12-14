@@ -7,11 +7,13 @@ The APK uses one SDK-only application, `dev.wut.os`. This keeps the first releas
 | Path in apps/launcher/src/dev/wut/os | Contract |
 | --- | --- |
 | HomeActivity, HomeModel, AppCatalog | Android HOME or LAUNCHER entry. Resolve launchable activities using package visibility. Read the version from PackageManager and show System Edition only on the Wut product with a bundled system package. Load labels and icons off the UI thread, refresh on package changes and save user choices. |
+| ControlCenter, Navigation, RecentsActivity | Share Home and Back routes, update connection status while visible and resolve the bounded private launch list against current apps. System Edition opens the dedicated task screen by explicit intent. |
+| BackupActivity, BackupStore, SettingsBackup | Validate versioned local documents before import and read back exports. Transfer only approved Home, display and keyboard settings. |
 | WidgetSlot, Folders, SettingsActivity | Android widget host with explicit binding, user folders, searchable settings and intents into Android for restricted operations. |
 | Ui, Tide, Motion | Central spacing, colors, vector wallpaper and cancellable motion. System, light, dark and AMOLED choices. Theme changes refresh the foreground surface. Thai resources live in values-th. |
 | WutKeyboard, KeyboardLayout, KeyboardStandard | Android InputMethodService protected by BIND_INPUT_METHOD. Use the current editor connection for insertion, cursor and clipboard actions. No typed history or network code. |
 | FilesActivity, SafStorage, PerformanceActivity | Storage Access Framework selections and provider operations. Large folders use a cancellable background search with bounded results. Measure available counters and per-frame deadlines only while visible. Performance choices tune Home's caches and sampling. [Limits and counters](docs/tools.md) |
-| Browser, UpdateActivity, UpdateSource, UpdateJob, UpdatePolicy, UpdateInstall, UpdateResult | Resolve the external app, bind the visible release and installed package to each choice, schedule optional work, resume downloads on a validated network, validate APK identity and confirm actual installation. [Trust model](docs/update.md) |
+| Browser, UpdateActivity, UpdateSource, UpdateJob, UpdateAlerts, UpdatePolicy, UpdateInstall, UpdateResult | Resolve the external app, bind the visible release and installed package to each choice, schedule optional work, resume downloads on a validated network, validate APK identity and confirm actual installation. [Trust model](docs/update.md) |
 
 ## Shared Wut Keyboard
 
@@ -24,6 +26,8 @@ A spec change ships in each product's next tested release. No website or reposit
 The [APK controller](docs/display.md) uses lifecycle and generation checks to reject stale transitions. The saved visual scene can be Lock, Sleep or Ambient. Only a current, opted-in Sleep completion may enter Ambient after checking the schedule and battery. Off, Fast, Balanced and Smooth affect app motion. Authentication requests go through the Android system prompt on an already unlocked device. The app observes current power and lock state and closes foreground work on pause.
 
 The [System Edition](docs/system.md) product inherits Android 17 Cuttlefish. The boot archive draws the Wut mark. A SystemUI observer reads upstream wakefulness, Doze, bouncer, Keyguard, foreground task and battery signals. The state vocabulary covers BOOTING, SCREEN_OFF, ALWAYS_ON_DISPLAY, WAKING, LOCKED, AUTHENTICATING, UNLOCKING, HOME, APP_ACTIVE and SLEEPING. DOZE_PULSE and DOZE_TRANSITION distinguish temporary illumination from SCREEN_OFF. The battery callback supplies charge state and level together. CHARGING can coexist with another state. The observer has no authority to authenticate, force display changes or grant access. Android retains WindowManager, power, biometrics, Quickstep, ART, HALs, SELinux and Verified Boot.
+
+WutTasks runs as a separate platform-signed system_ext app on the reference product. The caller must be the bundled Home on the same unlocked foreground user. Only WutTasks receives the three Android task permissions. It queries background tasks through ActivityTaskManager, discards protected or out-of-scope entries, rechecks identity before each action and confirms removal. It never returns task data to the APK. Android Quickstep still handles global Overview gestures. SystemUI reports notification shade and Quick Settings expansion, interaction and availability to the boot and panel tests.
 
 ## Distribution
 
