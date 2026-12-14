@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_browser">Wut Browser</string>
+    <string name="tools_performance">Wut Performance</string>
+    <string name="tools_mode">โหมดหน้าหลัก · %1$s</string>
+    <string name="tools_mode_header">โหมด Wut Home</string>
+    <string-array name="tools_modes">
+        <item>ประหยัด</item>
+        <item>สมดุล</item>
+        <item>เทอร์โบ</item>
+    </string-array>
+    <string-array name="tools_mode_descriptions">
+        <item>ปิดภาพเคลื่อนไหวบนหน้าหลัก</item>
+        <item>ใช้แคชไอคอนหน้าหลักขนาดมาตรฐาน</item>
+        <item>โหลดไอคอนล่วงหน้าและใช้หน่วยความจำสำหรับแคชไอคอนหน้าหลักมากขึ้น</item>
+    </string-array>
+    <string name="tools_mode_info">%1$s อัปเดตข้อมูลหน้านี้ทุก %2$d วินาที โดย Android ยังคงควบคุมความเร็วของชิป</string>
+    <string name="tools_process">แอป WutOS</string>
+    <string name="tools_device">อุปกรณ์นี้</string>
+    <string name="tools_cpu" formatted="false">การใช้ CPU ของแอป · 100% ต่อคอร์</string>
+    <string name="tools_frame">เวลาเฉลี่ยต่อเฟรม</string>
+    <string name="tools_gpu">เวลาเฉลี่ยของ GPU ต่อเฟรม</string>
+    <string name="tools_note">วัดจากเฟรมตัวอย่างของหน้านี้ตั้งแต่กลับมาใช้งาน การวัดเวลา GPU ต้องใช้ Android 12 ขึ้นไปและไดรเวอร์ที่รองรับ</string>
+    <string name="tools_ram">RAM ที่พร้อมใช้งาน</string>
+    <string name="tools_storage">พื้นที่ว่างบนไดรฟ์ที่ติดตั้งแอป</string>
+    <string name="tools_battery">ระดับแบตเตอรี่</string>
+    <string name="tools_temperature">อุณหภูมิแบตเตอรี่</string>
+    <string name="tools_network">เครือข่ายที่ใช้งาน</string>
+    <string name="tools_space">%1$s จาก %2$s</string>
+    <string name="tools_missing">ไม่มีข้อมูล</string>
+    <string name="tools_measuring">กำลังวัด…</string>
+    <string name="tools_percent">%1$.1f%%</string>
+    <string name="tools_ms">%1$.2f มิลลิวินาที · %2$d ตัวอย่าง</string>
+    <string name="tools_degrees">%1$.1f °C</string>
+    <string name="tools_no_route">ไม่มีเครือข่ายที่ใช้งาน</string>
+    <string name="tools_vpn">VPN</string>
+    <string name="tools_wifi">Wi-Fi</string>
+    <string name="tools_cell">ข้อมูลมือถือ</string>
+    <string name="tools_eth">อีเทอร์เน็ต</string>
+    <string name="tools_other">เครือข่ายอื่น</string>
+    <string name="tools_files">Wut Files</string>
+    <string name="tools_intro">เลือกโฟลเดอร์ในเครื่องผ่าน Android แล้วแตะไฟล์เพื่อเปิด คัดลอก หรือย้าย ตัวเลือกย้ายจะแสดงเมื่อผู้ให้บริการพื้นที่เก็บข้อมูลรองรับ สิทธิ์เข้าถึงโฟลเดอร์มีผลชั่วคราว</string>
+    <string name="tools_choose">เลือกโฟลเดอร์</string>
+    <string name="tools_picker_error">ไม่พบตัวเลือกโฟลเดอร์ของ Android</string>
+    <string name="tools_folder_error">อ่านโฟลเดอร์นี้ไม่ได้ ลองรีเฟรชหรือเลือกโฟลเดอร์อื่น</string>
+    <string name="tools_transferring">กำลังโอนไฟล์… โปรดเปิดหน้านี้ไว้จนกว่าจะเสร็จ</string>
+    <string name="tools_loading">กำลังเปิดโฟลเดอร์…</string>
+    <string name="tools_moved">ผู้ให้บริการพื้นที่เก็บข้อมูลรายงานว่าย้ายไฟล์สำเร็จ</string>
+    <string name="tools_copied">ตรวจสอบสำเนาเรียบร้อยแล้ว</string>
+    <string name="tools_duplicate">มีไฟล์หรือโฟลเดอร์ชื่อนี้อยู่แล้ว โปรดเลือกปลายทางอื่น</string>
+    <string name="tools_transfer_error">ยืนยันการโอนไม่ได้ โปรดตรวจสอบทั้งสองโฟลเดอร์ก่อนลองอีกครั้ง อาจมีสำเนาที่ไม่สมบูรณ์ค้างอยู่</string>
+    <string name="tools_select_move">เลือกปลายทางเพื่อย้าย “%1$s”</string>
+    <string name="tools_select_copy">เลือกปลายทางเพื่อคัดลอก “%1$s”</string>
+    <string name="tools_up">ขึ้นหนึ่งระดับ</string>
+    <string name="tools_refresh">รีเฟรช</string>
+    <string name="tools_move_here">ย้ายมาที่นี่</string>
+    <string name="tools_copy_here">คัดลอกมาที่นี่</string>
+    <string name="tools_need_move">เลือกโฟลเดอร์อื่นที่เขียนได้จากผู้ให้บริการพื้นที่เก็บข้อมูลรายเดิม</string>
+    <string name="tools_need_copy">เลือกโฟลเดอร์อื่นที่เขียนได้</string>
+    <string name="tools_limit">แสดงและค้นหาเฉพาะ %1$d รายการแรกที่ Android ส่งกลับมา</string>
+    <string name="tools_search">ค้นหาในโฟลเดอร์นี้</string>
+    <string name="tools_empty">ไม่พบรายการ</string>
+    <string name="tools_no_folders">ไม่พบโฟลเดอร์ย่อย</string>
+    <string name="tools_previous">หน้าก่อนหน้า</string>
+    <string name="tools_next">หน้าถัดไป</string>
+    <string name="tools_folder">โฟลเดอร์ %1$s</string>
+    <string name="tools_file">ไฟล์ %1$s</string>
+    <string name="tools_open">เปิดด้วย…</string>
+    <string name="tools_copy">คัดลอก</string>
+    <string name="tools_move">ย้าย</string>
+    <string name="tools_confirm">“%1$s”\nจาก “%2$s”\nไปยัง “%3$s”\n\nยืนยันการโอนไฟล์หรือไม่</string>
+    <string name="tools_open_error">เปิดไฟล์นี้ไม่ได้</string>
+</resources>

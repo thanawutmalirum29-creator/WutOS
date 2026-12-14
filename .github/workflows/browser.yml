@@ -1,0 +1,27 @@
+name: Wut Browser stable compatibility
+on:
+  schedule:
+    - cron: '13 4 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths: ['scripts/browser-release.py', 'system/browser/**', '.github/workflows/browser.yml']
+permissions:
+  contents: read
+jobs:
+  verify-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: sdkmanager 'build-tools;36.0.0'
+      - name: Verify latest stable package, version, architecture, digest and original signer
+        run: |
+          mkdir -p build
+          python3 scripts/browser-release.py --output build/WutBrowser.apk | tee build/browser.json
+          cat build/browser.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: verified-browser-metadata
+          path: build/browser.json

@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Exercise an APK on a clean, unlocked, English AOSP emulator. See docs/qa.md."""
+
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+from xml.etree import ElementTree as ET
+
+PACKAGE = "dev.wut.os"
+EDIT = "android.widget.EditText"
+TIMEOUT = int(os.getenv("WUT_SMOKE_TIMEOUT", "45"))
+OUTPUT = Path("build")
+
+
+def adb(*args, timeout=TIMEOUT):
+    return subprocess.check_output(["adb", *args], timeout=timeout)
+
+
+def events():
+    log = adb("logcat", "-d", "-b", "events", "-v", "epoch", "-s", "am_crash:I", "am_anr:I")
+    return {line for line in log.splitlines() if PACKAGE.encode() in line}
+
+
+def labels(node):
+    return {" ".join(node.get(key, "").split()) for key in ("text", "content-desc")}
+
+
+def wait_for(*targets, package=PACKAGE, query=None, required=None):
+    """Return one visible target. An EditText containing the query is never the result."""
+    print("Waiting for", " or ".join(targets) or package, flush=True)
+    deadline = time.monotonic() + TIMEOUT
+    # Dump to a unique file so a failed dump cannot return an earlier view.
+    command = ('file=$(mktemp /data/local/tmp/wut.XXXXXX) || exit 1; '
+               'trap \'rm -f "$file"\' EXIT; uiautomator dump "$file" >/dev/null && cat "$file"')
+    last = "no UI hierarchy"
+    while time.monotonic() < deadline:
+        try:
+            tree = ET.fromstring(adb("shell", command, timeout=max(1, deadline - time.monotonic())))
+            nodes = [n for n in tree.iter("node") if n.get("package") == package
+                     and n.get("enabled") == "true" and n.get("bounds") != "[0,0][0,0]"]
+            last = "visible packages " + repr({n.get("package") for n in tree.iter("node")})
+            typed = not query or any(n.get("class") == EDIT and query.casefold() ==
+                                     n.get("text", "").casefold() for n in nodes)
+            if typed and (not required or any(required in labels(n) for n in nodes)):
+                for node in nodes:
+                    if not targets or (node.get("class") == EDIT and EDIT in targets):
+                        return node
+                    if node.get("class") != EDIT and labels(node).intersection(targets):
+                        return node
+        except (ET.ParseError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+            last = str(exc)
+        time.sleep(0.25)
+    raise RuntimeError(f"Missing {targets} in {package} with query={query}, required={required}. {last}")
+
+
+def tap(node):
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", node.attrib["bounds"]))
+    if right <= left or bottom <= top:
+        raise RuntimeError("Empty touch bounds")
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def screenshot(name):
+    png = adb("exec-out", "screencap", "-p")
+    if not png.startswith(b"\x89PNG\r\n\x1a\n") or b"IEND" not in png[-12:]:
+        raise RuntimeError(f"Invalid screenshot {name}")
+    (OUTPUT / f"{name}.png").write_bytes(png)
+
+
+def home():
+    adb("shell", "am", "start", "-a", "android.intent.action.MAIN",
+        "-c", "android.intent.category.HOME", "-n", PACKAGE + "/.HomeActivity")
+
+
+def exercise(apk):
+    OUTPUT.mkdir(exist_ok=True)
+    if b"Success" not in adb("install", "-r", apk, timeout=max(120, TIMEOUT)):
+        raise RuntimeError("APK installation failed")
+    home()
+    if b"dev.wut.os/.WutKeyboard" not in adb("shell", "ime", "list", "-a", "-s"):
+        raise RuntimeError("Wut Keyboard was not registered by Android")
+    drawer = wait_for("Explore Wut Home", "Open all apps")
+    if "Explore Wut Home" in labels(drawer):
+        tap(drawer)
+        drawer = wait_for("Open all apps")
+    screenshot("home")
+    tap(drawer)
+    tap(wait_for(EDIT))
+    adb("shell", "input", "text", "Settings")
+    result = wait_for("Settings", query="Settings")
+    screenshot("search")
+    tap(result)
+    wait_for(package="com.android.settings")
+
+    home()
+    tap(wait_for("Lock preview"))
+    sleep = wait_for("Sleep", required="Wut Lock · Preview")
+    screenshot("lock")
+    tap(sleep)
+    wake = wait_for("Wake", required="Display still on · Preview only")
+    screenshot("sleep")
+    tap(wake)
+    tap(wait_for("Always On Display preview", required="Preview unlock"))
+    wake = wait_for("Wake", required="AOD · Preview")
+    screenshot("aod")
+    tap(wake)
+    tap(wait_for("Preview unlock"))
+    tap(wait_for("Wut Settings"))
+    tap(wait_for(EDIT))
+    adb("shell", "input", "text", "Lock")
+    tap(wait_for("Lock & display", query="Lock"))
+    wait_for("Open lock preview", required="Clock & wallpaper")
+    screenshot("lock-settings")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Usage: python3 scripts/smoke.py build/WutOS.apk")
+    before = events()
+    try:
+        exercise(sys.argv[1])
+    finally:
+        if events() - before:
+            raise RuntimeError("Android logged a WutOS crash or ANR during this run")
+    print("Wut Home, external Settings launch, lock previews and settings search passed.")

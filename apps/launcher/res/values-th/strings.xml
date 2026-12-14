@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">Wut Home</string>
+    <string name="back">กลับ</string>
+    <string name="welcome">ยินดีต้อนรับสู่ WutOS</string>
+    <string name="edition">รุ่น APK  •  0.1.0</string>
+    <string name="intro">ลองใช้ Wut Home ค้นหาแอปและจัดหน้าจอในแบบของคุณได้แม้ออฟไลน์</string>
+    <string name="disclaimer">แอปนี้เป็นตัวเรียกใช้งาน Android ยังคงดูแลหน้าจอล็อก ปุ่มเปิดปิด และการยืนยันตัวตน คุณเปลี่ยนแอปหน้าหลักได้ทุกเมื่อ</string>
+    <string name="start">เริ่มใช้ Wut Home</string>
+    <string name="set_home">ตั้งแอปหน้าหลักเริ่มต้น</string>
+    <string name="is_home">กำลังใช้ Wut Home เป็นค่าเริ่มต้น แตะเพื่อเปลี่ยน</string>
+    <string name="settings">การตั้งค่า Wut</string>
+    <string name="all_apps">แอปทั้งหมด</string>
+    <string name="drawer">เปิดแอปทั้งหมด</string>
+    <string name="search_apps">ค้นหาแอป</string>
+    <string name="no_apps">ไม่พบแอปที่ตรงกัน</string>
+    <string name="no_launch">ไม่สามารถเปิดแอปนี้ได้แล้ว</string>
+    <string name="clear">ล้างการค้นหา</string>
+    <string name="unavailable">อุปกรณ์นี้ไม่รองรับตัวเลือกนี้</string>
+    <string name="dock_add">ปักหมุดที่แถบโปรด</string>
+    <string name="dock_remove">ถอนหมุดจากแถบโปรด</string>
+    <string name="dock_move">ย้ายไปตำแหน่งแรก</string>
+    <string name="dock_full">เลือกแอปที่จะแทนที่บนแถบโปรด</string>
+    <string name="details">ข้อมูลแอป</string>
+    <string name="folder">แอปของฉัน</string>
+    <string name="add_folder">เพิ่มในโฟลเดอร์</string>
+    <string name="remove_folder">นำออกจากโฟลเดอร์</string>
+    <string name="new_folder">โฟลเดอร์ใหม่</string>
+    <string name="folder_name">ชื่อโฟลเดอร์</string>
+    <string name="rename">เปลี่ยนชื่อ</string>
+    <string name="save">บันทึก</string>
+    <string name="cancel">ยกเลิก</string>
+    <string name="widget_add">เพิ่มวิดเจ็ต</string>
+    <string name="widget_remove">นำวิดเจ็ตออก</string>
+    <string name="widget_choose">เลือกวิดเจ็ต</string>
+    <string name="settings_search">ค้นหาการตั้งค่า</string>
+    <string name="personal">ปรับแต่ง</string>
+    <string name="appearance">โหมดสี</string>
+    <string name="dynamic">ใช้สีไดนามิกของ Android</string>
+    <string name="wallpaper">ภาพพื้นหลังหน้าหลัก</string>
+    <string name="sort">ลำดับแอป</string>
+    <string name="tools">แอป Wut</string>
+    <string name="keyboard_enable">เปิดใช้แป้นพิมพ์ Wut</string>
+    <string name="keyboard_pick">เลือกแป้นพิมพ์</string>
+    <string name="device">การตั้งค่า Android</string>
+    <string name="display">จอแสดงผล</string>
+    <string name="sound">เสียง</string>
+    <string name="battery">แบตเตอรี่</string>
+    <string name="storage">พื้นที่จัดเก็บ</string>
+    <string name="applications">แอปพลิเคชัน</string>
+    <string name="network">เครือข่ายและอินเทอร์เน็ต</string>
+    <string name="language">ภาษา</string>
+    <string name="privacy">ความเป็นส่วนตัว</string>
+    <string name="security">ความปลอดภัย</string>
+    <string name="about">ข้อมูลอุปกรณ์</string>
+    <string name="on_label">เปิด</string>
+    <string name="off_label">ปิด</string>
+    <string name="alphabet">เรียงตามชื่อ</string>
+    <string name="reverse">เรียงตามชื่อย้อนกลับ</string>
+    <string name="no_settings">ไม่พบการตั้งค่าที่ตรงกัน</string>
+    <string name="apps_hint">แตะแอปค้างไว้เพื่อปักหมุดหรือเพิ่มในโฟลเดอร์</string>
+    <string name="files_short">ไฟล์</string>
+    <string name="monitor_short">สถานะ</string>
+    <string name="widgets">วิดเจ็ต</string>
+    <string name="browser_short">เบราว์เซอร์</string>
+    <string name="lock_short">ตัวอย่างล็อก</string>
+    <string name="search_short">ค้นหา</string>
+    <string name="remove">นำออก</string>
+    <string name="widget_none">ไม่มีวิดเจ็ตในอุปกรณ์นี้</string>
+    <string name="browser_get">รับ Wut Browser</string>
+    <string name="browser_default">เลือกเบราว์เซอร์เริ่มต้น</string>
+    <string name="browser_hint">การเปิดลิงก์ต้องใช้ Wut Browser รุ่นที่รองรับเบราว์เซอร์เริ่มต้นของ Android ตรวจสอบรุ่นใหม่ได้ที่ศูนย์อัปเดต</string>
+    <string-array name="wallpapers">
+        <item>ลากูน</item>
+        <item>สนธยา</item>
+        <item>เที่ยงคืน</item>
+        <item>ดำสนิท AMOLED</item>
+    </string-array>
+    <string-array name="themes">
+        <item>ตามระบบ</item>
+        <item>สว่าง</item>
+        <item>มืด</item>
+        <item>ดำสนิท AMOLED</item>
+    </string-array>
+</resources>

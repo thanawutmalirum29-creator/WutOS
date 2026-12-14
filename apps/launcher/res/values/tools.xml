@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tools_browser">Wut Browser</string>
+    <string name="tools_performance">Wut Performance</string>
+    <string name="tools_mode">Home mode · %1$s</string>
+    <string name="tools_mode_header">Wut Home mode</string>
+    <string-array name="tools_modes">
+        <item>Eco</item>
+        <item>Balanced</item>
+        <item>Turbo</item>
+    </string-array>
+    <string-array name="tools_mode_descriptions">
+        <item>Disables Home motion.</item>
+        <item>Uses the standard Home icon cache.</item>
+        <item>Prefetches icons and dedicates more memory to the Home icon cache.</item>
+    </string-array>
+    <string name="tools_mode_info">%1$s Refreshes this panel every %2$d s. Device clock speeds stay under Android control.</string>
+    <string name="tools_process">WutOS app</string>
+    <string name="tools_device">This device</string>
+    <string name="tools_cpu" formatted="false">Process CPU · 100% per core</string>
+    <string name="tools_frame">Average frame time</string>
+    <string name="tools_gpu">Average GPU time per frame</string>
+    <string name="tools_note">Frame timings cover samples from this panel since it resumed. GPU timing needs Android 12 and driver support.</string>
+    <string name="tools_ram">Available RAM</string>
+    <string name="tools_storage">Available space on the app volume</string>
+    <string name="tools_battery">Battery level</string>
+    <string name="tools_temperature">Battery temperature</string>
+    <string name="tools_network">Active network</string>
+    <string name="tools_space">%1$s of %2$s</string>
+    <string name="tools_missing">Unavailable</string>
+    <string name="tools_measuring">Measuring…</string>
+    <string name="tools_percent">%1$.1f%%</string>
+    <string name="tools_ms">%1$.2f ms · samples · %2$d</string>
+    <string name="tools_degrees">%1$.1f °C</string>
+    <string name="tools_no_route">No active network</string>
+    <string name="tools_vpn">VPN</string>
+    <string name="tools_wifi">Wi-Fi</string>
+    <string name="tools_cell">Mobile data</string>
+    <string name="tools_eth">Ethernet</string>
+    <string name="tools_other">Other network</string>
+    <string name="tools_files">Wut Files</string>
+    <string name="tools_intro">Choose a local folder in Android. Tap a file to open, copy or move it. Move appears when the storage provider supports it. Folder access is temporary.</string>
+    <string name="tools_choose">Choose folder</string>
+    <string name="tools_picker_error">The Android folder picker is unavailable.</string>
+    <string name="tools_folder_error">Cannot read this folder. Refresh or choose another folder.</string>
+    <string name="tools_transferring">Transferring file… Keep this screen open until the operation finishes.</string>
+    <string name="tools_loading">Opening folder…</string>
+    <string name="tools_moved">The storage provider reported a successful move.</string>
+    <string name="tools_copied">Copy verified</string>
+    <string name="tools_duplicate">A file or folder with this name already exists. Choose another destination.</string>
+    <string name="tools_transfer_error">Could not confirm the transfer. Check both folders before retrying. An incomplete copy may remain.</string>
+    <string name="tools_select_move">Choose where to move “%1$s”</string>
+    <string name="tools_select_copy">Choose where to copy “%1$s”</string>
+    <string name="tools_up">Up one folder</string>
+    <string name="tools_refresh">Refresh</string>
+    <string name="tools_move_here">Move here</string>
+    <string name="tools_copy_here">Copy here</string>
+    <string name="tools_need_move">Select a different writable folder on the same storage provider.</string>
+    <string name="tools_need_copy">Select a different writable folder.</string>
+    <string name="tools_limit">Showing the first results from Android (limit %1$d).</string>
+    <string name="tools_search">Search this folder</string>
+    <string name="tools_empty">No items found</string>
+    <string name="tools_no_folders">No subfolders found</string>
+    <string name="tools_previous">Previous page</string>
+    <string name="tools_next">Next page</string>
+    <string name="tools_folder">Folder, %1$s</string>
+    <string name="tools_file">File, %1$s</string>
+    <string name="tools_open">Open with…</string>
+    <string name="tools_copy">Copy</string>
+    <string name="tools_move">Move</string>
+    <string name="tools_confirm">“%1$s”\nFrom “%2$s”\nTo “%3$s”\n\nContinue with this transfer?</string>
+    <string name="tools_open_error">Cannot open this file.</string>
+</resources>

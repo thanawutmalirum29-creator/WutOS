@@ -1,0 +1,6 @@
+<resources>
+    <style name="Wut.Start" parent="Wut">
+        <item name="android:windowSplashScreenBackground">@color/ink</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/wut_icon</item>
+    </style>
+</resources>

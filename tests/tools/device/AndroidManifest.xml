@@ -1,0 +1,14 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.wut.os.tools.test">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <application android:allowBackup="false" android:theme="@style/Wut">
+        <provider android:name="dev.wut.os.FixtureDocuments"
+            android:authorities="dev.wut.os.tools.test.documents"
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS" />
+        <activity android:name="dev.wut.os.FilesActivity" android:exported="false" />
+        <activity android:name="dev.wut.os.PerformanceActivity" android:exported="false" />
+    </application>
+    <instrumentation android:name="dev.wut.os.ToolsInstrumentation"
+        android:targetPackage="dev.wut.os.tools.test" />
+</manifest>
