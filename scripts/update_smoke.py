@@ -4,6 +4,8 @@ import json
 import os
 from pathlib import Path
 import re
+import struct
+import time
 
 from smoke import EDIT, adb, home, screenshot, tap, wait_for
 
@@ -98,6 +100,52 @@ def installation_identity():
     return first[1], uid[1]
 
 
+def menu_center(raw):
+    # Both published releases use a 21 dp, three-line Menu glyph. Only match the
+    # isolated toolbar slot on the locked Pixel 2 CI profile, never a web label.
+    if len(raw) != 16 + 1080 * 1920 * 4:
+        return None
+    width, height, pixel_format = struct.unpack_from("<III", raw)
+    if (width, height) != (1080, 1920) or pixel_format not in (1, 2):
+        return None
+    bands = []
+    for y in range(1740, 1850):
+        row = 16 + y * 1080 * 4
+        lit = [x for x in range(918, 1011) if min(raw[row + 4*x:row + 4*x + 3]) > 145]
+        if not lit:
+            continue
+        if not (36 <= len(lit) <= 45 and lit[-1] - lit[0] + 1 == len(lit)):
+            return None
+        if not bands or bands[-1][-1][1] != y - 1:
+            bands.append([])
+        bands[-1].append(((lit[0] + lit[-1]) // 2, y))
+    if len(bands) != 3 or any(not 3 <= len(b) <= 6 for b in bands):
+        return None
+    top, middle, bottom = [b[len(b) // 2] for b in bands]
+    if (top[0] == middle[0] == bottom[0] and 9 <= middle[1] - top[1] <= 14
+            and 9 <= bottom[1] - middle[1] <= 14):
+        return middle
+    return None
+
+
+def open_browser_menu(settings_title):
+    # The release WebView can prevent UI Automator from exposing the toolbar.
+    # Check the foreground and the actual icon, then require the translated menu.
+    deadline = time.monotonic() + 45
+    while time.monotonic() < deadline:
+        tasks = adb("shell", "dumpsys", "activity", "activities").decode()
+        if any("ResumedActivity" in line and "dev.wut.browser/.MainActivity" in line
+               for line in tasks.splitlines()):
+            center = menu_center(adb("exec-out", "screencap"))
+            if center:
+                adb("shell", "input", "tap", *map(str, center))
+                tap(wait_for(settings_title, package=BROWSER))
+                return
+        time.sleep(0.5)
+    screenshot("update-missing-menu")
+    raise RuntimeError("No Browser toolbar on the Pixel 2 test emulator")
+
+
 def upgrade_from_home(manifest):
     check_ci()
     absent()
@@ -112,8 +160,7 @@ def upgrade_from_home(manifest):
     installed_digest(base)
     identity = installation_identity()
     tap(wait_for("Browser"))
-    tap(wait_for("Menu", package=BROWSER))
-    tap(wait_for("Settings & updates", package=BROWSER))
+    open_browser_menu("Settings & updates")
     tap(wait_for("ไทย", package=BROWSER, required="Wut Browser 0.1.9 (10)"))
     wait_for("ภาษา", package=BROWSER, required="Wut Browser 0.1.9 (10)")
     screenshot("update-thai-before")
@@ -137,8 +184,7 @@ def upgrade_from_home(manifest):
 
 
 def verify_retained_language(manifest):
-    tap(wait_for("เมนู", package=BROWSER))
-    tap(wait_for("ตั้งค่าและอัปเดต", package=BROWSER))
+    open_browser_menu("ตั้งค่าและอัปเดต")
     wait_for("ภาษา", package=BROWSER,
              required=f'Wut Browser {manifest["version"]} ({manifest["code"]})')
     screenshot("update-thai-after")
