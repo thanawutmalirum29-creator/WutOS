@@ -28,7 +28,18 @@ def labels(node):
     return {" ".join(node.get(key, "").split()) for key in ("text", "content-desc")}
 
 
-def wait_for(*targets, package=PACKAGE, query=None, required=None):
+def pixel_launcher_wait(tree):
+    # A stock-launcher ANR can surface over a healthy Wut Home during emulator boot.
+    # Accept only the Android dialog for that exact other package and its Wait action.
+    dialog = [n for n in tree.iter("node") if n.get("package") == "android"]
+    if not any(n.get("text", "").replace("’", "'") == "Pixel Launcher isn't responding"
+               for n in dialog):
+        return None
+    return next((n for n in dialog if n.get("resource-id") == "android:id/aerr_wait"
+                 and n.get("text") == "Wait" and n.get("enabled") == "true"), None)
+
+
+def wait_for(*targets, package=PACKAGE, query=None, required=None, initial=False):
     """Return one visible target. An EditText containing the query is never the result."""
     packages = (package,) if isinstance(package, str) else package
     print("Waiting for", " or ".join(targets) or package, flush=True)
@@ -41,6 +52,14 @@ def wait_for(*targets, package=PACKAGE, query=None, required=None):
     while time.monotonic() < deadline:
         try:
             tree = ET.fromstring(adb("shell", command, timeout=max(1, deadline - time.monotonic())))
+            if initial and os.getenv("GITHUB_ACTIONS") == "true":
+                stock_wait = pixel_launcher_wait(tree)
+                if stock_wait is not None and adb("shell", "getprop", "ro.kernel.qemu").strip() == b"1":
+                    initial = False
+                    print("Stock Pixel Launcher stalled during boot. Selecting Wait once.", flush=True)
+                    screenshot("pixel-launcher-wait")
+                    tap(stock_wait)
+                    continue
             nodes = [n for n in tree.iter("node") if n.get("package") in packages
                      and n.get("enabled") == "true" and n.get("bounds") != "[0,0][0,0]"]
             last = "visible packages " + repr({n.get("package") for n in tree.iter("node")})
@@ -87,7 +106,7 @@ def initial_home():
     # Retry only the initial launch, only if the foreground has moved to a stock launcher.
     home()
     try:
-        return wait_for("Explore Wut Home", "Open all apps")
+        return wait_for("Explore Wut Home", "Open all apps", initial=True)
     except RuntimeError:
         tasks = adb("shell", "dumpsys", "activity", "activities").decode()
         resumed = [line for line in tasks.splitlines() if "ResumedActivity" in line]
