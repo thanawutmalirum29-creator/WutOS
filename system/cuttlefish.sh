@@ -8,9 +8,9 @@ product=wutos_cf_x86_64_phone
 
 fail() { echo "$*" >&2; exit 1; }
 case ${1:-} in
-    preflight|sync|build|boot|stop) [[ $# == 2 ]] || fail "Expected AOSP_DIR only." ;;
+    preflight|sync|build|build-ota|verify-ota|boot|stop) [[ $# == 2 ]] || fail "Expected AOSP_DIR only." ;;
     verify-boot) [[ $# == 3 && -n $3 ]] || fail "Expected AOSP_DIR and ADB_SERIAL." ;;
-    *) fail "Usage: bash system/cuttlefish.sh {preflight|sync|build|boot|verify-boot|stop} AOSP_DIR [ADB_SERIAL]" ;;
+    *) fail "Usage: bash system/cuttlefish.sh {preflight|sync|build|build-ota|verify-ota|boot|verify-boot|stop} AOSP_DIR [ADB_SERIAL]" ;;
 esac
 [[ -d $2 ]] || fail "Give an existing AOSP workspace directory."
 cd -P "$2"
@@ -69,6 +69,7 @@ fi
 [[ $(git -C .repo/manifests rev-parse HEAD) == "$manifest_commit" ]] ||
     fail "Unexpected platform manifest commit."
 evidence="$PWD/.repo/wutos-build.sha256"
+ota_evidence="$PWD/.repo/wutos-ota.sha256"
 if [[ $1 != stop ]]; then
     revision=$(git -C vendor/wutos rev-parse HEAD)
     python3 - "$revision" <<'PY'
@@ -83,9 +84,9 @@ PY
     changes=$(git -C vendor/wutos status --porcelain)
     [[ -z $changes ]] || fail "Build from a clean vendor/wutos checkout."
 fi
-if [[ $1 == build ]]; then
+if [[ $1 == build || $1 == build-ota ]]; then
     # Invalidate a previous build before touching any inputs or outputs.
-    rm -f "$evidence"
+    rm -f "$evidence" "$ota_evidence"
     browser="$PWD/vendor/wutos/system/browser/WutBrowser.apk"
     browser_args=()
     if [[ -n ${WUT_BROWSER_TAG:-} ]]; then
@@ -127,19 +128,50 @@ build_hashes() {
         done
     )
 }
-if [[ $1 == boot || $1 == verify-boot ]]; then
+ota_hashes() {
+    sha256sum "$evidence" build/make/target/product/security/testkey.x509.pem
+    (
+        cd "$ANDROID_PRODUCT_OUT"
+        sha256sum "$product-ota.zip" "obj/PACKAGING/target_files_intermediates/$product-target_files.zip" \
+            "build_fingerprint-$product.txt" ota_metadata ota_metadata.pb
+    )
+    (
+        cd "$ANDROID_HOST_OUT"
+        sha256sum bin/{check_ota_package_signature,simulate_ota,delta_generator,simg2img}
+    )
+}
+verify_ota() {
+    python3 "$root/system/ota/verify.py" "$ANDROID_PRODUCT_OUT" "$ANDROID_HOST_OUT/bin"
+}
+if [[ $1 == boot || $1 == verify-boot || $1 == verify-ota ]]; then
     [[ -s $evidence ]] || fail "No successful WutOS build recorded. Run build first."
     build_hashes | diff -u "$evidence" -
 fi
 case $1 in
-    build)
-        m -j"${BUILD_JOBS:-4}" droid superimage cvd-host_package
+    build|build-ota)
+        extra=()
+        if [[ $1 == build-ota ]]; then
+            extra=(target-files-package otapackage check_ota_package_signature simulate_ota delta_generator simg2img)
+        fi
+        m -j"${BUILD_JOBS:-4}" droid superimage cvd-host_package "${extra[@]}"
         installed="$ANDROID_PRODUCT_OUT/product/app/WutBrowser/WutBrowser.apk"
         [[ -s $installed && $(sha256sum "$installed" | cut -d' ' -f1) == "$browser_hash" ]] ||
             fail "The built browser differs from the verified release."
         build_hashes > "$evidence.tmp"
         mv "$evidence.tmp" "$evidence"
         echo "Built WutOS $revision. Keep $evidence with the resolved manifest."
+        if [[ $1 == build-ota ]]; then
+            ota_hashes > "$ota_evidence.tmp"
+            verify_ota
+            ota_hashes | diff -u "$ota_evidence.tmp" -
+            mv "$ota_evidence.tmp" "$ota_evidence"
+            echo "Verified Cuttlefish test OTA. Keep $ota_evidence with the artifacts."
+        fi
+        ;;
+    verify-ota)
+        [[ -s $ota_evidence ]] || fail "Run build-ota first."
+        ota_hashes | diff -u "$ota_evidence" -
+        verify_ota
         ;;
     boot)
         [[ -r /dev/kvm && -w /dev/kvm ]] || fail "KVM unavailable."

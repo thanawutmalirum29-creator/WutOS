@@ -6,6 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 python3 system/tests/check_product.py "$tmp"
 python3 system/tests/check_controls.py
+python3 -B system/tests/ota_test.py
 javac -Xlint:all -Werror -d "$tmp" system/systemui/DisplayController.java \
     system/tests/DisplayControllerTest.java system/keyboard/WutInitialIme.java system/tests/ime/*.java
 java -cp "$tmp" com.android.systemui.wutos.DisplayControllerTest

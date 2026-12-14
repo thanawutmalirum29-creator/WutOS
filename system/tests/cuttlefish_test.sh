@@ -33,7 +33,14 @@ lunch() {
     ANDROID_HOST_OUT="$FIXTURE/host" ANDROID_PRODUCT_OUT="$FIXTURE/out"
 }
 m() {
-    [[ $* == '-j4 droid superimage cvd-host_package' ]]
+    if [[ $* != '-j4 droid superimage cvd-host_package' ]]; then
+        [[ $* == '-j4 droid superimage cvd-host_package target-files-package otapackage check_ota_package_signature simulate_ota delta_generator simg2img' ]]
+        mkdir -p build/make/target/product/security "$ANDROID_PRODUCT_OUT/obj/PACKAGING/target_files_intermediates"
+        echo invalid > build/make/target/product/security/testkey.x509.pem
+        touch "$ANDROID_PRODUCT_OUT"/{ota_metadata,ota_metadata.pb,build_fingerprint-wutos_cf_x86_64_phone.txt,wutos_cf_x86_64_phone-ota.zip}
+        touch "$ANDROID_PRODUCT_OUT/obj/PACKAGING/target_files_intermediates/wutos_cf_x86_64_phone-target_files.zip"
+        touch "$ANDROID_HOST_OUT/bin"/{check_ota_package_signature,simulate_ota,delta_generator,simg2img}
+    fi
     for tool in launch_cvd stop_cvd; do
         echo 'exit 1' > "$ANDROID_HOST_OUT/bin/$tool"
         chmod +x "$ANDROID_HOST_OUT/bin/$tool"
@@ -70,6 +77,12 @@ for FAULT in wrong_api wrong_ime wrong_browser guest_digest ignored_overlay; do
     if verify; then echo "Accepted guest fault $FAULT" >&2; exit 1; fi
 done
 FAULT=none
+if driver verify-ota; then echo 'Accepted missing OTA record' >&2; exit 1; fi
+grep -q 'Run build-ota first' "$FIXTURE/result"
+if driver build-ota; then echo 'Accepted unknown OTA certificate' >&2; exit 1; fi
+grep -q 'Expected the pinned Android 17 Cuttlefish test certificate' "$FIXTURE/result"
+[[ ! -e "$aosp/.repo/wutos-ota.sha256" ]]
+echo 'Cuttlefish OTA guard rejected a missing record and unknown test certificate.'
 cp "$evidence" "$FIXTURE/reference"
 sed -i '/super.img/d' "$evidence"
 if verify; then echo 'Accepted incomplete build record' >&2; exit 1; fi

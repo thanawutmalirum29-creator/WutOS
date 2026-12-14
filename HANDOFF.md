@@ -1,5 +1,9 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
+## ระบบจริงบน Cuttlefish · PR 12
+
+ใช้ [ขั้นตอน System Edition](docs/system.md) หลังบูตต้องตรวจค่าเริ่มต้นของ SystemUI และทดสอบแผงแจ้งเตือนกับ Quick Settings เก็บผล `build-ota` และ `verify-ota` เฉพาะ Cuttlefish เครื่องใหม่ ยังไม่มีผลการบูตหรือ OTA บนอุปกรณ์
+
 เริ่มจาก [AGENTS](AGENTS.md), [สถานะพร้อมหลักฐาน](PROJECT_STATE.md), [ปัญหา](KNOWN_ISSUES.md) และ [งานถัดไป](NEXT_TASKS.md) ตรวจสถานะทั้งสองคลังและผล CI ที่ SHA ปัจจุบันก่อนรันงานซ้ำ ดู [ประวัติการทดสอบก่อนรวม PR 4](https://github.com/thanawutmalirum29-creator/WutOS/blob/37fb55aeb3d1db2debd2bf63d8f7ed26b8da7d7c/HANDOFF.md) เมื่อต้องวิเคราะห์บั๊กเดิม
 
 ## ไฟล์เผยแพร่และการลงนาม

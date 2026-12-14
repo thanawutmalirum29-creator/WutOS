@@ -100,6 +100,23 @@ adb -s "$SERIAL" shell dumpsys activity service com.android.systemui/.SystemUISe
 bash system/cuttlefish.sh stop "$AOSP"
 ```
 
+## Build and replay a full Cuttlefish OTA on the host
+
+Use a dedicated cloud VM with the resources above, Python 3.10+, OpenSSL, and enough additional scratch space to expand the target and reconstructed partitions side by side. Keep the build volume private. Use the same pinned, synced checkout as above. Stop any existing guest before rebuilding. `build-ota` includes the normal image build and requests [target-files-package and otapackage](https://android.googlesource.com/platform/build/+/refs/tags/android-17.0.0_r2/core/Makefile) in the same invocation.
+
+```bash
+mkdir -p "$AOSP/.repo/ota-scratch"
+export TMPDIR="$AOSP/.repo/ota-scratch"
+BUILD_JOBS=8 bash system/cuttlefish.sh build-ota "$AOSP"
+bash system/cuttlefish.sh verify-ota "$AOSP"
+```
+
+The files are under `ANDROID_PRODUCT_OUT` for `wutos_cf_x86_64_phone cp4a userdebug`. Keep `wutos_cf_x86_64_phone-ota.zip`, `obj/PACKAGING/target_files_intermediates/wutos_cf_x86_64_phone-target_files.zip`, `ota_metadata`, `ota_metadata.pb`, the product fingerprint, logs and both `.repo/wutos-{build,ota}.sha256` records with the resolved manifest. A new build invalidates the previous OTA record. If replay fails, only the ordinary build may have a completed record.
+
+The [verifier](../system/ota/verify.py) checks full A/B metadata against the virtual device, API, fingerprint, timestamp, security patch, care map and installed build files. It checks the streamed payload's size, metadata hash and file hash, and rejects wipe, downgrade and incremental requests. [check_ota_package_signature](https://android.googlesource.com/platform/build/+/refs/tags/android-17.0.0_r2/tools/releasetools/check_ota_package_signature.py) checks the package and payload with the pinned public AOSP test certificate. [simulate_ota](https://android.googlesource.com/platform/system/update_engine/+/refs/tags/android-17.0.0_r2/scripts/simulate_ota.py) replays the update on the host. Every declared A/B partition must report a matching target image, including when the simulator returns zero on a mismatch. `verify-ota` requires matching build, tool and archive hashes and repeats those checks.
+
+**Cuttlefish userdebug only.** Public test keys offer no protection against a malicious replacement. Use only trusted local builds. These commands never stage, flash or publish an update. The [synthetic suite](../system/tests/ota_test.py) exercises the driver with temporary archives and tool fixtures. Real package generation, cryptographic verification, partition replay and boot still require the dedicated host. Before enabling a delivery channel, test Android update_engine on a disposable guest from a verified earlier build, check the inactive slot, rollback indices, AVB chain, boot health, snapshot merge, data retention and recovery after an interrupted update. Production OTA keys must be independently controlled and isolated from WutOS APK and Browser keys.
+
 ## Evidence and remaining gates
 
 The offline host check compiles the Java controller and tests initial IME eligibility with an isolated settings fixture. It runs 10,000 synthetic cycles, checks package wiring, compares two generated archives byte for byte and decodes each frame. It rejects an unrelated ADB target before any state change. The [synthetic ADB test](../system/tests/smoke_test.sh) exercises the shell driver with single and split panel sequences and eleven faults, including stuck panels, a stale counter, a SystemUI restart, level mismatches and conflicting wake states. It checks panel and battery cleanup on failure. The [build and boot fixture](../system/tests/cuttlefish_test.sh) simulates lunch, image output and read-only verification. It rejects an unexpected API, wrong IME or browser, mismatched guest SystemUI, missing SystemUI defaults, incomplete build record, changed super image, modified Browser import and a changed source revision.
