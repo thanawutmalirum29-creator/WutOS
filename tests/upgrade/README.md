@@ -17,6 +17,9 @@ refuses existing WutOS data, renders a Thai folder on Home, installs the new bui
 with `adb install -r`, and checks the installed APK bytes, first install time, UID,
 private file, folder membership, dock, display settings, keyboard preferences and
 Wi-Fi update choice. It removes only the two test packages after a successful check.
+On GitHub-hosted test builds the suite first attempts the independently signed
+test artifact, requires INSTALL_FAILED_UPDATE_INCOMPATIBLE, and verifies the
+original APK and seeded data before proceeding to the same-signer upgrade.
 Discard the AVD after a failed test.
 
 This verifies Android replacement under one signer. The original published

@@ -90,6 +90,20 @@ verify_bytes "$target" "$old"
 "$adb" install -t "$testapk"
 verify_bytes "$fixture" "$testapk"
 exercise seed Seeded
+# The CI artifact was built in an independent job, under another test certificate.
+# Require an actual signer rejection and read the original data before replacing it.
+if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+    other=$(certificate build/WutOS.apk)
+    [[ $other =~ ^[a-f0-9]{64}$ && $other != "$signer" ]]
+    if "$adb" install -r build/WutOS.apk > "$tmp/rejection" 2>&1; then
+        echo "Unexpected cross-signer replacement" >&2
+        exit 1
+    fi
+    cat "$tmp/rejection"
+    grep -q INSTALL_FAILED_UPDATE_INCOMPATIBLE "$tmp/rejection"
+    verify_bytes "$target" "$old"
+    exercise unchanged Retained
+fi
 "$adb" install -r "$new"
 verify_bytes "$target" "$new"
 exercise verify Retained

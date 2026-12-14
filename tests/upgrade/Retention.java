@@ -22,11 +22,12 @@ public final class Retention extends Instrumentation {
     private static final String NAME = "ทดสอบ";
     private static final String SETTINGS = "com.android.settings/com.android.settings.Settings";
     private static final String FILE = "wut-upgrade-test.bin";
-    private boolean seed;
+    private boolean seed, previous;
 
     @Override public void onCreate(Bundle extras) {
         super.onCreate(extras);
         seed = "seed".equals(extras.getString("phase"));
+        previous = seed || "unchanged".equals(extras.getString("phase"));
         start();
     }
 
@@ -37,7 +38,7 @@ public final class Retention extends Instrumentation {
             Context app = getTargetContext();
             PackageInfo info = app.getPackageManager().getPackageInfo("dev.wut.os", 0);
             check("dev.wut.os".equals(app.getPackageName()), "wrong target");
-            check(seed ? info.versionCode == 2 && "0.1.1".equals(info.versionName)
+            check(previous ? info.versionCode == 2 && "0.1.1".equals(info.versionName)
                     : info.versionCode > 2 && !"0.1.1".equals(info.versionName), "wrong build");
             if (seed) write(app, info);
             // Exercise the actual launcher in a fresh process on each version.

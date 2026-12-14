@@ -240,10 +240,6 @@ def exercise(apk):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: python3 scripts/smoke.py build/WutOS.apk")
-    # The normal APK job uses a fresh hosted AVD. Keep release and Browser runs isolated.
-    if (os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
-            and os.getenv("RELEASE") == "false"):
-        subprocess.run(["bash", "tests/upgrade/run.sh", "--device"], check=True, timeout=480)
     before = events()
     try:
         exercise(sys.argv[1])

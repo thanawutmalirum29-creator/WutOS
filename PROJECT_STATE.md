@@ -1,6 +1,6 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
-ตรวจ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897629) ที่ c6399b2 ผ่านบน API 35 รวมแผงควบคุม สำรองการตั้งค่าและคืน IME พบว่า CI เดิมยังไม่เรียกการติดตั้งทับ WutOS จึงเพิ่มขั้นทดสอบก่อน smoke สำหรับบิลด์ทดสอบเท่านั้น ตรวจ GitHub พบ Environments 0 และอ่านชื่อ Secrets และ Variables ไม่ได้ (403) ไม่สร้างกุญแจใหม่
+ตรวจ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897629) ที่ c6399b2 ผ่านบน API 35 รวมแผงควบคุม สำรองการตั้งค่าและคืน IME [log เดิม](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653/job/151575468274) ยืนยัน Seeded ที่ 0.1.1 (2) และ Retained ที่ 0.2.0 (3) จาก smoke.py ย้ายการเรียกไปยัง workflow บิลด์ทดสอบเพียงจุดเดียว และเพิ่มการตรวจข้อมูลหลัง Android ปฏิเสธกุญแจต่างกัน ตรวจ GitHub พบ Environments 0 และอ่านชื่อ Secrets และ Variables ไม่ได้ (403) ไม่สร้างกุญแจใหม่
 
 ## ย้ายการตั้งค่าและเพิ่มแผงควบคุมใน Home · PR 11
 
