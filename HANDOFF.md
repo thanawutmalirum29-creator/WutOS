@@ -1,5 +1,7 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
+เริ่มจากผล APK Edition ของ HEAD ล่าสุด ตรวจว่ามีทั้ง Seeded และ Retained ใน log งาน android ก่อนนับผลติดตั้งทับ [รายละเอียด](tests/upgrade/README.md) ยังต้องตรวจแจ้งเตือนและต่อ UI เข้ากับ HomeModel.History
+
 ## APK Edition · PR 11
 
 ตรวจ [สำรองการตั้งค่า](docs/settings-backup.md) และ [แผงควบคุม](docs/control.md) บน AVD โดยใช้ `bash tests/tools/device/run.sh` และ `python3 scripts/smoke.py build/WutOS.apk` ตามลำดับ รัน `bash tests/upgrade/run.sh --device` บน emulator ว่างก่อนติดตั้งแอปอื่นเพื่อทดสอบการเก็บข้อมูลข้ามรุ่น ชุดทดสอบสร้างใหม่จากซอร์สทั้งคู่และใช้ใบรับรองทดสอบเดียวกัน รุ่น 0.1.1 ที่แจกไปแล้วไม่มีปุ่มส่งออก

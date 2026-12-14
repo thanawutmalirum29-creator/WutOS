@@ -17,6 +17,8 @@ The build uses aapt2, javac, D8, zipalign and apksigner. After SDK setup these s
 On a clean English **test emulator** select its serial from `adb devices`. Set ANDROID_SERIAL to that serial when using multiple targets. The smoke test installs the indicated APK and opens apps. Do not use personal profiles.
 
 ```bash
+# On a fresh emulator before smoke, outside the release environment
+bash tests/upgrade/run.sh --device
 python3 scripts/smoke.py build/WutOS.apk
 bash tests/ime/device/run.sh
 bash tests/tools/device/run.sh

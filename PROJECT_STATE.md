@@ -1,5 +1,7 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+ตรวจ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897629) ที่ c6399b2 ผ่านบน API 35 รวมแผงควบคุม สำรองการตั้งค่าและคืน IME พบว่า CI เดิมยังไม่เรียกการติดตั้งทับ WutOS จึงเพิ่มขั้นทดสอบก่อน smoke สำหรับบิลด์ทดสอบเท่านั้น ตรวจ GitHub พบ Environments 0 และอ่านชื่อ Secrets และ Variables ไม่ได้ (403) ไม่สร้างกุญแจใหม่
+
 ## ย้ายการตั้งค่าและเพิ่มแผงควบคุมใน Home · PR 11
 
 จาก `956f920` เพิ่ม SAF ที่อ่านกลับเพื่อตรวจไฟล์ก่อนรายงานผล และให้ดูก่อนยืนยันการนำเข้า ทดสอบ round trip และกรณีผิดรูปแบบ 25 แบบบนโฮสต์ผ่าน ตรวจ SDK 36 ด้วย `bash scripts/verify.sh` ผ่าน lint 0 errors 4 warnings เดิม แผงควบคุมใช้ Android Settings และ panels ตาม API ขณะนี้มีแบบทดสอบติดตั้งทับและทดสอบการตั้ง Home เพิ่มแล้ว แยกผลการรันบน Android ไว้ต่างหาก
