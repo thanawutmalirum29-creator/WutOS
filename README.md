@@ -11,9 +11,15 @@ WutOS พัฒนาโดย Wut มีสองสายงาน **APK Editi
 
 ภาพจากเครื่องจำลอง Android 8 ขนาด 360 × 640 พิกเซล
 
+## ดาวน์โหลดรุ่นทดสอบ
+
+[WutOS 0.1.0 Alpha 1 สำหรับ Android 8 ขึ้นไป](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.0-alpha.1) · [ดาวน์โหลด APK ขนาด 166,489 ไบต์](https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.0-alpha.1/WutOS.apk) · [ไฟล์ SHA-256](https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.0-alpha.1/WutOS.apk.sha256)
+
+รุ่นนี้ใช้กุญแจเฉพาะบิลด์สำหรับเครื่องทดสอบ แอปที่ลงนามด้วยกุญแจอื่นจะติดตั้งทับไม่ได้ ตรวจ [หลักฐานการเผยแพร่](PROJECT_STATE.md) ก่อนใช้งาน
+
 ## เริ่มทดสอบ APK Edition
 
-1. เปิด [Releases](https://github.com/thanawutmalirum29-creator/WutOS/releases) เลือกไฟล์ `WutOS.apk` และตรวจ SHA-256 เทียบกับไฟล์ที่แนบในรุ่นเดียวกัน รุ่น alpha ใช้กุญแจทดสอบเฉพาะรอบ จึงควรใช้เครื่องทดสอบ
+1. ตรวจ SHA-256 ของ `WutOS.apk` เทียบกับไฟล์ที่แนบในรุ่นเดียวกัน บน Linux ดาวน์โหลดทั้งสองไฟล์ไว้ในโฟลเดอร์เดียวกันแล้วรัน `sha256sum -c WutOS.apk.sha256`
 2. ยืนยันติดตั้งกับ Android เปิด Wut Home แล้วแตะค้นหาเพื่อเปิดแอป เริ่มใช้งานได้โดยไม่ต้องเปลี่ยนแอปหน้าหลัก หากต้องการใช้ทุกครั้งให้เลือก Wut Home ในการตั้งค่าแอปเริ่มต้นของ Android
 3. เปิด Wut Settings เพื่อเลือกสี พื้นหลัง รูปแบบนาฬิกา และความเร็วการเคลื่อนไหว หากต้องการใช้ [Wut Keyboard](docs/keyboard.md) ในแอปอื่น ให้เปิดใช้และเลือกแป้นผ่าน Android
 4. ใช้ไอคอน Browser เพื่อเปิด [Wut Browser](https://github.com/thanawutmalirum29-creator/Wut-Browser) หรือรับรุ่นเสถียรที่ลงนามโดยโครงการต้นทาง ตรวจเวอร์ชันและจัดการการดาวน์โหลดได้ที่ [ศูนย์อัปเดต](docs/update.md)
