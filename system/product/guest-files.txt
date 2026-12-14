@@ -1,5 +1,6 @@
 system/framework/services.jar
 system_ext/priv-app/SystemUI/SystemUI.apk
+system_ext/app/WutTasks/WutTasks.apk
 product/app/WutHome/WutHome.apk
 product/app/WutBrowser/WutBrowser.apk
 product/media/bootanimation.zip

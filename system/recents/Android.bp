@@ -1,0 +1,11 @@
+// Only the Cuttlefish image includes this separate, platform-signed UID.
+android_app {
+    name: "WutTasks",
+    manifest: "AndroidManifest.xml",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    platform_apis: true,
+    certificate: "platform",
+    system_ext_specific: true,
+    optimize: { enabled: false },
+}

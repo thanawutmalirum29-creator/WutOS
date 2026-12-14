@@ -1,0 +1,15 @@
+<resources>
+    <string name="title">แอปล่าสุดของ Wut</string>
+    <string name="scope">งานเบื้องหลังบนจอนี้ ล็อกงานไว้เพื่อเก็บงานนั้นเมื่อล้างรายการ</string>
+    <string name="back">ย้อนกลับ</string>
+    <string name="home">หน้าแรก</string>
+    <string name="empty">ไม่มีงานเบื้องหลังที่จัดการได้</string>
+    <string name="remove">ลบงาน</string>
+    <string name="lock">ล็อก</string>
+    <string name="unlock">ปลดล็อก</string>
+    <string name="clear">ล้างงานที่ไม่ได้ล็อก</string>
+    <string name="confirm_one">ลบงานของ %1$s ออกจากรายการล่าสุดของ Android หรือไม่ ข้อมูลที่ยังไม่ได้บันทึกอาจสูญหาย</string>
+    <string name="confirm">ลบ %1$d งานออกจากรายการล่าสุดของ Android หรือไม่ ข้อมูลที่ยังไม่ได้บันทึกอาจสูญหาย</string>
+    <string name="changed">บางงานเปลี่ยนไปหรือใช้งานไม่ได้ โปรดตรวจรายการอีกครั้ง</string>
+    <string name="action">%1$s · %2$s</string>
+</resources>

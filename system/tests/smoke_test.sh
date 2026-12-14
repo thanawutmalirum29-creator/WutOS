@@ -24,6 +24,14 @@ case "$*" in
         if [[ $FAULT == restart && $step == 3 ]]; then echo 1235; else echo 1234; fi ;;
     'pm path dev.wut.os') echo package:/product/app/WutHome/WutHome.apk ;;
     'pm path dev.wut.browser') echo package:/product/app/WutBrowser/WutBrowser.apk ;;
+    'pm path dev.wut.tasks')
+        if [[ $FAULT == wrong_tasks ]]; then echo package:/data/app/tasks.apk
+        else echo package:/system_ext/app/WutTasks/WutTasks.apk; fi ;;
+    'dumpsys package dev.wut.tasks')
+        echo '    android.permission.REAL_GET_TASKS: granted=true'
+        echo '    android.permission.START_TASKS_FROM_RECENTS: granted=true'
+        if [[ $FAULT == task_grant ]]; then echo '    android.permission.REMOVE_TASKS: granted=false'
+        else echo '    android.permission.REMOVE_TASKS: granted=true'; fi ;;
     'ime list -a -s') echo dev.wut.os/.WutKeyboard ;;
     'settings --user 0 get secure default_input_method')
         if [[ $FAULT == wrong_ime ]]; then echo other/.IME; else echo dev.wut.os/.WutKeyboard; fi ;;
@@ -38,6 +46,8 @@ case "$*" in
     'cmd package set-home-activity '*) ;;
     'cmd package resolve-activity '*) echo dev.wut.os/.HomeActivity ;;
     'am start -W '*) advance; echo 'Status: ok' ;;
+    'cmd statusbar '*)
+        echo "$3" >> "$FIXTURE/panels" ;;
     'cmd battery unplug'|'cmd battery set status 3'|'cmd battery set ac 1') ;;
     'cmd battery set level 10'|'cmd battery set status 2'|'input keyevent '*) advance ;;
     'cmd battery reset') echo reset >> "$FIXTURE/resets" ;;
@@ -66,25 +76,51 @@ case "$*" in
             echo '  mWakefulness=Awake' # Unrelated group after global state.
         else
             echo "    WutDisplay phase=$phase CHARGING=$charging level=$level changes=$changes"
+            if [[ $FAULT != ignored_overlay ]]; then
+                tiles=internet,bt,dnd,rotation,ime,battery,flashlight,airplane,alarm,controls,wallet,cast,screenrecord
+                if [[ $FAULT == split ]]; then
+                    tiles=wifi,bt,cell,dnd,rotation,battery,ime,flashlight,airplane,alarm,controls,wallet,cast,screenrecord
+                fi
+                echo "    WutDefaults tiles=$tiles autoExpand=false lock=bottom_start:flashlight,bottom_end:camera"
+            fi
+            shade=CLOSED qs=CLOSED
+            case $(tail -1 "$FIXTURE/panels") in
+                expand-notifications) shade=OPEN ;;
+                expand-settings) qs=OPEN ;;
+            esac
+            if [[ $FAULT == split && $shade$qs != CLOSEDCLOSED ]]; then shade=OPEN qs=OPEN; fi
+            if [[ $FAULT == shade_stuck && $shade == OPEN ]]; then shade=MOVING; fi
+            if [[ $FAULT == qs_stuck ]]; then qs=CLOSED; fi
+            busy=false
+            qs_enabled=true
+            if [[ $FAULT == interacting && $shade == OPEN ]]; then busy=true; fi
+            if [[ $FAULT == disabled_qs ]]; then qs_enabled=false; fi
+            echo "    WutPanel shade=$shade qs=$qs interacting=$busy shadeEnabled=true qsEnabled=$qs_enabled"
         fi ;;
     *) echo "Unexpected adb command $*" >&2; exit 2 ;;
 esac
 SH
 chmod +x "$FIXTURE/adb" "$FIXTURE/sleep"
 export FAULT CHECK_INITIAL_DEFAULTS=0 CHECK_INITIAL_IME=0 CHECK_INITIAL_BROWSER=0
-for FAULT in none battery disagreement restart stale waking wrong_wake wrong_aod pulse partial; do
+for FAULT in none split interacting disabled_qs shade_stuck qs_stuck battery disagreement restart stale waking wrong_wake wrong_aod pulse partial; do
     echo 0 > "$FIXTURE/step"
+    : > "$FIXTURE/panels"
     : > "$FIXTURE/resets"
     if bash system/smoke.sh synthetic > "$FIXTURE/result" 2>&1; then
-        [[ $FAULT == none && $(<"$FIXTURE/step") == 11 ]]
+        [[ ( $FAULT == none || $FAULT == split ) && $(<"$FIXTURE/step") == 11 ]]
+        [[ $(xargs < "$FIXTURE/panels") == 'collapse expand-notifications collapse expand-settings collapse' ]]
     else
         case $FAULT in
-            none) cat "$FIXTURE/result" >&2; exit 1 ;;
+            shade_stuck|qs_stuck|interacting|disabled_qs)
+                grep -q 'No stable WutPanel' "$FIXTURE/result"
+                [[ $(tail -1 "$FIXTURE/panels") == collapse && ! -s $FIXTURE/resets ]]
+                continue ;;
+            none|split) cat "$FIXTURE/result" >&2; exit 1 ;;
             restart) grep -q 'SystemUI process changed' "$FIXTURE/result" ;;
             *) grep -q 'No fresh WutDisplay' "$FIXTURE/result" ;;
         esac
     fi
     [[ $(<"$FIXTURE/resets") == reset ]]
 done
-echo 'Synthetic Cuttlefish smoke driver passed one sequence and rejected nine faults.'
+echo 'Synthetic Cuttlefish smoke driver passed two sequences and rejected thirteen faults.'
 bash system/tests/cuttlefish_test.sh
