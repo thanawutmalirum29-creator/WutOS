@@ -1,5 +1,25 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## เริ่มพัฒนา 0.2.0 · versionCode 3
+
+APK ที่แจกให้ดาวน์โหลดยังเป็น **0.1.1 Developer Preview 1** ดู SHA-256 ด้านล่าง รหัส 0.2.0 ใน WutOS หมายถึงซอร์สระหว่างพัฒนา ส่วน Wut Browser 0.2.0 คือรุ่นเสถียรที่ต้นทางเผยแพร่แล้ว
+
+| หลักฐาน | สิ่งที่ตรวจ |
+| --- | --- |
+| [PR 8](https://github.com/thanawutmalirum29-creator/WutOS/pull/8) · `9c404d3` → `9d3034c` | เปรียบเทียบ tree แล้วตรงกัน [APK CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49245242210) ผ่านบน Android 15 รวมการเปิด Home, พักจอ, AOD, ทดสอบ IME แยก UID พร้อมคืนค่า และ Android tools fixture ในเครื่อง `bash scripts/verify.sh` ผ่าน Tools 44 ข้อ นโยบายอัปเดต 98 ข้อ เส้นทางอัปเกรด 4 แบบ และ transfer 8 กรณี |
+| [Browser CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49245242257) · `9c404d3` | การตรวจแป้นร่วม การติดตั้งและอัปเกรดผ่าน คราวนี้ตรวจเพิ่มว่า Wut Settings แจ้งว่ารุ่น 0.2.0 code 11 ยังไม่รองรับลิงก์ทั่วไปและไม่เปลี่ยนค่าเดิม ทดสอบ Update all จาก 0.1.9 ซ้ำเพราะมีการเปลี่ยนแปลงโค้ดศูนย์อัปเดต ตรวจภาษาอังกฤษ รหัสแอป เวลาแรกติดตั้งและแฮชไฟล์หลังอัปเกรดผ่าน |
+| Files และ Performance | ทดสอบ DocumentsProvider จำลอง 2,003 รายการใน Android ค้นหาชื่อไทยเกินรายการที่ 2,000 การยกเลิกและล้างคำค้น รวมทั้งการเริ่มวัดใหม่ใน Performance ผ่าน ทดสอบเกณฑ์เฟรมกับเวลาแต่ละเฟรมบนโฮสต์ ยังไม่ได้เทียบ GPU หรือวัดประสิทธิภาพจริงบนเครื่องอ้างอิง |
+| ขีดจำกัด API | ทดสอบตรรกะ HTTP 403/429 และเวลารอด้วยข้อมูลจำลอง บน Android ตรวจการใช้เวลารอร่วมกันทั้งสองคลังโดยไม่มีการเชื่อมต่อ ยังไม่ได้ทำให้บริการจริงจำกัดคำขอหรือทดสอบสลับ Wi-Fi บนเครื่องจริง |
+| [PR 6](https://github.com/thanawutmalirum29-creator/WutOS/pull/6) · `50e3552` → `919775a` | [CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49245495818) ผ่าน build และ Android งาน sign และ publish ถูกข้ามใน PR ตามที่ตั้งใจไว้ ตรวจ `actionlint` และจำลอง ADB ยอมรับการอัปเกรด ปฏิเสธแฮชผิดและ app ID เปลี่ยน ใช้กุญแจชั่วคราวตรวจบิลด์ 3 กับรายการ GitHub จริงที่มีแต่ prerelease และกับรุ่นก่อนหน้าจำลองที่ลงนามด้วยกุญแจเดียวกัน ยังไม่มีหลักฐานอัปเกรด WutOS Stable บนอุปกรณ์ |
+
+[PR 9](https://github.com/thanawutmalirum29-creator/WutOS/pull/9) ที่ `bd9a790` รวมเข้า main `5348c94` ปรับข้อความเมื่อจำนวนไฟล์หรือผลลัพธ์ถึงขีดจำกัด [CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49246117909) ผ่าน build, Android 15, IME และ tools fixture ตรวจ lint จาก 0 errors 6 warnings ของรอบแรกกลับมาเป็น 0 errors 4 warnings เดิม ตรวจว่า tree บน main ตรงกับผลรวมของโค้ดที่ตรวจแล้ว
+
+### System Edition
+
+[PR 7](https://github.com/thanawutmalirum29-creator/WutOS/pull/7) · `53a86ec` → `d3bb5f7` ผ่าน [System CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49244861130) ทั้ง `bash system/check.sh` และ `bash system/tests/check_patches.sh` ทดสอบเฟรม 14 ภาพและสถานะ 10,000 รอบ ปฏิเสธความผิดปกติ 9 กรณีใน smoke เดิมและอีก 8 กรณีในขั้นสร้างและตรวจบูตจำลอง ซิงก์เฉพาะ WutOS ที่ `37fb55a` และหลังรวมโค้ดใหม่ที่ `5348c94` ด้วย `repo sync -c --fail-fast -j1 vendor/wutos` และตรวจ `repo manifest -r` ตรงกัน เครื่องมือตรวจ preprocessed APK และ uses-library ของ Soong จาก Android 17 ยอมรับ Browser ทางการ 0.2.0
+
+**ยังไม่ได้คอมไพล์ AOSP เต็มชุดหรือบูต Cuttlefish** มีพื้นที่ว่าง 29 GiB, cgroup จำกัด RAM 16 GiB และไม่มี /dev/kvm ต้องใช้ [เครื่องเฉพาะ](docs/system.md) เก็บไฟล์ manifest ที่ resolve แล้วและบันทึก SHA-256 เมื่อสร้าง จากนั้นตรวจบูตก่อนแก้บทบาทเครื่องเสมือน
+
 ## เผยแพร่ 0.1.1 Developer Preview 1 · 08:28 UTC
 
 - รวม [PR 4](https://github.com/thanawutmalirum29-creator/WutOS/pull/4) หลัง [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49236604479) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49236604492) ผ่านที่ `cf6afaa` ตรวจ tree ตรงกับ `main 37fb55a` ทั้งหมด บน API 35 การติดตั้งใหม่และอัปเกรด Browser ผ่าน Update all จาก 0.1.9 เป็น 0.2.0 ผ่าน ตรวจภาษาอังกฤษหลังเปิดใหม่ รหัสแอป เวลาติดตั้งครั้งแรกและ SHA-256 เดิมของไฟล์ต้นทาง ยังไม่ยืนยันบุ๊กมาร์ก ประวัติหรือการเข้าสู่ระบบ
