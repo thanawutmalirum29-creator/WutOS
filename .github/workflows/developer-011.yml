@@ -1,0 +1,54 @@
+name: Promote tested WutOS 0.1.1 developer APK
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/developer-011.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency: wutos-apk-release
+jobs:
+  promote:
+    if: github.repository == 'thanawutmalirum29-creator/WutOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ github.token }}
+      RUN: '49243031988'
+      SOURCE: 37fb55aeb3d1db2debd2bf63d8f7ed26b8da7d7c
+      TAG: v0.1.1-dev.1
+    steps:
+      - name: Require the reviewed main build and API 35 tests
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$RUN" | jq -e --arg sha "$SOURCE" '
+            .head_sha == $sha and .event == "push" and .head_branch == "main" and
+            .path == ".github/workflows/apk.yml" and .conclusion == "success"'
+          gh api "repos/$GH_REPO/actions/runs/$RUN/jobs" | jq -e '
+            [.jobs[] | select(.conclusion == "success") | .name] | sort == ["android","build"]'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ env.RUN }}
+          name: WutOS-test
+      - name: Publish only the two independently inspected files
+        run: |
+          echo '134b5bb1c3c51113775a6162eb09ed90fbbe1769307fd91cb94c4bca2e42bfac  WutOS.apk' | sha256sum -c -
+          echo '96fa3cd3fbaedf4e186b7109e72b9317c29e896fce5b7ff976db40c4460dfbab  WutOS.apk.sha256' | sha256sum -c -
+          sha256sum -c WutOS.apk.sha256
+          gh release create "$TAG" WutOS.apk WutOS.apk.sha256 --target "$SOURCE" --prerelease --latest=false \
+            --title "WutOS 0.1.1 · APK Edition · Developer preview 1" --notes-file - <<'NOTES'
+          รุ่นทดลองสำหรับ Android 8 ขึ้นไป (dev.wut.os, build 2) ทดสอบ Wut Home, Wut Keyboard, Files และตัวอย่าง Sleep/AOD ตรวจ SHA-256 ก่อนติดตั้ง
+
+          ใช้เครื่องทดสอบที่ไม่มี WutOS เดิม กุญแจเฉพาะบิลด์นี้ต่างจาก Alpha 1 และกุญแจถาวรในอนาคต จึงอัปเดตข้ามกันไม่ได้ หากต้องถอน WutOS ให้สลับ Home และแป้นพิมพ์กลับก่อน ข้อมูลใน WutOS จะหาย ไม่ต้องถอน Wut Browser
+
+          Developer preview for Android 8+. This APK is a launcher with an optional keyboard and lock/AOD previews. Android retains authentication and installer control. No ROM or OTA. Wut Browser updates independently from its official stable releases.
+
+          Use a clean test device. The per-build test certificate cannot upgrade Alpha 1 or migrate in place to future stable releases. Switch back to your previous Home and keyboard before removing WutOS. Uninstalling clears its app data. Keep Wut Browser installed.
+
+          [Source and signed APK tests on Android 15](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49243031988) · [Browser installation and in-place upgrade](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49236604492)
+
+          APK SHA-256 `134b5bb1c3c51113775a6162eb09ed90fbbe1769307fd91cb94c4bca2e42bfac`
+
+          Test certificate SHA-256 `07d37f52cc396fa989c06e7a3f956baee07e2c11c9ec4d0e05ee7ac2ef03cd95`
+          NOTES
