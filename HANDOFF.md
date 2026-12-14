@@ -11,6 +11,8 @@
 - ตรวจว่า Update Center ยึดรุ่นที่แสดงและสถานะติดตั้งเดิม ระหว่างเปลี่ยน Wi-Fi กลับจากการให้สิทธิ์ หรือทำ Update all ถ้าเปลี่ยนรุ่นต้องตัดสินใจใหม่ เก็บผลการยกเลิกและยืนยันติดตั้งบน Android ที่มีเครือข่ายใช้งานได้แยกจาก HTTP 206 บนโฮสต์
 - รัน `bash system/tests/check_patches.sh` ก่อนสร้าง Android 17 ตรวจ Doze pulse และช่วงเปลี่ยนสถานะ แยกจากจอดับ ตรวจระดับแบตเตอรี่กับ PowerManager และยืนยันว่า SystemUI ไม่เริ่มใหม่ระหว่างทดสอบ ต้องใช้เครื่อง [Cuttlefish](docs/system.md) ที่ผ่าน preflight
 
+[PR 3](https://github.com/thanawutmalirum29-creator/WutOS/pull/3) รอบ 87d7916 ผ่านการทดสอบอีมูเลเตอร์ Android 8 ในเครื่อง แต่ [API 35](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49232707217) ล้มเหลวที่ First delete หลังเปลี่ยนภาษา ตรวจผลบน commit ล่าสุดทั้ง IME และ [การติดตั้งผ่าน Update Center](docs/update.md) แยกจากผลทดสอบเปิด Browser หลังติดตั้งด้วย ADB เครื่องจำลองที่ใช้ทดสอบ Update Center ใน CI ต้องว่างและถูกทิ้งเมื่อจบงาน
+
 ## ประวัติการเผยแพร่ Alpha 1
 
 WutOS PR 1 รวมเข้า main แล้วและ [เผยแพร่ Alpha 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.0-alpha.1) จาก 352b007 ขั้น build, Android 15 และ preview ของ [งาน 49227276769](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49227276769) ผ่านครบ ตรวจเทียบไฟล์เผยแพร่กับไฟล์จาก CI แล้ว ติดตั้งไฟล์ที่ดาวน์โหลดกลับมาบน AVD 26 ใหม่และรัน scripts/smoke.py ผ่าน ดูขนาดและรอยนิ้วมือที่ [สถานะโครงการ](PROJECT_STATE.md) ห้ามสร้างไฟล์คนละชุดมาทับแท็กนี้ ก่อนปล่อยรุ่นถัดไปให้กำหนดกุญแจระยะยาวและเลขบิลด์ใหม่ คงข้อมูล Wut Browser ไว้

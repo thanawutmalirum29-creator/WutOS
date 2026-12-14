@@ -4,7 +4,7 @@ on:
     - cron: '13 4 * * *'
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/browser-release.py', 'scripts/browser-smoke.py', 'apps/launcher/src/dev/wut/os/Browser.java', 'system/browser/**', 'tests/tools/device/**', 'apps/launcher/src/dev/wut/os/Update*.java', '.github/workflows/browser.yml']
+    paths: ['scripts/browser-release.py', 'scripts/browser-smoke.py', 'scripts/update_smoke.py', 'apps/launcher/src/dev/wut/os/Browser.java', 'system/browser/**', 'tests/tools/device/**', 'apps/launcher/src/dev/wut/os/Update*.java', '.github/workflows/browser.yml']
 permissions:
   contents: read
 jobs:
@@ -61,11 +61,14 @@ jobs:
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             WUT_TEST_BROWSER_DIR=build bash tests/tools/device/run.sh
-            python3 scripts/browser-smoke.py
-      - name: Save public Browser launch evidence
-        if: github.event_name != 'schedule' && success()
+            WUT_SMOKE_TIMEOUT=100 python3 scripts/browser-smoke.py --update-center
+      - name: Save public update and Browser launch evidence
+        if: always() && github.event_name != 'schedule'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: browser-from-home
-          path: build/browser-from-home.png
+          path: |
+            build/browser-from-home.png
+            build/update-*.png
+            build/missing-target.png
           if-no-files-found: error

@@ -38,7 +38,7 @@ Run `bash scripts/test.sh` for stable release policy, compatibility, anti-downgr
 
 On 2026-12-14 the independent build-host verifier accepted stable 0.1.9, version code 10, minimum API 26, 13,238,406 bytes. Its SHA-256 was `7a33c8472b5b3dd71e633bd0d7d8f75e2481479520e5612719a23e8cfeb93591` and its signer SHA-256 was `ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71`. This verifies the release artifact only.
 
-For an end-to-end test use an isolated Android test device with disposable data. Install the verified 0.1.8 baseline. Add a test bookmark, history entry, preference and test profile. Check for updates, disconnect and reconnect Wi-Fi during download, and verify Android's cancel and approve paths separately. Confirm code 10 and the same signer via PackageManager before checking retained data. Test denied unknown-source permission, an interrupted process, revoked network access and mixed installed versions. Never use a user's active browser profile for this test.
+For an end-to-end test use an isolated Android test device with disposable data. Install the verified 0.1.8 baseline. Add a test bookmark, history entry, preference and test profile. Check for updates, disconnect and reconnect Wi-Fi during download, and verify Android's cancel and approve paths separately. Confirm the target stable code and same signer via PackageManager before checking retained data. Test denied unknown-source permission, an interrupted process, revoked network access and mixed installed versions. Never use a user's active browser profile for this test.
 
 ## Android verification without network access in the guest
 
@@ -50,7 +50,13 @@ python3 scripts/browser-release.py --output build/browser-qa/WutBrowser.apk > bu
 WUT_TEST_BROWSER_DIR=build/browser-qa bash tests/tools/device/run.sh
 ```
 
-The Browser compatibility workflow also runs this on PR and manual checks. Scheduled checks verify the release on the host. A successful fixture test leaves live GitHub access from Android, interrupted transfer and interactive installation to the separate end-to-end scenario above.
+The Browser compatibility workflow runs this fixture on PR and manual checks. Scheduled checks verify the release on the host.
+
+## First installation through Android
+
+The hosted API 35 workflow runs `python3 scripts/browser-smoke.py --update-center` on an empty disposable emulator. It first installs Wut Home. Selecting Browser opens Update Center and downloads the public stable APK through Android with no GitHub token. The test waits for the verified release prompt and cancels. It confirms the package is absent, uses the saved APK, opens Android Settings for Wut Home and selects **Allow from this source** on the test image. It cancels the Android installer once, checks that the package is still absent and then selects **Install** on the next Android prompt.
+
+A pass requires Update Center to confirm the installed package, an on-device SHA-256 match with the independently verified file, the correct version and code, a successful Home launch and no crash or ANR. The job retains the public confirmation screens and discards the entire AVD, including its temporary source permission. It cannot run on a user's phone. The ordinary command without the option still uses ADB to install the host-verified APK for offline launch checks. These tests cover first installation. Network interruption during transfer, upgrades with retained profiles and hardware checks are separate.
 
 ## Stable 0.2.0
 

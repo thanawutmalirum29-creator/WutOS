@@ -19,6 +19,7 @@ import android.widget.EditText;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.TimeoutException;
 import java.util.function.BooleanSupplier;
 
 /** Drive the installed Wut Keyboard through Android, without linking any IME implementation. */
@@ -150,14 +151,35 @@ public final class KeyboardInstrumentation extends Instrumentation {
     }
 
     private Rect seedDelete(EditText field) {
-        runOnMainSync(() -> {
-            // setText() can restart the input connection in the middle of a hold.
-            field.getText().replace(0, field.length(), "fixture");
-            field.setSelection(field.length());
-        });
+        // Keep the same live input connection. Replacing the Editable from the app can make
+        // Android invalidate that connection just before the first injected pointer.
+        runOnMainSync(field::selectAll);
+        Map<String, AccessibilityNodeInfo> english = keys("w", true);
+        for (int i = 1; i <= 7; i++) {
+            click(english, "w");
+            int count = i;
+            await("Prepare hold through IME", () -> onMain(() -> field.length() == count
+                    && field.getSelectionStart() == count && field.getSelectionEnd() == count));
+        }
+        try {
+            ui.waitForIdle(250, 5000);
+        } catch (TimeoutException failure) {
+            throw new AssertionError("Keyboard did not settle before touch", failure);
+        }
+        // The Thai and English layouts have different heights. A node can already be
+        // clickable while the input window is still moving to its new screen location.
         Rect bounds = new Rect();
-        keys("w", true).get("Backspace").getBoundsInScreen(bounds);
-        check(bounds.width() > 4 && !bounds.isEmpty(), "Backspace touch bounds");
+        await("Stable Backspace touch bounds", () -> {
+            Rect next = new Rect();
+            keys("w", true).get("Backspace").getBoundsInScreen(next);
+            boolean ready = next.width() > 4 && next.height() > 4 && next.equals(bounds);
+            bounds.set(next);
+            return ready;
+        });
+        check(onMain(() -> field.hasWindowFocus() && field.hasFocus()
+                && field.getSelectionStart() == 7 && field.getSelectionEnd() == 7
+                && field.getContext().getSystemService(InputMethodManager.class).isActive(field)),
+                "Editor lost input before delete");
         return bounds;
     }
 

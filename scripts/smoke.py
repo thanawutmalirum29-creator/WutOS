@@ -30,6 +30,7 @@ def labels(node):
 
 def wait_for(*targets, package=PACKAGE, query=None, required=None):
     """Return one visible target. An EditText containing the query is never the result."""
+    packages = (package,) if isinstance(package, str) else package
     print("Waiting for", " or ".join(targets) or package, flush=True)
     deadline = time.monotonic() + TIMEOUT
     # Dump to a unique file so a failed dump cannot return an earlier view.
@@ -40,7 +41,7 @@ def wait_for(*targets, package=PACKAGE, query=None, required=None):
     while time.monotonic() < deadline:
         try:
             tree = ET.fromstring(adb("shell", command, timeout=max(1, deadline - time.monotonic())))
-            nodes = [n for n in tree.iter("node") if n.get("package") == package
+            nodes = [n for n in tree.iter("node") if n.get("package") in packages
                      and n.get("enabled") == "true" and n.get("bounds") != "[0,0][0,0]"]
             last = "visible packages " + repr({n.get("package") for n in tree.iter("node")})
             typed = not query or any(n.get("class") == EDIT and query.casefold() ==
