@@ -16,12 +16,25 @@ case "$*" in
     'getprop sys.boot_completed'|'getprop ro.hardware.virtual_device') echo 1 ;;
     'getprop ro.product.name') echo wutos_cf_x86_64_phone ;;
     'getprop ro.hardware') echo cutf_cvm ;;
+    'getprop ro.product.cpu.abi') echo x86_64 ;;
+    'getprop ro.build.type') echo userdebug ;;
+    'getprop ro.build.version.sdk') if [[ $FAULT == wrong_api ]]; then echo 36; else echo 37; fi ;;
     getenforce) echo Enforcing ;;
     'pidof com.android.systemui')
         if [[ $FAULT == restart && $step == 3 ]]; then echo 1235; else echo 1234; fi ;;
     'pm path dev.wut.os') echo package:/product/app/WutHome/WutHome.apk ;;
     'pm path dev.wut.browser') echo package:/product/app/WutBrowser/WutBrowser.apk ;;
     'ime list -a -s') echo dev.wut.os/.WutKeyboard ;;
+    'settings --user 0 get secure default_input_method')
+        if [[ $FAULT == wrong_ime ]]; then echo other/.IME; else echo dev.wut.os/.WutKeyboard; fi ;;
+    'sha256sum /product/'*|'sha256sum /system/'*|'sha256sum /system_ext/'*)
+        if [[ $FAULT == guest_digest && $2 == /system_ext/priv-app/SystemUI/SystemUI.apk ]]; then
+            echo "bad  $2"
+        else
+            sha256sum "$FIXTURE/out$2"
+        fi ;;
+    'cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW '*)
+        if [[ $FAULT == wrong_browser ]]; then echo other/.Browser; else echo dev.wut.browser/.MainActivity; fi ;;
     'cmd package set-home-activity '*) ;;
     'cmd package resolve-activity '*) echo dev.wut.os/.HomeActivity ;;
     'am start -W '*) advance; echo 'Status: ok' ;;
@@ -58,7 +71,7 @@ case "$*" in
 esac
 SH
 chmod +x "$FIXTURE/adb" "$FIXTURE/sleep"
-export FAULT CHECK_INITIAL_DEFAULTS=0
+export FAULT CHECK_INITIAL_DEFAULTS=0 CHECK_INITIAL_IME=0 CHECK_INITIAL_BROWSER=0
 for FAULT in none battery disagreement restart stale waking wrong_wake wrong_aod pulse partial; do
     echo 0 > "$FIXTURE/step"
     : > "$FIXTURE/resets"
@@ -74,3 +87,4 @@ for FAULT in none battery disagreement restart stale waking wrong_wake wrong_aod
     [[ $(<"$FIXTURE/resets") == reset ]]
 done
 echo 'Synthetic Cuttlefish smoke driver passed one sequence and rejected nine faults.'
+bash system/tests/cuttlefish_test.sh

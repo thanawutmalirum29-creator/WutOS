@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Only for a disposable, initially unlocked WutOS Cuttlefish instance.
 set -euo pipefail
-[[ $# == 1 ]] || { echo "Usage: bash system/smoke.sh ADB_SERIAL" >&2; exit 1; }
+[[ $# == 1 || ( $# == 3 && $2 == --boot-only && -d $3 ) ]] ||
+    { echo "Usage: bash system/smoke.sh ADB_SERIAL [--boot-only PRODUCT_OUT]" >&2; exit 1; }
+[[ -n $1 && $1 != -* ]] || exit 1
 serial=$1
 device() { timeout 20 adb -s "$serial" shell "$@" | tr -d '\r'; }
 
@@ -64,18 +66,39 @@ done
 [[ $(device getprop ro.product.name) == wutos_cf_x86_64_phone ]]
 [[ $(device getprop ro.hardware) == cutf_cvm ]]
 [[ $(device getprop ro.hardware.virtual_device) == 1 ]]
+[[ $(device getprop ro.product.cpu.abi) == x86_64 ]]
+[[ $(device getprop ro.build.type) == userdebug ]]
+[[ $(device getprop ro.build.version.sdk) == 37 ]]
 [[ $(device getenforce) == Enforcing ]]
 ui_pid=$(device pidof com.android.systemui)
 [[ -n $ui_pid ]]
-device pm path dev.wut.os | grep -F '/product/app/WutHome/'
-device pm path dev.wut.browser | grep -F '/product/app/WutBrowser/'
+device pm path dev.wut.os | grep -Fx 'package:/product/app/WutHome/WutHome.apk'
+device pm path dev.wut.browser | grep -Fx 'package:/product/app/WutBrowser/WutBrowser.apk'
 device ime list -a -s | grep -Fx 'dev.wut.os/.WutKeyboard'
-if [[ ${CHECK_INITIAL_DEFAULTS:-0} == 1 ]]; then
+if [[ ${CHECK_INITIAL_IME:-${CHECK_INITIAL_DEFAULTS:-0}} == 1 ]]; then
     [[ $(device settings --user 0 get secure default_input_method) == dev.wut.os/.WutKeyboard ]]
+    echo 'Wut Keyboard is the initial input method.'
+fi
+if [[ ${CHECK_INITIAL_BROWSER:-${CHECK_INITIAL_DEFAULTS:-0}} == 1 ]]; then
     for scheme in http https; do
         device cmd package resolve-activity --brief --user 0 -a android.intent.action.VIEW \
             -c android.intent.category.BROWSABLE -d "$scheme://example.invalid/" | grep -F 'dev.wut.browser/'
     done
+fi
+if [[ ${2:-} == --boot-only ]]; then
+    # Check the patched services and SystemUI as well as apps and boot assets.
+    # This path must not select Home, send key events or alter the guest battery.
+    mapfile -t guest_files < "$(dirname "$0")/product/guest-files.txt"
+    for path in "${guest_files[@]}"; do
+        [[ $path =~ ^(system|system_ext|product)/[a-zA-Z0-9/._-]+$ && $path != *..* ]] || exit 1
+        expected=$(sha256sum "$3/$path")
+        observed=$(device sha256sum "/$path")
+        [[ ${expected%% *} == "${observed%% *}" ]] || { echo "Guest mismatch: $path" >&2; exit 1; }
+        echo "$observed"
+    done
+    wait_for_display 'HOME|APP_ACTIVE|LOCKED|AUTHENTICATING|SCREEN_OFF|ALWAYS_ON_DISPLAY'
+    echo 'WutOS Cuttlefish boot, installed files and SystemUI checks passed.'
+    exit 0
 fi
 device cmd package set-home-activity --user 0 dev.wut.os/.HomeActivity
 device cmd package resolve-activity --brief --user 0 \
