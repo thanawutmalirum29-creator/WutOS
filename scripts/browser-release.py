@@ -47,6 +47,10 @@ def select(release):
 
 def get(url):
     req = urllib.request.Request(url, headers={'User-Agent': 'WutOS-release-verifier/1'})
+    token = os.environ.get("WUT_RELEASE_READ_TOKEN")
+    if token and url.startswith(f"https://api.github.com/repos/{REPO}/releases/"):
+        # Shared CI addresses exhaust the anonymous API quota. Never forward this to an asset host.
+        req.add_unredirected_header("Authorization", "Bearer " + token)
     stream = urllib.request.urlopen(req, timeout=90)
     require(stream.geturl().startswith('https://'), 'HTTPS required')
     return stream

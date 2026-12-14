@@ -25,6 +25,8 @@ jobs:
           packages: platform-tools
       - run: sdkmanager 'build-tools;36.0.0'
       - name: Verify latest stable package, version, architecture, digest and original signer
+        env:
+          WUT_RELEASE_READ_TOKEN: ${{ github.token }}
         run: |
           mkdir -p build
           python3 scripts/browser-release.py --output build/WutBrowser.apk > build/browser.json
