@@ -9,8 +9,8 @@ product=wutos_cf_x86_64_phone
 fail() { echo "$*" >&2; exit 1; }
 case ${1:-} in
     preflight|sync|build|build-ota|verify-ota|boot|stop) [[ $# == 2 ]] || fail "Expected AOSP_DIR only." ;;
-    verify-boot) [[ $# == 3 && -n $3 ]] || fail "Expected AOSP_DIR and ADB_SERIAL." ;;
-    *) fail "Usage: bash system/cuttlefish.sh {preflight|sync|build|build-ota|verify-ota|boot|verify-boot|stop} AOSP_DIR [ADB_SERIAL]" ;;
+    verify-boot|ota-before|ota-after) [[ $# == 3 && -n $3 ]] || fail "Expected AOSP_DIR and ADB_SERIAL." ;;
+    *) fail "Usage: bash system/cuttlefish.sh {preflight|sync|build|build-ota|verify-ota|boot|verify-boot|ota-before|ota-after|stop} AOSP_DIR [ADB_SERIAL]" ;;
 esac
 [[ -d $2 ]] || fail "Give an existing AOSP workspace directory."
 cd -P "$2"
@@ -143,7 +143,7 @@ ota_hashes() {
 verify_ota() {
     python3 "$root/system/ota/verify.py" "$ANDROID_PRODUCT_OUT" "$ANDROID_HOST_OUT/bin"
 }
-if [[ $1 == boot || $1 == verify-boot || $1 == verify-ota ]]; then
+if [[ $1 == boot || $1 == verify-boot || $1 == verify-ota || $1 == ota-before || $1 == ota-after ]]; then
     [[ -s $evidence ]] || fail "No successful WutOS build recorded. Run build first."
     build_hashes | diff -u "$evidence" -
 fi
@@ -167,6 +167,17 @@ case $1 in
             mv "$ota_evidence.tmp" "$ota_evidence"
             echo "Verified Cuttlefish test OTA. Keep $ota_evidence with the artifacts."
         fi
+        ;;
+    ota-before|ota-after)
+        [[ -s $ota_evidence ]] || fail "Run build-ota first."
+        ota_hashes | diff -u "$ota_evidence" -
+        export PATH="$ANDROID_HOST_OUT/bin:$PATH"
+        umask 077
+        if [[ $1 == ota-after ]]; then
+            bash "$root/system/smoke.sh" "$3" --boot-only "$ANDROID_PRODUCT_OUT"
+        fi
+        python3 -B "$root/system/ota/guest.py" "${1#ota-}" "$3" "$PWD/.repo/wutos-ota-source.json" \
+            "$ota_evidence" "$ANDROID_PRODUCT_OUT/ota_metadata"
         ;;
     verify-ota)
         [[ -s $ota_evidence ]] || fail "Run build-ota first."

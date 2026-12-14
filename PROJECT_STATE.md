@@ -1,5 +1,7 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+[System CI ที่ a1aade1](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271171210) ผ่านการคอมไพล์ WutTasks กับ Android 17 และการตรวจแพตช์ เพิ่มการตรวจแผงขณะใช้นิ้วและเมื่อ Android จำกัดการเข้าถึง ทดสอบบนโฮสต์ปฏิเสธสถานะผิด 13 แบบใน smoke และอีก 11 แบบในขั้นสร้างและตรวจบูต ตรวจ OTA เดิม 6 ชุดและการเปลี่ยนสล็อตจำลอง 3 ชุด รวมตรวจเวลา ระดับแพตช์ บูตใหม่และ snapshot merge ไม่มีการส่งคำสั่งติดตั้ง OTA
+
 ตรวจ [CI ของ 7f662b8](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49267129870) ก่อนแก้ไข จากนั้นเพิ่ม WutTasks แยก UID เฉพาะ System Edition ทดสอบการกรอง 128 แบบ งานเปลี่ยนตัว การล็อก และการตรวจสิทธิ์กับ ADB จำลองผ่าน ตรวจ API ใน Android 17 r2 และคอมไพล์ Java กับ android-all 17-robolectric-16653203 ผ่าน AAPT2 และ D8 ยังไม่มีผล Soong หรือการสลับงานในเครื่องที่บูตจริง
 
 ## SystemUI และ OTA สำหรับ Cuttlefish · PR 12

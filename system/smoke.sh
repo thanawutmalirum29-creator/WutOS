@@ -38,7 +38,7 @@ check_defaults() {
 
 # On a split display both surfaces may be open. Always close both between commands.
 check_panel() {
-    local attempt snapshot previous= expected="^WutPanel shade=($2) qs=($3)$"
+    local attempt snapshot previous= expected="^WutPanel shade=($2) qs=($3) interacting=false shadeEnabled=true qsEnabled=true$"
     device cmd statusbar "$1"
     for attempt in {1..15}; do
         snapshot=$(wut_dump Panel)

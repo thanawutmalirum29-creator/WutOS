@@ -91,14 +91,18 @@ case "$*" in
             if [[ $FAULT == split && $shade$qs != CLOSEDCLOSED ]]; then shade=OPEN qs=OPEN; fi
             if [[ $FAULT == shade_stuck && $shade == OPEN ]]; then shade=MOVING; fi
             if [[ $FAULT == qs_stuck ]]; then qs=CLOSED; fi
-            echo "    WutPanel shade=$shade qs=$qs"
+            busy=false
+            qs_enabled=true
+            if [[ $FAULT == interacting && $shade == OPEN ]]; then busy=true; fi
+            if [[ $FAULT == disabled_qs ]]; then qs_enabled=false; fi
+            echo "    WutPanel shade=$shade qs=$qs interacting=$busy shadeEnabled=true qsEnabled=$qs_enabled"
         fi ;;
     *) echo "Unexpected adb command $*" >&2; exit 2 ;;
 esac
 SH
 chmod +x "$FIXTURE/adb" "$FIXTURE/sleep"
 export FAULT CHECK_INITIAL_DEFAULTS=0 CHECK_INITIAL_IME=0 CHECK_INITIAL_BROWSER=0
-for FAULT in none split shade_stuck qs_stuck battery disagreement restart stale waking wrong_wake wrong_aod pulse partial; do
+for FAULT in none split interacting disabled_qs shade_stuck qs_stuck battery disagreement restart stale waking wrong_wake wrong_aod pulse partial; do
     echo 0 > "$FIXTURE/step"
     : > "$FIXTURE/panels"
     : > "$FIXTURE/resets"
@@ -107,7 +111,7 @@ for FAULT in none split shade_stuck qs_stuck battery disagreement restart stale 
         [[ $(xargs < "$FIXTURE/panels") == 'collapse expand-notifications collapse expand-settings collapse' ]]
     else
         case $FAULT in
-            shade_stuck|qs_stuck)
+            shade_stuck|qs_stuck|interacting|disabled_qs)
                 grep -q 'No stable WutPanel' "$FIXTURE/result"
                 [[ $(tail -1 "$FIXTURE/panels") == collapse && ! -s $FIXTURE/resets ]]
                 continue ;;
@@ -118,5 +122,5 @@ for FAULT in none split shade_stuck qs_stuck battery disagreement restart stale 
     fi
     [[ $(<"$FIXTURE/resets") == reset ]]
 done
-echo 'Synthetic Cuttlefish smoke driver passed two sequences and rejected eleven faults.'
+echo 'Synthetic Cuttlefish smoke driver passed two sequences and rejected thirteen faults.'
 bash system/tests/cuttlefish_test.sh

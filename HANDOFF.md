@@ -1,5 +1,7 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
+ตรวจผลรวม SystemUI หลังรวม main ด้วย bash system/check.sh, bash system/tests/compile_recents.sh และ bash system/tests/check_patches.sh เก็บผล ota-before และ ota-after บน Cuttlefish ตัวเดิมเมื่อมีเครื่องพร้อม สองคำสั่งนี้อ่านสถานะการอัปเดตเท่านั้น
+
 หลังรวม PR 11 ให้รวม main เข้าสาขานี้ ตรวจว่าปุ่ม Recents ของ Wut Home เปิด dev.wut.tasks บน Cuttlefish และทดสอบตาม [คู่มือ](docs/system.md) เก็บ Quickstep ไว้สำหรับ gesture ของ Android
 
 ## ระบบจริงบน Cuttlefish · PR 12

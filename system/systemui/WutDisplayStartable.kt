@@ -137,7 +137,9 @@ class WutDisplayStartable @Inject constructor(
         pw.println(display.describe())
         // Sample only on demand. Never subscribe to notification contents or record tile choices.
         pw.println(
-            "WutPanel shade=${expansion(shade.shadeExpansion)} qs=${expansion(shade.qsExpansion)}"
+            "WutPanel shade=${expansion(shade.shadeExpansion)} qs=${expansion(shade.qsExpansion)}" +
+                " interacting=${shade.isUserInteracting.value}" +
+                " shadeEnabled=${shade.isShadeEnabled.value} qsEnabled=${shade.isQsEnabled.value}"
         )
         val defaults = QSHost.getDefaultSpecs(resources).joinToString(",")
         val autoExpand = resources.getBoolean(R.bool.config_autoExpandFirstNotification)

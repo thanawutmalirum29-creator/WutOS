@@ -35,3 +35,15 @@ curl --fail --silent --show-error --retry 3 --max-time 30 \
     "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/$tag/packages/SystemUI/res/values/config.xml?format=TEXT" \
     | base64 --decode > config.xml
 python3 "$root/tests/check_controls.py" config.xml
+
+# Validate the platform members used by the live shade diagnostic at the same Android tag.
+curl --fail --silent --show-error --retry 3 --max-time 30 \
+    "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/$tag/packages/SystemUI/src/com/android/systemui/shade/domain/interactor/ShadeInteractor.kt?format=TEXT" \
+    | base64 --decode > ShadeInteractor.kt
+for field in isUserInteracting isShadeEnabled isQsEnabled; do
+    grep -Eq "^[[:space:]]*val $field: StateFlow<Boolean>$" ShadeInteractor.kt
+done
+for field in shadeExpansion qsExpansion; do
+    grep -Eq "^[[:space:]]*val $field: Float$" ShadeInteractor.kt
+done
+echo "Verified $tag notification shade and Quick Settings observation APIs."
