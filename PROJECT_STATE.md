@@ -1,5 +1,13 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## เผยแพร่ 0.1.1 Developer Preview 1 · 08:28 UTC
+
+- รวม [PR 4](https://github.com/thanawutmalirum29-creator/WutOS/pull/4) หลัง [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49236604479) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49236604492) ผ่านที่ `cf6afaa` ตรวจ tree ตรงกับ `main 37fb55a` ทั้งหมด บน API 35 การติดตั้งใหม่และอัปเกรด Browser ผ่าน Update all จาก 0.1.9 เป็น 0.2.0 ผ่าน ตรวจภาษาอังกฤษหลังเปิดใหม่ รหัสแอป เวลาติดตั้งครั้งแรกและ SHA-256 เดิมของไฟล์ต้นทาง ยังไม่ยืนยันบุ๊กมาร์ก ประวัติหรือการเข้าสู่ระบบ
+- [PR 5](https://github.com/thanawutmalirum29-creator/WutOS/pull/5) รวมที่ `c34ab0b` หลัง [CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49243716684) ผ่าน [งานเผยแพร่](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49244497798) ใช้ไฟล์จาก [main build และ Android 15](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49243031988) ที่ `37fb55a` โดยตรง ดาวน์โหลด [APK และ checksum](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.1-dev.1) กลับมาเทียบกับ artifact 16730472302 ด้วย cmp ตรงทั้งสองไฟล์ `sha256sum -c`, zipalign และ apksigner v2/v3 ผ่าน Android 8+ target 36, dev.wut.os 0.1.1 (2)
+- APK 170,585 ไบต์ SHA-256 `134b5bb1c3c51113775a6162eb09ed90fbbe1769307fd91cb94c4bca2e42bfac` ใบรับรองเฉพาะบิลด์ `07d37f52cc396fa989c06e7a3f956baee07e2c11c9ec4d0e05ee7ac2ef03cd95` ต่างจาก Alpha และไม่ใช่กุญแจถาวร
+- Wut Browser รวม [PR 25](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/25) ที่ `73dca10` แล้ว ตรวจ `python3 keyboard/generate.py --check --browser ../Wut-Browser` ผ่านที่ Browser main `f38df59` มาตรฐาน 1.0.0 ตรวจไฟล์จาก `scripts/browser-release.py` ซ้ำเพราะต้นทางเปลี่ยนแล้ว รุ่นสาธารณะยังเป็น v0.2.0 code 11, APK 14,152,442 ไบต์ กุญแจเดิม ไม่มี VIEW/BROWSABLE
+- ระบบเผยแพร่ Stable ใช้ [คู่มือกุญแจ](docs/signing.md) และ [APK Edition](BUILD.md) ทดสอบในเครื่องด้วยกุญแจชั่วคราวและ GitHub จำลอง ทั้งการคืนกุญแจ การลงนาม การปฏิเสธกุญแจผิด การขาด secret และ digest ผิดก่อนเผยแพร่ `WUT_UNSIGNED_ONLY=true bash scripts/verify.sh` ผ่าน lint 0 errors 4 warnings ยังไม่ได้สร้างกุญแจถาวรหรือเผยแพร่ Stable
+
 ## ผลหลังรวม PR 3
 
 รวม [PR 3](https://github.com/thanawutmalirum29-creator/WutOS/pull/3) ที่ `e798e04` เข้า [main 03e3981](https://github.com/thanawutmalirum29-creator/WutOS/commit/03e39812deb05531885e9f18caaba062845b1230) ตรวจแล้วว่า tree ตรงกันทุกไฟล์
