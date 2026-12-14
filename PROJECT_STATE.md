@@ -14,6 +14,8 @@ APK ที่แจกให้ดาวน์โหลดยังเป็น 
 
 [PR 9](https://github.com/thanawutmalirum29-creator/WutOS/pull/9) ที่ `bd9a790` รวมเข้า main `5348c94` ปรับข้อความเมื่อจำนวนไฟล์หรือผลลัพธ์ถึงขีดจำกัด [CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49246117909) ผ่าน build, Android 15, IME และ tools fixture ตรวจ lint จาก 0 errors 6 warnings ของรอบแรกกลับมาเป็น 0 errors 4 warnings เดิม ตรวจว่า tree บน main ตรงกับผลรวมของโค้ดที่ตรวจแล้ว
 
+[CI หลังรวมระบบเผยแพร่ที่ 919775a](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49246393072) และ [CI หลังรวมทุกส่วนที่ 5348c94](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49247060735) ผ่าน รอบสุดท้ายทดสอบระบบเผยแพร่และการคืนกุญแจ 8 กรณี, Tools 44 ข้อ, นโยบายอัปเดต 98 ข้อ, lint 0 errors 4 warnings และ Android 15 รวมการคืนค่า IME เดิมครบ ขั้น sign และ publish ถูกข้ามตามเงื่อนไข push ปกติ SHA-256 ของ APK **ทดสอบ** 0.2.0 ในงานนี้คือ `4b911ab07510742b01de390f37246c0663a0cb5593a34e931e24effdb02edbdf` ห้ามใช้แทนรุ่นเผยแพร่
+
 ### System Edition
 
 [PR 7](https://github.com/thanawutmalirum29-creator/WutOS/pull/7) · `53a86ec` → `d3bb5f7` ผ่าน [System CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49244861130) ทั้ง `bash system/check.sh` และ `bash system/tests/check_patches.sh` ทดสอบเฟรม 14 ภาพและสถานะ 10,000 รอบ ปฏิเสธความผิดปกติ 9 กรณีใน smoke เดิมและอีก 8 กรณีในขั้นสร้างและตรวจบูตจำลอง ซิงก์เฉพาะ WutOS ที่ `37fb55a` และหลังรวมโค้ดใหม่ที่ `5348c94` ด้วย `repo sync -c --fail-fast -j1 vendor/wutos` และตรวจ `repo manifest -r` ตรงกัน เครื่องมือตรวจ preprocessed APK และ uses-library ของ Soong จาก Android 17 ยอมรับ Browser ทางการ 0.2.0
