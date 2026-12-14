@@ -21,9 +21,10 @@ def foreground():
                for line in tasks.splitlines())
 
 
-def launch(update_center=False):
+def launch(update_center=False, upgrade=False):
+    update_center = update_center or upgrade
     if update_center:
-        from update_smoke import check_ci, install_from_home
+        from update_smoke import check_ci, install_from_home, upgrade_from_home, verify_retained_language
         check_ci()
     require(adb("shell", "getprop", "ro.kernel.qemu").strip() == b"1", "Select a fresh emulator")
     installed = adb("shell", "pm", "list", "packages").splitlines()
@@ -42,7 +43,10 @@ def launch(update_center=False):
         welcome = initial_home()
         if "Explore Wut Home" in labels(welcome):
             tap(welcome)
-        install_from_home(manifest)
+        if upgrade:
+            upgrade_from_home(manifest)
+        else:
+            install_from_home(manifest)
     package = adb("shell", "dumpsys", "package", "dev.wut.browser").decode()
     code = re.search(r'\bversionCode=(\d+)\b', package)
     require(code and code[1] == str(manifest["code"]) and
@@ -59,10 +63,12 @@ def launch(update_center=False):
     # Startup failure can come after Android resumes the activity.
     time.sleep(8)
     require(foreground(), "The Browser exited during startup")
+    screenshot("browser-from-home")
+    if upgrade:
+        verify_retained_language(manifest)
     events = adb("logcat", "-d", "-b", "events", "-s", "am_crash:I", "am_anr:I")
     require(b"dev.wut.browser" not in events and b"dev.wut.os" not in events,
             "Browser or Home crash or ANR")
-    screenshot("browser-from-home")
     home()
     wait_for("Lock preview")
     print(f'Wut Home opened signed Wut Browser {manifest["version"]} ({manifest["code"]})')
@@ -70,6 +76,9 @@ def launch(update_center=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--update-center", action="store_true",
-                        help="Use the live Update Center and Android installer on the hosted CI emulator")
-    launch(parser.parse_args().update_center)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--update-center", action="store_true",
+                      help="Use the live Update Center and Android installer on the hosted CI emulator")
+    mode.add_argument("--upgrade", action="store_true",
+                      help="Use Update all and check retained language on a second hosted CI emulator")
+    launch(**vars(parser.parse_args()))

@@ -9,6 +9,10 @@ permissions:
   contents: read
 jobs:
   verify-release:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(github.event_name == 'schedule' && '["check"]' || '["install","upgrade"]') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 24
     steps:
@@ -31,10 +35,16 @@ jobs:
           mkdir -p build
           python3 scripts/browser-release.py --output build/WutBrowser.apk > build/browser.json
           cat build/browser.json >> "$GITHUB_STEP_SUMMARY"
+          if [[ "${{ matrix.mode }}" == upgrade ]]; then
+            python3 scripts/browser-release.py --tag v0.1.9 --output build/baseline.apk > build/baseline.json
+            cat build/baseline.json >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: verified-browser-metadata
-          path: build/browser.json
+          name: verified-browser-metadata-${{ matrix.mode }}
+          path: |
+            build/browser.json
+            build/baseline.json
       - name: Prepare a disposable Android package inspection
         if: github.event_name != 'schedule'
         run: |
@@ -61,12 +71,12 @@ jobs:
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             WUT_TEST_BROWSER_DIR=build bash tests/tools/device/run.sh
-            WUT_SMOKE_TIMEOUT=100 python3 scripts/browser-smoke.py --update-center
+            WUT_SMOKE_TIMEOUT=100 python3 scripts/browser-smoke.py ${{ matrix.mode == 'upgrade' && '--upgrade' || '--update-center' }}
       - name: Save public update and Browser launch evidence
         if: always() && github.event_name != 'schedule'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
-          name: browser-from-home
+          name: browser-from-home-${{ matrix.mode }}
           path: |
             build/browser-from-home.png
             build/update-*.png

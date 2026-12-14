@@ -1,6 +1,15 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
-## บิลด์ทดสอบ 0.1.1 · versionCode 2
+## ผลหลังรวม PR 3
+
+รวม [PR 3](https://github.com/thanawutmalirum29-creator/WutOS/pull/3) ที่ `e798e04` เข้า [main 03e3981](https://github.com/thanawutmalirum29-creator/WutOS/commit/03e39812deb05531885e9f18caaba062845b1230) ตรวจแล้วว่า tree ตรงกันทุกไฟล์
+
+- [APK Edition](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49233768211) ผ่านบน API 35 ตรวจ 9 ภาพของ Home การค้นหา Lock, Sleep, Wake, AOD และการหยุดเมื่อเหลือ 15% ทดสอบ IME ข้ามแอปผ่านหลังพิมพ์ข้อมูลเตรียมผ่าน IME จริงและรอปุ่มนิ่ง คืนค่าแป้นเดิมครบ ทดสอบชุด IME ใหม่นี้ซ้ำบน API 26 ผ่าน [APK ทดสอบจาก PR](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49233768211/artifacts/16726435954) ตรง checksum `e9f374d0760cd4e02ee0a510ae0a63a5f249a5622a5b0fb48ce9a71126ad0b7c` และลายเซ็น v2/v3
+- [Update Center บน API 35](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49233768179) ดาวน์โหลด v0.2.0 ผ่านแอปจริง ตรวจ 7 ภาพ ยกเลิกก่อนเข้าตั้งค่าและในหน้าติดตั้งของ Android แล้วตรวจว่าไม่มีแพ็กเกจ ใช้ไฟล์เดิมยืนยันติดตั้งได้ SHA-256 ตรงไฟล์สาธารณะ เปิดผ่าน Wut Home ได้ หน้าเว็บอยู่ระหว่างตรวจการเชื่อมต่อ ยังไม่ยืนยันการเล่นเกม บน API 26 กรณีเลขรุ่นเดียวกันแต่กุญแจ debug ศูนย์อัปเดตระงับการอัปเดตและเก็บแอปไว้
+- [System Edition](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49233768165) ผ่านทั้งโมเดลและแพตช์ AOSP สองชุด ข้อจำกัดการบูตยังคงเดิม
+- [Browser API 35](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49231581418/job/151459383580) ที่ `fae0810` ผ่าน 36 ข้อ ข้าม 2 ข้อเนื่องจากไม่มี MULTI_PROFILE ตรวจภาพและ XML อังกฤษและไทยครบทั้งหน้าเมนูและเครือข่าย ตรวจพบข้อความเครือข่ายภาษาละ 14 รายการ ไม่มีการเปลี่ยน proxy หรือส่งคำขอทดสอบ และคืน session เดิม
+
+## หลักฐานระหว่างพัฒนา 0.1.1 · versionCode 2
 
 เริ่มจาก WutOS `8df1834` สาขา `feat/keyboard-update-display` แอป `dev.wut.os` สำหรับ Android 8 ขึ้นไป ใช้แหล่งเดียวกับ WutHome ใน System Edition ดู [APK CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/workflows/apk.yml) แยกจาก [ไฟล์ที่เผยแพร่](https://github.com/thanawutmalirum29-creator/WutOS/releases) ถอดขั้นตอนที่เคยเผยแพร่ Alpha 1 ครั้งเดียวออกแล้ว
 
