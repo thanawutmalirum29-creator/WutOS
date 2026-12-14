@@ -1,6 +1,7 @@
 package dev.wut.os;
 
 import static dev.wut.os.UpdatePolicy.App;
+import static dev.wut.os.UpdatePolicy.Offer;
 import static dev.wut.os.UpdatePolicy.Package;
 import static dev.wut.os.UpdatePolicy.Release;
 import static dev.wut.os.UpdatePolicy.require;
@@ -54,22 +55,26 @@ final class UpdateInstall {
         }
     }
 
-    static Package inspect(Context context, Release release, File apk) {
+    static Package inspect(Context context, Offer offer, File apk) {
+        Release release = offer.release;
         PackageInfo info = context.getPackageManager().getPackageArchiveInfo(apk.getPath(), flags());
         require(info != null && info.applicationInfo != null);
         require(UpdatePolicy.supportsAbi(apk, Build.SUPPORTED_ABIS));
         Package candidate = describe(info);
         ApplicationInfo app = info.applicationInfo;
         long floor = UpdateSource.preferences(context).getLong(release.app + ".floor", 0);
-        UpdatePolicy.verify(release, current(context, release.app), candidate, floor,
+        Package installed = current(context, release.app);
+        require(offer.stillEligible(installed));
+        UpdatePolicy.verify(release, installed, candidate, floor,
                 app.minSdkVersion, Build.VERSION.SDK_INT,
                 (app.flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         return candidate;
     }
 
-    static void stage(Context context, UpdateSource source, Release release, File apk)
+    static void stage(Context context, UpdateSource source, Offer offer, File apk)
             throws IOException {
-        Package candidate = inspect(context, release, apk);
+        Release release = offer.release;
+        Package candidate = inspect(context, offer, apk);
         PackageInstaller installer = context.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(
                 PackageInstaller.SessionParams.MODE_FULL_INSTALL);
@@ -94,7 +99,7 @@ final class UpdateInstall {
             }
             // Recheck exactly what was staged and close the window for a concurrent upgrade.
             require(release.hash.equals(UpdatePolicy.hex(digest.digest())));
-            require(candidate.matches(inspect(context, release, apk)));
+            require(candidate.matches(inspect(context, offer, apk)));
             source.checkActive();
             Intent callback = new Intent(context, UpdateResult.class).setAction(action(id));
             int flags = PendingIntent.FLAG_UPDATE_CURRENT;

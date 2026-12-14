@@ -23,7 +23,8 @@
     <string name="lock_after">After preview unlock</string>
     <string name="lock_ambient">Always On Display</string>
     <string name="lock_schedule">Preview availability</string>
-    <string name="lock_ambient_notice" formatted="false">Open AOD manually from the preview. The clock shifts each minute. Preview stops at 15% battery or below. It never keeps the display on.</string>
+    <string name="lock_sleep_aod">Show AOD after Sleep in the preview</string>
+    <string name="lock_ambient_notice" formatted="false">Tap AOD in the preview or turn on the switch above to start it after Sleep. The clock shifts every minute. At 15% battery or below, the preview returns to Sleep. It never keeps the screen on.</string>
     <string name="lock_android">Android controls</string>
     <string name="lock_unsupported">Android manages the real lock, emergency calls, flashlight, notifications, pocket detection and screen power. WutOS does not read notifications. The optional identity check uses the Android system prompt.</string>
     <string name="lock_title">Wut Lock  ·  Preview</string>

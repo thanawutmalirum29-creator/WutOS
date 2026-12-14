@@ -23,7 +23,8 @@
     <string name="lock_after">หลังทดสอบปลดล็อก</string>
     <string name="lock_ambient">Always On Display</string>
     <string name="lock_schedule">ช่วงเวลาที่ทดลองได้</string>
-    <string name="lock_ambient_notice" formatted="false">แตะ AOD ในหน้าตัวอย่างเพื่อทดลอง นาฬิกาจะขยับตำแหน่งทุกนาที ตัวอย่างหยุดเมื่อแบตเตอรี่เหลือ 15% หรือน้อยกว่า และไม่บังคับให้จอเปิดค้าง</string>
+    <string name="lock_sleep_aod">แสดง AOD หลังพักจอในหน้าตัวอย่าง</string>
+    <string name="lock_ambient_notice" formatted="false">แตะ AOD ในหน้าตัวอย่าง หรือเปิดสวิตช์ด้านบนเพื่อแสดง AOD หลังพักหน้าจอ นาฬิกาจะขยับทุกนาที เมื่อแบตเตอรี่เหลือ 15% หรือน้อยกว่า ตัวอย่างจะกลับไปพักหน้าจอ โดยไม่บังคับให้จอเปิดค้าง</string>
     <string name="lock_android">การทำงานของ Android</string>
     <string name="lock_unsupported">Android ดูแลการล็อกจริง การโทรฉุกเฉิน ไฟฉาย การแจ้งเตือน การตรวจจับเมื่ออยู่ในกระเป๋า และการเปิดปิดจอ WutOS ไม่อ่านการแจ้งเตือน การทดสอบยืนยันตัวตนใช้หน้าต่างของ Android</string>
     <string name="lock_title">Wut Lock  ·  ตัวอย่าง</string>

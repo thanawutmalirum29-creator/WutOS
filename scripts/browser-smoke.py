@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Launch the verified upstream stable Browser through Home on a fresh CI AVD."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -20,7 +21,10 @@ def foreground():
                for line in tasks.splitlines())
 
 
-def launch():
+def launch(update_center=False):
+    if update_center:
+        from update_smoke import check_ci, install_from_home
+        check_ci()
     require(adb("shell", "getprop", "ro.kernel.qemu").strip() == b"1", "Select a fresh emulator")
     installed = adb("shell", "pm", "list", "packages").splitlines()
     for package in (b"dev.wut.os", b"dev.wut.browser"):
@@ -31,8 +35,14 @@ def launch():
     require(manifest["package"] == "dev.wut.browser" and
             hashlib.sha256(browser.read_bytes()).hexdigest() == manifest["sha256"],
             "Build-time verification and device input differ")
-    for apk in (browser, directory / "WutOS.apk"):
+    home_apk = directory / "WutOS.apk"
+    for apk in ((home_apk,) if update_center else (browser, home_apk)):
         require(b"Success" in adb("install", str(apk), timeout=180), "Installation failed")
+    if update_center:
+        welcome = initial_home()
+        if "Explore Wut Home" in labels(welcome):
+            tap(welcome)
+        install_from_home(manifest)
     package = adb("shell", "dumpsys", "package", "dev.wut.browser").decode()
     code = re.search(r'\bversionCode=(\d+)\b', package)
     require(code and code[1] == str(manifest["code"]) and
@@ -59,4 +69,7 @@ def launch():
 
 
 if __name__ == "__main__":
-    launch()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--update-center", action="store_true",
+                        help="Use the live Update Center and Android installer on the hosted CI emulator")
+    launch(parser.parse_args().update_center)

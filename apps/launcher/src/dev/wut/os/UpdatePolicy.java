@@ -1,9 +1,12 @@
 package dev.wut.os;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.URL;
 import java.util.Enumeration;
+import java.util.function.IntConsumer;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.security.MessageDigest;
@@ -85,6 +88,37 @@ final class UpdatePolicy {
         }
     }
 
+    /** The card the user chose. A background check must never silently change its target. */
+    static final class Offer {
+        final App app;
+        final Release release;
+        final Package installed;
+
+        Offer(App app, Release release, Package installed) {
+            this.app = app;
+            this.release = release;
+            this.installed = installed;
+        }
+
+        boolean canUpdate() {
+            return installed != null && stillEligible(installed);
+        }
+
+        Offer refreshed(Release latest) {
+            if (latest == null || latest.app != app) return null;
+            // Only the explicit Get Browser action can start without a known release.
+            if (release == null) return app == App.BROWSER && installed == null
+                    ? new Offer(app, latest, null) : null;
+            return release.app == app && release.version.equals(latest.version)
+                    && release.size == latest.size && release.hash.equals(latest.hash) ? this : null;
+        }
+
+        boolean stillEligible(Package current) {
+            return release != null && release.app == app && available(release, installed)
+                    && (installed == null ? current == null : installed.matches(current));
+        }
+    }
+
     static boolean trusted(App app, Package current) {
         if (current == null) return app == App.BROWSER;
         return app.id.equals(current.id) && validVersion(current.version) && current.code > 0
@@ -155,16 +189,54 @@ final class UpdatePolicy {
                 || "objects.githubusercontent.com".equals(next.getHost()));
     }
 
+    static boolean networkAllowed(boolean internet, boolean validated, boolean wifiOnly,
+                                  boolean wifi, boolean cellular) {
+        return internet && validated && (!wifiOnly || (wifi && !cellular));
+    }
+
     /** A server ignoring Range must replace the partial file. Never append a full response. */
     static long offset(int status, long existing, long expected, String range, long length) {
         require(existing >= 0 && existing < expected);
         long start = status == 200 ? 0 : existing;
-        if (status != 200) {
+        if (status == 200) {
+            require(range == null);
+        } else {
             require(status == 206 && start > 0);
             require(("bytes " + start + "-" + (expected - 1) + "/" + expected).equals(range));
         }
         require(length == -1 || length == expected - start);
         return start;
+    }
+
+    interface DownloadCheck { void check() throws IOException; }
+
+    /** Keep a truncated body for the next validated Range request. */
+    static void copyResponse(File target, InputStream stream, long offset, long expected,
+                             DownloadCheck active, IntConsumer progress) throws IOException {
+        active.check();
+        // A server can ignore Range. Keep the old prefix until the replacement starts.
+        byte[] block = new byte[65536];
+        int n = stream.read(block);
+        active.check();
+        if (n <= 0) throw new IOException();
+        // The cache may have been evicted while waiting for the server.
+        if (offset > 0 && target.length() != offset) throw new IOException();
+        int previous = -1;
+        try (FileOutputStream output = new FileOutputStream(target, offset > 0)) {
+            do {
+                require(offset + n <= expected);
+                output.write(block, 0, n);
+                offset += n;
+                int percent = (int) (offset * 100 / expected);
+                if (percent != previous) {
+                    progress.accept(percent);
+                    previous = percent;
+                }
+                n = stream.read(block);
+                active.check();
+            } while (n >= 0);
+        }
+        if (offset != expected) throw new IOException();
     }
 
     static MessageDigest sha256() {

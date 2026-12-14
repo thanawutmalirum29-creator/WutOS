@@ -32,7 +32,8 @@ final class ReleaseCheck {
         File fixture = new File(context.getApplicationInfo().sourceDir);
         UpdatePolicy.Release wrong = new UpdatePolicy.Release(APP, "v0.1.9", false, false,
                 APP.url("0.1.9"), "sha256:" + UpdatePolicy.hex(new byte[32]), fixture.length(), "");
-        rejected(() -> UpdateInstall.inspect(context, wrong, fixture));
+        UpdatePolicy.Package installed = UpdateInstall.current(context, APP);
+        rejected(() -> UpdateInstall.inspect(context, new UpdatePolicy.Offer(APP, wrong, installed), fixture));
         if (!Arrays.asList(context.getAssets().list("")).contains("browser.json"))
             return "unrelated package rejected";
 
@@ -62,15 +63,18 @@ final class ReleaseCheck {
             for (int n; (n = in.read(buffer)) >= 0;) out.write(buffer, 0, n);
         }
         check(cached.equals(source.download(release, ignored -> {})), "cached digest mismatch");
-        UpdatePolicy.Package installed = UpdateInstall.current(context, APP);
+        UpdatePolicy.Offer offer = new UpdatePolicy.Offer(APP, release, installed);
         UpdatePolicy.Package expected = new UpdatePolicy.Package(verified.getString("package"),
                 version, verified.getLong("code"), verified.getString("signer"));
         boolean same = expected.matches(installed);
         if (same) {
-            rejected(() -> UpdateInstall.inspect(context, release, cached));
+            rejected(() -> UpdateInstall.inspect(context, offer, cached));
         } else {
-            check(expected.matches(UpdateInstall.inspect(context, release, cached)),
+            check(expected.matches(UpdateInstall.inspect(context, offer, cached)),
                     "Android and the host disagree on package identity");
+            UpdatePolicy.Offer changed = new UpdatePolicy.Offer(APP, release,
+                    installed == null ? expected : null);
+            rejected(() -> UpdateInstall.inspect(context, changed, cached));
         }
 
         // Keep the file size intact. A digest failure must discard the partial file.

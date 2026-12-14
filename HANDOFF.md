@@ -2,15 +2,26 @@
 
 เริ่มจาก [สถานะและหลักฐาน](PROJECT_STATE.md), [ปัญหา](KNOWN_ISSUES.md), [งานถัดไป](NEXT_TASKS.md) และ [มาตรฐานสำหรับผู้พัฒนา](AGENTS.md) ใช้ WutOS และ Wut-Browser แยก checkout วางข้างกัน ตรวจ GitHub ก่อนแตะงานที่ผู้อื่นกำลังเผยแพร่
 
-## ผลส่งมอบรอบนี้
+## ส่งต่อ 0.1.1 เลขบิลด์ 2
+
+รอบนี้เริ่มที่ WutOS `8df1834` ดู [สถานะและผลทดสอบ](PROJECT_STATE.md) แยกบิลด์ทดสอบจาก Alpha 1 ที่เผยแพร่แล้ว บิลด์ทดสอบในแต่ละรอบ CI ใช้กุญแจชั่วคราว จึงห้ามนำไปแทนไฟล์ใน release หรือใช้ยืนยันการอัปเกรดข้ามกุญแจ
+
+- ทดสอบ `python3 scripts/smoke.py build/WutOS.apk` บน AVD ภาษาอังกฤษที่ไม่มีข้อมูลส่วนตัว ดูภาพ `aod-settings`, `sleep-aod`, `aod-cutoff` ตรวจว่า Sleep เข้า AOD เมื่อเปิดตัวเลือกเท่านั้น เมื่อแบตเตอรี่เหลือ 15% ให้กลับไปจอพักและปลุกได้
+- รัน `bash tests/ime/device/run.sh` ต่อ ทดสอบลบค้างและแตะหลายจุดในแอปอื่น ยืนยันว่าคืนค่าแป้นพิมพ์ครบ การทดสอบบน API 26 แก้การรีเซ็ต editor ตอนกดค้างและการอ่านหน้าต่าง IME เก่าของแอปทดสอบไปแล้ว
+- ตรวจว่า Update Center ยึดรุ่นที่แสดงและสถานะติดตั้งเดิม ระหว่างเปลี่ยน Wi-Fi กลับจากการให้สิทธิ์ หรือทำ Update all ถ้าเปลี่ยนรุ่นต้องตัดสินใจใหม่ เก็บผลการยกเลิกและยืนยันติดตั้งบน Android ที่มีเครือข่ายใช้งานได้แยกจาก HTTP 206 บนโฮสต์
+- รัน `bash system/tests/check_patches.sh` ก่อนสร้าง Android 17 ตรวจ Doze pulse และช่วงเปลี่ยนสถานะ แยกจากจอดับ ตรวจระดับแบตเตอรี่กับ PowerManager และยืนยันว่า SystemUI ไม่เริ่มใหม่ระหว่างทดสอบ ต้องใช้เครื่อง [Cuttlefish](docs/system.md) ที่ผ่าน preflight
+
+[PR 3](https://github.com/thanawutmalirum29-creator/WutOS/pull/3) รอบ 87d7916 ผ่านการทดสอบอีมูเลเตอร์ Android 8 ในเครื่อง แต่ [API 35](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49232707217) ล้มเหลวที่ First delete หลังเปลี่ยนภาษา ตรวจผลบน commit ล่าสุดทั้ง IME และ [การติดตั้งผ่าน Update Center](docs/update.md) แยกจากผลทดสอบเปิด Browser หลังติดตั้งด้วย ADB เครื่องจำลองที่ใช้ทดสอบ Update Center ใน CI ต้องว่างและถูกทิ้งเมื่อจบงาน
+
+## ประวัติการเผยแพร่ Alpha 1
 
 WutOS PR 1 รวมเข้า main แล้วและ [เผยแพร่ Alpha 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.0-alpha.1) จาก 352b007 ขั้น build, Android 15 และ preview ของ [งาน 49227276769](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49227276769) ผ่านครบ ตรวจเทียบไฟล์เผยแพร่กับไฟล์จาก CI แล้ว ติดตั้งไฟล์ที่ดาวน์โหลดกลับมาบน AVD 26 ใหม่และรัน scripts/smoke.py ผ่าน ดูขนาดและรอยนิ้วมือที่ [สถานะโครงการ](PROJECT_STATE.md) ห้ามสร้างไฟล์คนละชุดมาทับแท็กนี้ ก่อนปล่อยรุ่นถัดไปให้กำหนดกุญแจระยะยาวและเลขบิลด์ใหม่ คงข้อมูล Wut Browser ไว้
 
 การทดสอบเพิ่มเติมด้วย APK จาก Release บน Android 8 ผ่านทั้งการพิมพ์ในแอปอื่น กดค้าง เลื่อนเคอร์เซอร์ วางข้ามแอป และบล็อก Browser ที่ใช้กุญแจต่างจากต้นทางแม้เลขรุ่นตรงกัน คืนค่า IME เดิมแล้ว ยังต้องทดสอบการดาวน์โหลดและยืนยันติดตั้งในศูนย์อัปเดตผ่านเครือข่ายจริง
 
-## งาน Browser ที่ต้องตรวจต่อ
+## การเชื่อมต่อ Browser
 
-โค้ดอยู่บน GitHub สาขา `feat/wut-keyboard-standard` ที่ 8dff3b0 ใน [PR 25](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/25) ทดสอบร่วมกับ 0.2.0 ในเครื่องผ่าน 67 รายการและ Web CI ผ่านแล้ว ตรวจสถานะล่าสุดของ [Android CI](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49225554999) ก่อนรวม รอบแรก API 35 เลื่อนไม่ถึงคำอธิบายเครือข่ายใน LocalizationDeviceTest ให้ตรวจผลรอบซ้ำและหลักฐานจากหน้าจอ ห้ามข้ามข้อทดสอบ รุ่นเสถียร 0.2.0 ยังไม่มีตัวรับลิงก์ ต้องใช้รุ่นทางการที่รวม PR 25 ลงนามด้วยใบรับรองเดิมและเลขบิลด์มากกว่า 11 เพื่อยืนยัน default browser บนเครื่องจริง
+[PR 25](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/25) แก้การเลื่อนหน้าภาษาและงานตรวจหลักฐานหลังรันซ้ำที่ `fae0810` ดู [Android CI](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49231581418) และ [Web CI](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49231581501) แทนการสั่งรันรอบเก่าอีกครั้ง ตรวจทั้งภาพสองภาษาและผลรวมก่อนยืนยันผล อัปเดต WutOS ผ่าน stable APK ทางการเท่านั้น ต้องรอรุ่นที่ลงนามด้วยใบรับรองเดิมและมีเลขบิลด์มากกว่า 11 ก่อนยืนยันบทบาท default browser และข้อมูลผู้ใช้หลังอัปเกรด
 
 ## สาขาและแหล่งอ้างอิง
 
@@ -31,6 +42,7 @@ git -C ../Wut-Browser status -sb
 python3 keyboard/generate.py --check --browser ../Wut-Browser
 bash scripts/verify.sh
 bash system/check.sh
+bash system/tests/check_patches.sh
 adb devices -l
 ```
 

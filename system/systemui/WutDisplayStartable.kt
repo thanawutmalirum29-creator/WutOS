@@ -17,6 +17,7 @@ import com.android.systemui.shared.system.ActivityManagerWrapper
 import com.android.systemui.shared.system.TaskStackChangeListener
 import com.android.systemui.shared.system.TaskStackChangeListeners
 import com.android.systemui.statusbar.policy.BatteryController
+import com.android.systemui.wutos.DisplayController.Doze
 import com.android.systemui.wutos.DisplayController.Entry
 import com.android.systemui.wutos.DisplayController.Power
 import dagger.Binds
@@ -49,13 +50,16 @@ class WutDisplayStartable @Inject constructor(
     private val battery: BatteryController,
 ) : CoreStartable {
     private val display = DisplayController()
-    private val charging = MutableStateFlow(false)
+    private data class Battery(val charging: Boolean, val level: Int)
+
+    // Keep each pair from a single callback. -1 means no reading has arrived yet.
+    private val batteryState = MutableStateFlow(Battery(false, -1))
     private val home = MutableStateFlow(false)
 
     override fun start() {
         battery.addCallback(object : BatteryController.BatteryStateChangeCallback {
             override fun onBatteryLevelChanged(level: Int, pluggedIn: Boolean, isCharging: Boolean) {
-                charging.value = isCharging
+                batteryState.value = Battery(isCharging, level)
             }
         })
         // Keep just the activity type. Never request task lists, snapshots or app identities.
@@ -89,20 +93,29 @@ class WutDisplayStartable @Inject constructor(
                     else -> Entry.SHOWING
                 }
             }
-            combine(power.detailedWakefulness, keyguard.dozeTransitionModel, entry, home, charging) {
-                wake, doze, gate, atHome, onCharge ->
+            combine(power.detailedWakefulness, keyguard.dozeTransitionModel, entry, home, batteryState) {
+                wake, doze, gate, atHome, reading ->
                 val state = when (wake.internalWakefulnessState) {
                     WakefulnessState.STARTING_TO_WAKE -> Power.WAKING
                     WakefulnessState.AWAKE -> Power.AWAKE
                     WakefulnessState.STARTING_TO_SLEEP -> Power.SLEEPING
                     WakefulnessState.ASLEEP -> Power.ASLEEP
                 }
-                val aod = when (doze.to) {
+                // DozeMachine can request an illuminated panel while wakefulness is ASLEEP.
+                // Keep this exhaustive so an AOSP state change requires an explicit decision.
+                val ambient = when (doze.to) {
                     DozeStateModel.DOZE_AOD, DozeStateModel.DOZE_AOD_DOCKED,
-                    DozeStateModel.DOZE_AOD_MINMODE -> true
-                    else -> false
+                    DozeStateModel.DOZE_AOD_MINMODE -> Doze.AOD
+                    DozeStateModel.DOZE_PULSING, DozeStateModel.DOZE_PULSING_WITHOUT_UI,
+                    DozeStateModel.DOZE_PULSING_AUTH_UI, DozeStateModel.DOZE_PULSING_BRIGHT ->
+                        Doze.PULSE
+                    DozeStateModel.INITIALIZED, DozeStateModel.DOZE_AOD_PAUSING,
+                    DozeStateModel.DOZE_REQUEST_PULSE, DozeStateModel.DOZE_PULSE_DONE ->
+                        Doze.TRANSITION
+                    DozeStateModel.UNINITIALIZED, DozeStateModel.DOZE, DozeStateModel.FINISH,
+                    DozeStateModel.DOZE_SUSPEND_TRIGGERS, DozeStateModel.DOZE_AOD_PAUSED -> Doze.OFF
                 }
-                display.update(state, aod, gate, atHome, onCharge)
+                display.update(state, ambient, gate, atHome, reading.charging, reading.level)
             }.collect()
         }
     }

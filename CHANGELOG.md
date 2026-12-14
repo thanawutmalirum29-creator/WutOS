@@ -1,5 +1,13 @@
 # Changes
 
+## 0.1.1 · development, build 2
+
+- Added optional AOD after preview Sleep. Wake cancels pending transitions. An expired preview returns to Sleep, including after a pause.
+- Cancel held keyboard actions on multi-touch and input changes. Added a separate Android editor fixture for Thai, English, delete repeat, protected fields and IME restoration.
+- Bind Update Center choices to the displayed release and installed package through retries, Wi-Fi changes, permission prompts and staging. Preserve usable partial files on an empty response.
+- Read the edition and package version at runtime. Retired the one-time Alpha 1 publishing job. Existing release files are unchanged.
+- Extended the Android 17 SystemUI observer for Doze pulses, transitions and battery level. Added smoke checks for stale snapshots and inconsistent power readings.
+
 ## 0.1.0-alpha.1 · APK Edition
 
 - Added a native Thai and English Home app with drawer, installed app search, dock, folders, widget slot, wallpapers, accessible theme settings and Android default app controls.

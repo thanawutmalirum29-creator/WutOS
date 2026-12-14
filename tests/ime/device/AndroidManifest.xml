@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.wut.os.ime.test">
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
+    <queries><package android:name="dev.wut.os" /></queries>
+    <application android:testOnly="true" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".EditorActivity" android:exported="false"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+    </application>
+    <instrumentation android:name=".KeyboardInstrumentation" android:targetPackage="dev.wut.os.ime.test" />
+</manifest>

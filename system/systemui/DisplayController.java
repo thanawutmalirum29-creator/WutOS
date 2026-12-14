@@ -6,26 +6,38 @@ package com.android.systemui.wutos;
  */
 public final class DisplayController {
     public enum Phase {
-        BOOTING, SCREEN_OFF, ALWAYS_ON_DISPLAY, WAKING, LOCKED, AUTHENTICATING,
+        BOOTING, SCREEN_OFF, ALWAYS_ON_DISPLAY, DOZE_TRANSITION, DOZE_PULSE,
+        WAKING, LOCKED, AUTHENTICATING,
         UNLOCKING, HOME, APP_ACTIVE, SLEEPING
     }
 
     public enum Power { ASLEEP, WAKING, AWAKE, SLEEPING }
     public enum Entry { SHOWING, BOUNCER, DISMISSING, GONE }
+    public enum Doze {
+        OFF(Phase.SCREEN_OFF), AOD(Phase.ALWAYS_ON_DISPLAY),
+        TRANSITION(Phase.DOZE_TRANSITION), PULSE(Phase.DOZE_PULSE);
+
+        private final Phase phase;
+
+        Doze(Phase phase) {
+            this.phase = phase;
+        }
+    }
 
     private Phase phase = Phase.BOOTING;
     private boolean charging;
+    private int level = -1;
     private long changes;
 
-    public synchronized void update(Power power, boolean aod, Entry entry, boolean home,
-            boolean isCharging) {
+    public synchronized void update(Power power, Doze doze, Entry entry, boolean home,
+            boolean isCharging, int batteryLevel) {
         Phase next;
         switch (power) {
             case SLEEPING:
                 next = Phase.SLEEPING;
                 break;
             case ASLEEP:
-                next = aod ? Phase.ALWAYS_ON_DISPLAY : Phase.SCREEN_OFF;
+                next = doze.phase;
                 break;
             case WAKING:
                 next = Phase.WAKING;
@@ -47,9 +59,10 @@ public final class DisplayController {
                 }
         }
         // Charging is concurrent with every phase. Never hide a locked state under it.
-        if (phase != next || charging != isCharging) {
+        if (phase != next || charging != isCharging || level != batteryLevel) {
             phase = next;
             charging = isCharging;
+            level = batteryLevel;
             changes++;
         }
     }
@@ -63,6 +76,7 @@ public final class DisplayController {
     }
 
     public synchronized String describe() {
-        return "WutDisplay phase=" + phase + " CHARGING=" + charging + " changes=" + changes;
+        return "WutDisplay phase=" + phase + " CHARGING=" + charging + " level=" + level
+                + " changes=" + changes;
     }
 }
