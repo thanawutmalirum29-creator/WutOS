@@ -28,6 +28,20 @@ The [IME fixture](keyboard.md) temporarily changes the keyboard selection and te
 
 Each UI wait is bounded. A failed wait on GitHub Actions also captures the visible test screen. Set `WUT_SMOKE_TIMEOUT=180` for slow software emulation. Missing UI, a failed command, a corrupt capture or a new WutOS crash or ANR in Android's event buffer fails the run. On success, review the PNGs, including `aod-settings`, `sleep-aod` and `aod-cutoff`, under `build/` for layout and contrast. The separate tools fixture uses a disposable app and a synthetic Android DocumentsProvider. The host suite covers state transitions including interrupted animations, stale authentication responses and scheduled AOD battery cutoffs.
 
+## Scheduled checks across upgrades
+
+Use an unlocked, disposable API 26 emulator with no personal data. Choose **Wut Control Center → Wut Update Center**. Leave automatic downloads off. Enable automatic checks, then update notifications. The notification setting and the automatic download setting are independent.
+
+```sh
+adb -s "$SERIAL" shell cmd jobscheduler get-job-state dev.wut.os 5723476
+adb -s "$SERIAL" shell dumpsys jobscheduler dev.wut.os
+```
+
+1. Check that UpdateJob is periodic, persisted and scheduled for one day. A waiting job is expected when there is no validated network.
+2. Stop the disposable test app, reopen Home and verify that the job and notification choice return. Disable automatic checks and confirm Android no longer lists the job. Re-enable checks and confirm notifications stay off until explicitly selected.
+3. Enable notifications, then install a higher local test build under the same temporary certificate. Verify installed bytes, the original first install time and UID, and the persisted job. Restart the emulator and check the job before opening Home. Recheck both switches afterward and turn off daily checks. Verify permission denial on API 33 or later separately.
+4. A scheduled job is evidence of registration. Observe execution under normal OS scheduling, doze, Wi-Fi loss and recovery on a separate long-running device before claiming background delivery reliability.
+
 ## Device acceptance matrix
 
 Repeat on the minimum API, target API, a small low-memory AVD and a tablet. Use both English and Thai, portrait and landscape, standard and 200% font size, TalkBack, light, dark, AMOLED and dynamic colours where supported. Test with animations disabled in Android and at every Wut motion speed. Keep results per device and configuration.
