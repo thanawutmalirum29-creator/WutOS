@@ -4,7 +4,7 @@
 
 ## ส่งต่อ 0.1.1 เลขบิลด์ 2
 
-รวม [PR 3](https://github.com/thanawutmalirum29-creator/WutOS/pull/3) เข้า main ที่ `03e3981` แล้ว การแก้ First delete ผ่านบน API 26 และ API 35 รวมทั้งการดาวน์โหลดและยืนยันติดตั้ง Browser จริงผ่าน [Update Center บน API 35](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49233768179) ตรวจผลรอบอัปเกรดแยกจากการติดตั้งครั้งแรก สาขา `test/browser-update-retention` ใช้ Browser 0.1.9 ที่ยืนยันแหล่งและกุญแจแล้ว ตั้งภาษาไทยในแอปบน Android ภาษาอังกฤษ ทดสอบ Update all เทียบเวลาแรกติดตั้ง รหัสแอป SHA-256 และภาษาหลังเปิดใหม่ ดู [วิธีตรวจ](docs/update.md)
+รวม [PR 3](https://github.com/thanawutmalirum29-creator/WutOS/pull/3) เข้า main ที่ `03e3981` แล้ว การแก้ First delete ผ่านบน API 26 และ API 35 รวมทั้งการดาวน์โหลดและยืนยันติดตั้ง Browser จริงผ่าน [Update Center บน API 35](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49233768179) ตรวจผลรอบอัปเกรดแยกจากการติดตั้งครั้งแรก สาขา `test/browser-update-retention` ใช้ Browser 0.1.9 ที่ยืนยันแหล่งและกุญแจแล้ว เปลี่ยนภาษาไทยซึ่งเป็นค่าเริ่มต้นของแอปทั้งสองรุ่นเป็นภาษาอังกฤษ ทดสอบ Update all เทียบเวลาแรกติดตั้ง รหัสแอป SHA-256 และภาษาหลังเปิดใหม่ ดู [วิธีตรวจ](docs/update.md)
 
 รอบนี้เริ่มที่ WutOS `8df1834` ดู [สถานะและผลทดสอบ](PROJECT_STATE.md) แยกบิลด์ทดสอบจาก Alpha 1 ที่เผยแพร่แล้ว บิลด์ทดสอบในแต่ละรอบ CI ใช้กุญแจชั่วคราว จึงห้ามนำไปแทนไฟล์ใน release หรือใช้ยืนยันการอัปเกรดข้ามกุญแจ
 

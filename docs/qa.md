@@ -18,6 +18,8 @@ bash tests/ime/device/run.sh
 bash tests/tools/device/run.sh
 ```
 
+The API 35 APK job first waits for Android's boot broadcasts to drain. During the initial CI launch only, a Pixel Launcher ANR can obscure the welcome screen. The script saves the dialog and selects Android's **Wait** action at most once for that specific launcher. It leaves WutOS failures and all other alerts untouched. The normal screen assertions and WutOS crash/ANR checks still apply.
+
 The UI script installs the supplied APK with `adb install -r`. It waits for IME registration and uses `am start -W`. If the stock launcher took focus during boot, the initial launch can be repeated once. The script opens Wut Home by explicit intent, accepts the welcome screen if present, finds Settings through app search and waits for the Android package `com.android.settings`. It then opens Wut Home again, exercises the in-app sleep, wake, AOD and preview exit actions, and searches Wut Settings for the lock controls. On an emulator, the script turns on **Show AOD after Sleep in the preview**, checks the automatic transition and simulates 15% charge. It resets battery simulation even if that assertion fails. A successful run wakes the preview, turns off the switch and returns to lock settings. Use a fresh test profile if the run is interrupted. Android's home role, credentials and permissions stay unchanged.
 
 The [IME fixture](keyboard.md) temporarily changes the keyboard selection and tests the installed service from a separate app. It verifies restoration of the original selection, enabled list and hardware keyboard setting. The fixture never saves editor text or screenshots.
