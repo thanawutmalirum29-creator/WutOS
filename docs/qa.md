@@ -32,6 +32,9 @@ Repeat on the minimum API, target API, a small low-memory AVD and a tablet. Use 
 
 | Exercise | Expected outcome |
 | --- | --- |
+| Browse a folder with more than 2,000 entries. Search for a late Thai filename, try a broad query, rapidly clear it and rotate during another search. | Browsing and matching limits are distinct. Results show up to 2,000 matches in the current folder. Stale searches never replace newer results. TalkBack announces progress, failure or the match count. |
+| Open Performance, scroll and restart measurement. Test API 26 and 31+ with supported drivers. | CPU restarts at Measuring. Only valid samples with a positive Android deadline count. Older devices show Unavailable. No timer remains after leaving. |
+| With a test quota response or the offline fixture, attempt metadata checks for both repositories during a known rate limit. | No connection starts during the pause. Cached release and partial download data remain. Retry only after the displayed time. |
 | Set and remove the Home role using Android settings. Add a dock app, folder and widget. Install, update and remove a test app. | The Home key follows the selected launcher. Search and app icons reflect package changes. Only available activities run. Choices survive a restart. |
 | Alternate Sleep and Wake in the preview. Rotate mid-transition and leave by Back. Rapidly cycle the actual power button from Home and from another app. | Preview always identifies itself and offers an exit. The actual display turns off under Android control. No stuck black frame, duplicate launch, forced wake or screen over Keyguard. |
 | While locked, trigger an alarm, simulated incoming call and notification containing a unique test string. | Android retains the alarm, call, emergency and notification controls. Check emergency UI availability without placing a call. The test string stays out of WutOS views, logs and recents. |
