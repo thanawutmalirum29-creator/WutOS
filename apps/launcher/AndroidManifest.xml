@@ -31,6 +31,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".RecentsActivity" android:exported="false" />
         <activity android:name=".BackupActivity" android:exported="false" />
         <activity android:name=".FilesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PerformanceActivity" android:exported="false" />

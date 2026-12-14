@@ -2,7 +2,6 @@ package dev.wut.os;
 
 import android.app.*;
 import android.content.*;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.net.Uri;
@@ -157,9 +156,7 @@ public final class HomeActivity extends Activity {
     private void launch(Class<?> cls) { startActivity(new Intent(this, cls)); }
 
     private String editionLabel() {
-        int bundled = ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP;
-        boolean system = "wutos_cf_x86_64_phone".equals(Build.PRODUCT)
-                && (getApplicationInfo().flags & bundled) != 0;
+        boolean system = Navigation.system(this);
         try {
             String version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
             return getString(system ? R.string.edition_system : R.string.edition, version);
@@ -317,11 +314,18 @@ public final class HomeActivity extends Activity {
         search.setBackground(ripple(this, 0x2cffffff, 26));
         search.setOnClickListener(v -> showDrawer(true));
         search.setFocusable(true);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(WRAP, px(48));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(px(Math.min(300, width - 2 * side)), WRAP);
         sp.gravity = Gravity.CENTER_HORIZONTAL;
         int margin = px(tight ? 8 : 12);
         sp.setMargins(0, margin, 0, margin);
-        page.addView(search, sp);
+        LinearLayout shortcuts = new LinearLayout(this);
+        shortcuts.setGravity(Gravity.CENTER);
+        search.setMinHeight(px(48));
+        shortcuts.addView(search, weight());
+        shortcuts.addView(new Space(this), px(8), 1);
+        shortcuts.addView(icon(this, R.drawable.ic_recents, R.string.recents_title,
+                Color.WHITE, 0x2cffffff, v -> Navigation.recents(this)), px(48), px(48));
+        page.addView(shortcuts, sp);
         dockView = new LinearLayout(this);
         dockView.setGravity(Gravity.CENTER);
         int dockInset = px(tight ? 6 : 10);
@@ -423,6 +427,8 @@ public final class HomeActivity extends Activity {
         TextView title = text(this, getString(R.string.all_apps), 26, ink(this));
         title.setPadding(px(8), 0, 0, 0);
         top.addView(title, weight());
+        top.addView(icon(this, R.drawable.ic_recents, R.string.recents_title, ink(this), 0,
+                v -> Navigation.recents(this)));
         top.addView(icon(this, R.drawable.ic_tune, R.string.settings, accent(this), surface(this),
                 v -> launch(SettingsActivity.class)));
         page.addView(top);
@@ -506,13 +512,7 @@ public final class HomeActivity extends Activity {
     }
 
     private void open(AppCatalog.App app) {
-        try {
-            startActivity(Intent.makeMainActivity(app.component)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
-        } catch (ActivityNotFoundException | SecurityException e) {
-            Toast.makeText(this, R.string.no_launch, Toast.LENGTH_SHORT).show();
-            reload();
-        }
+        if (!RecentsActivity.launch(this, app)) reload();
     }
 
     private void saveDock() {

@@ -141,6 +141,27 @@ def check_controls():
     print("Control Center pull, Back, tap and Android display shortcut passed.")
 
 
+def check_recents():
+    tap(wait_for("Wut Recents"))
+    tap(wait_for("Lock Settings in Recents", required="Settings"))
+    wait_for("Unlock Settings in Recents")
+    screenshot("recents-locked")
+    adb("shell", "input", "keyevent", "BACK")
+    tap(wait_for(PACKAGE + ":id/control_toggle"))
+    tap(wait_for("Wut Recents", required="Wut Control Center"))
+    tap(wait_for("Unlock Settings in Recents"))
+    tap(wait_for("Settings", required="Remove Settings from Recents"))
+    wait_for(package="com.android.settings")
+    home()
+    tap(wait_for("Wut Settings"))
+    tap(wait_for("Wut Recents"))
+    tap(wait_for("Clear unlocked entries", required="Settings"))
+    wait_for("No recent apps")
+    tap(wait_for("Go to Wut Home"))
+    wait_for("Open all apps")
+    print("Recents launch, lock, Back, panel, reopen, clear and Home navigation passed.")
+
+
 def check_sleep_aod():
     # Only alter battery simulation on the disposable emulator used by this suite.
     if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
@@ -216,6 +237,7 @@ def exercise(apk):
     wait_for(package="com.android.settings")
 
     home()
+    check_recents()
     tap(wait_for("Lock preview"))
     sleep = wait_for("Sleep", required="Wut Lock · Preview")
     screenshot("lock")

@@ -1,6 +1,6 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
-เริ่มจากผล APK Edition ของ HEAD ล่าสุด ตรวจว่ามีทั้ง Seeded และ Retained ใน log งาน android ก่อนนับผลติดตั้งทับ [รายละเอียด](tests/upgrade/README.md) ยังต้องตรวจแจ้งเตือนและต่อ UI เข้ากับ HomeModel.History
+เริ่มจากผล APK Edition ของ HEAD ล่าสุด ตรวจว่ามีทั้ง Seeded และ Retained ใน log งาน android ก่อนนับผลติดตั้งทับ [รายละเอียด](tests/upgrade/README.md) ตรวจ check_recents ใน scripts/smoke.py หลังรวม UI กับ HomeModel.History และทดสอบการแจ้งเตือนต่อ
 
 ## APK Edition · PR 11
 

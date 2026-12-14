@@ -7,7 +7,12 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.format.DateFormat;
 import android.util.TypedValue;
@@ -29,6 +34,37 @@ final class ControlCenter {
     private TextView handle;
     private TextView summary;
     private Dialog panel;
+    private boolean started;
+    private ConnectivityManager.NetworkCallback changes;
+
+    private void listen() {
+        if (!started || !showing() || changes != null) return;
+        ConnectivityManager manager = home.getSystemService(ConnectivityManager.class);
+        if (manager == null) return;
+        changes = new ConnectivityManager.NetworkCallback() {
+            @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
+                if (changes == this) refresh();
+            }
+            @Override public void onLost(Network network) {
+                if (changes == this) refresh();
+            }
+        };
+        try {
+            manager.registerDefaultNetworkCallback(changes, new Handler(Looper.getMainLooper()));
+        } catch (RuntimeException restricted) {
+            changes = null; // Battery and clock broadcasts still refresh the summary.
+        }
+    }
+
+    private void detachNetwork() {
+        if (changes == null) return;
+        try {
+            home.getSystemService(ConnectivityManager.class).unregisterNetworkCallback(changes);
+        } catch (IllegalArgumentException | SecurityException unavailable) {
+            // Already removed by Android.
+        }
+        changes = null;
+    }
 
     ControlCenter(Activity home) {
         this.home = home;
@@ -36,11 +72,13 @@ final class ControlCenter {
     }
 
     void start() {
+        started = true;
         status.start();
+        listen();
         refresh();
     }
 
-    void stop() { status.stop(); }
+    void stop() { started = false; detachNetwork(); status.stop(); }
     void detach() { handle = null; }
     boolean showing() { return panel != null && panel.isShowing(); }
     void close() { if (panel != null) panel.dismiss(); }
@@ -125,9 +163,12 @@ final class ControlCenter {
                     () -> settings(Build.VERSION.SDK_INT >= 33 ? Settings.ACTION_ALL_APPS_NOTIFICATION_SETTINGS : null,
                             new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                     .putExtra(Settings.EXTRA_APP_PACKAGE, home.getPackageName()))),
-            tile(R.drawable.ic_update, R.string.updates_title, () -> UpdateActivity.open(home))
+            tile(R.drawable.ic_update, R.string.updates_title, () -> UpdateActivity.open(home)),
+            tile(R.drawable.ic_recents, R.string.recents_title, () -> Navigation.recents(home)),
+            tile(R.drawable.ic_tune, R.string.settings,
+                    () -> home.startActivity(new Intent(home, SettingsActivity.class)))
         };
-        int width = Math.min(560, home.getResources().getConfiguration().screenWidthDp - 24);
+        int width = Math.max(1, Math.min(560, home.getResources().getConfiguration().screenWidthDp - 24));
         int columns = width >= 300 * home.getResources().getConfiguration().fontScale ? 2 : 1;
         for (int i = 0; i < shortcuts.length; i += columns) {
             LinearLayout row = new LinearLayout(home);
@@ -147,12 +188,14 @@ final class ControlCenter {
         dialog.setContentView(sheet);
         dialog.setOnDismissListener(d -> {
             if (panel == dialog) {
+                detachNetwork();
                 panel = null;
                 summary = null;
             }
         });
         window.setLayout(px(width), WRAP);
         dialog.show();
+        listen();
         int duration = Motion.duration(home);
         if (duration > 0 && prefs(home).getInt("performance", 1) != 0) {
             sheet.setTranslationY(-px(24));
