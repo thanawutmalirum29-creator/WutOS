@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Keep the ringer indicator in the unlocked status bar. Keyguard has its own list. -->
+    <string-array name="config_collapsed_statusbar_icon_blocklist" translatable="false">
+        <item>@*android:string/status_bar_alarm_clock</item>
+        <item>@*android:string/status_bar_call_strength</item>
+    </string-array>
+
+    <!-- QSHost selects the network layout. Existing user tile lists take precedence. -->
+    <string name="quick_settings_tiles_default" translatable="false">internet,bt,dnd,rotation,ime,battery,flashlight,airplane,alarm,controls,wallet,cast,screenrecord</string>
+    <string name="quick_settings_tiles_default_split" translatable="false">wifi,bt,cell,dnd,rotation,battery,ime,flashlight,airplane,alarm,controls,wallet,cast,screenrecord</string>
+    <string-array name="quick_settings_large_tiles_default_split" translatable="false">
+        <item>wifi</item>
+        <item>bt</item>
+        <item>cell</item>
+        <item>dnd</item>
+        <item>rotation</item>
+        <item>battery</item>
+    </string-array>
+
+    <!-- Leave manual expansion, bundles, sensitive content and alert policy to Android. -->
+    <bool name="config_autoExpandFirstNotification">false</bool>
+
+    <!-- SystemUI filters unsupported actions and respects user edits and Device Policy. -->
+    <string-array name="config_keyguardQuickAffordanceDefaults" translatable="false">
+        <item>bottom_start:flashlight</item>
+        <item>bottom_end:camera</item>
+    </string-array>
+</resources>

@@ -53,6 +53,7 @@ m() {
 SH
 export TOP=/unrelated BUILD_JOBS=4 CHECK_INITIAL_IME=1
 echo 1 > "$FIXTURE/step"
+: > "$FIXTURE/panels"
 : > "$FIXTURE/resets"
 driver() { bash system/cuttlefish.sh "$1" "$aosp" "${@:2}" > "$FIXTURE/result" 2>&1; }
 verify() { driver verify-boot synthetic; }
@@ -62,10 +63,10 @@ driver build || { cat "$FIXTURE/result" >&2; exit 1; }
 verify || { cat "$FIXTURE/result" >&2; exit 1; }
 grep -q 'Verified boot of WutOS synthetic' "$FIXTURE/result"
 grep -q 'Wut Keyboard is the initial input method' "$FIXTURE/result"
-[[ $(<"$FIXTURE/step") == 1 && ! -s $FIXTURE/resets ]]
+[[ $(<"$FIXTURE/step") == 1 && ! -s $FIXTURE/resets && ! -s $FIXTURE/panels ]]
 export CHECK_INITIAL_BROWSER=1
 verify || { cat "$FIXTURE/result" >&2; exit 1; }
-for FAULT in wrong_api wrong_ime wrong_browser guest_digest; do
+for FAULT in wrong_api wrong_ime wrong_browser guest_digest ignored_overlay; do
     if verify; then echo "Accepted guest fault $FAULT" >&2; exit 1; fi
 done
 FAULT=none
@@ -83,4 +84,4 @@ grep -q 'differs from the verified release' "$FIXTURE/result"
 sed -i 's/synthetic/unrelated/' "$aosp/.repo/wutos-resolved.xml"
 if driver build; then echo 'Accepted changed source revision' >&2; exit 1; fi
 grep -q 'differs from the resolved manifest' "$FIXTURE/result"
-echo 'Synthetic build and read-only boot verification passed. Rejected eight faults.'
+echo 'Synthetic build and read-only boot verification passed. Rejected nine faults.'

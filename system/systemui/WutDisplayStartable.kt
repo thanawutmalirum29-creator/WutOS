@@ -1,6 +1,7 @@
 package com.android.systemui.wutos
 
 import android.app.ActivityManager.RunningTaskInfo
+import android.content.res.Resources
 import android.view.Display
 import com.android.systemui.CoreStartable
 import com.android.systemui.dagger.SysUISingleton
@@ -12,7 +13,11 @@ import com.android.systemui.keyguard.shared.model.Edge
 import com.android.systemui.keyguard.shared.model.KeyguardState
 import com.android.systemui.power.domain.interactor.PowerInteractor
 import com.android.systemui.power.shared.model.WakefulnessState
+import com.android.systemui.qs.QSHost
+import com.android.systemui.res.R
 import com.android.systemui.scene.shared.model.Scenes
+import com.android.systemui.shade.ShadeDisplayAware
+import com.android.systemui.shade.domain.interactor.ShadeInteractor
 import com.android.systemui.shared.system.ActivityManagerWrapper
 import com.android.systemui.shared.system.TaskStackChangeListener
 import com.android.systemui.shared.system.TaskStackChangeListeners
@@ -48,6 +53,8 @@ class WutDisplayStartable @Inject constructor(
     private val keyguard: KeyguardInteractor,
     private val transitions: KeyguardTransitionInteractor,
     private val battery: BatteryController,
+    private val shade: ShadeInteractor,
+    @param:ShadeDisplayAware private val resources: Resources,
 ) : CoreStartable {
     private val display = DisplayController()
     private data class Battery(val charging: Boolean, val level: Int)
@@ -120,7 +127,21 @@ class WutDisplayStartable @Inject constructor(
         }
     }
 
+    private fun expansion(value: Float) = when (value) {
+        0f -> "CLOSED"
+        1f -> "OPEN"
+        else -> "MOVING"
+    }
+
     override fun dump(pw: PrintWriter, args: Array<out String>) {
         pw.println(display.describe())
+        // Sample only on demand. Never subscribe to notification contents or record tile choices.
+        pw.println(
+            "WutPanel shade=${expansion(shade.shadeExpansion)} qs=${expansion(shade.qsExpansion)}"
+        )
+        val defaults = QSHost.getDefaultSpecs(resources).joinToString(",")
+        val autoExpand = resources.getBoolean(R.bool.config_autoExpandFirstNotification)
+        val actions = resources.getStringArray(R.array.config_keyguardQuickAffordanceDefaults)
+        pw.println("WutDefaults tiles=$defaults autoExpand=$autoExpand lock=${actions.joinToString(",")}")
     }
 }

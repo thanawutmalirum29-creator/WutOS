@@ -20,14 +20,48 @@ stable_power() {
         }'
 }
 
+wut_dump() {
+    device dumpsys activity service com.android.systemui/.SystemUIService WutDisplayStartable |
+        awk -v name="Wut$1" '$1 == name {sub(/^[[:space:]]+/, ""); print}'
+}
+
+# Resolve the real overlay in the running SystemUI. Never query a user's saved tile list.
+check_defaults() {
+    local defaults tiles
+    defaults=$(wut_dump Defaults)
+    tiles='(internet,bt,dnd,rotation,ime,battery|wifi,bt,cell,dnd,rotation,battery,ime)'
+    tiles+=',flashlight,airplane,alarm,controls,wallet,cast,screenrecord'
+    local expected="^WutDefaults tiles=$tiles autoExpand=false lock=bottom_start:flashlight,bottom_end:camera$"
+    [[ $defaults =~ $expected ]] || { echo 'Unexpected SystemUI defaults.' >&2; return 1; }
+    echo "$defaults"
+}
+
+# On a split display both surfaces may be open. Always close both between commands.
+check_panel() {
+    local attempt snapshot previous= expected="^WutPanel shade=($2) qs=($3)$"
+    device cmd statusbar "$1"
+    for attempt in {1..15}; do
+        snapshot=$(wut_dump Panel)
+        if [[ $snapshot =~ $expected && $snapshot == "$previous" ]]; then
+            [[ $(device pidof com.android.systemui) == "$ui_pid" ]] ||
+                { echo 'SystemUI process changed during smoke.' >&2; return 1; }
+            echo "$1 $snapshot"
+            return 0
+        fi
+        previous=$snapshot
+        sleep 1
+    done
+    echo "No stable WutPanel match for $1." >&2
+    return 1
+}
+
 last_changes=0
 wait_for_display() {
     local attempt snapshot phase charging level changes power
     local expected="^($1)$"
     local format='^WutDisplay phase=([A-Z_]+) CHARGING=(true|false) level=([0-9]|[1-9][0-9]|100) changes=([1-9][0-9]*)$'
     for attempt in {1..15}; do
-        snapshot=$(device dumpsys activity service com.android.systemui/.SystemUIService \
-            WutDisplayStartable | awk '$1 == "WutDisplay" {sub(/^[[:space:]]+/, ""); print}')
+        snapshot=$(wut_dump Display)
         if [[ $snapshot =~ $format ]]; then
             phase=${BASH_REMATCH[1]}
             charging=${BASH_REMATCH[2]}
@@ -85,6 +119,7 @@ if [[ ${CHECK_INITIAL_BROWSER:-${CHECK_INITIAL_DEFAULTS:-0}} == 1 ]]; then
             -c android.intent.category.BROWSABLE -d "$scheme://example.invalid/" | grep -F 'dev.wut.browser/'
     done
 fi
+check_defaults
 if [[ ${2:-} == --boot-only ]]; then
     # Check the patched services and SystemUI as well as apps and boot assets.
     # This path must not select Home, send key events or alter the guest battery.
@@ -108,6 +143,14 @@ wait_for_display APP_ACTIVE
 device am start -W --user 0 -a android.intent.action.MAIN \
     -c android.intent.category.HOME | grep -F 'Status: ok'
 wait_for_display HOME
+
+trap 'device cmd statusbar collapse' EXIT
+check_panel collapse CLOSED CLOSED
+check_panel expand-notifications OPEN 'CLOSED|OPEN'
+check_panel collapse CLOSED CLOSED
+check_panel expand-settings 'CLOSED|OPEN' OPEN
+check_panel collapse CLOSED CLOSED
+trap - EXIT
 
 trap 'device cmd battery reset' EXIT
 device cmd battery unplug

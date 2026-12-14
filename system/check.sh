@@ -5,6 +5,7 @@ for file in system/*.sh; do bash -n "$file"; done
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 python3 system/tests/check_product.py "$tmp"
+python3 system/tests/check_controls.py
 javac -Xlint:all -Werror -d "$tmp" system/systemui/DisplayController.java \
     system/tests/DisplayControllerTest.java system/keyboard/WutInitialIme.java system/tests/ime/*.java
 java -cp "$tmp" com.android.systemui.wutos.DisplayControllerTest

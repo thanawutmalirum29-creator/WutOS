@@ -29,3 +29,9 @@ if bash "$root/patch-framework.sh" "$tmp" > rejection.log 2>&1; then
 fi
 sha256sum --check --status before.sha256
 echo "Verified $tag patch application, repeat build, reversal and local edit rejection."
+
+# Check that the actual tag still has our resources, tile specs and Keyguard slots.
+curl --fail --silent --show-error --retry 3 --max-time 30 \
+    "https://android.googlesource.com/platform/frameworks/base/+/refs/tags/$tag/packages/SystemUI/res/values/config.xml?format=TEXT" \
+    | base64 --decode > config.xml
+python3 "$root/tests/check_controls.py" config.xml
