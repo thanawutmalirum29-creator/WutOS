@@ -98,15 +98,21 @@ def audit(store, backup=None):
     require(not any(os.environ.get(k) for k in (STORE, PASSWORD, PIN, 'WUT_KEYSTORE')),
             'Signing configuration detected. Check the existing key first.')
 
-    def inventory(endpoint, group):
-        response = json.loads(gh('api', f'repos/{REPO}/{endpoint}?per_page=100',
-                                 '--jq', '{total_count, names: [.' + group + '[].name]}'))
-        names = response['names']
-        require(isinstance(names, list) and len(names) == response['total_count']
-                and all(isinstance(n, str) and n for n in names),
-                'Incomplete GitHub inventory. Review all pages before proceeding.')
-        return names
+    check_remote()
+    print('No known signing entries found. Check offline copies and other maintainers too.')
 
+
+def inventory(endpoint, group):
+    response = json.loads(gh('api', f'repos/{REPO}/{endpoint}?per_page=100',
+                             '--jq', '{total_count, names: [.' + group + '[].name]}'))
+    names = response['names']
+    require(isinstance(names, list) and len(names) == response['total_count']
+            and all(isinstance(n, str) and n for n in names),
+            'Incomplete GitHub inventory. Review all pages before proceeding.')
+    return names
+
+
+def check_remote():
     def check_scope(scope):
         for group in ('secrets', 'variables'):
             names = inventory(scope + '/' + group, group)
@@ -115,7 +121,8 @@ def audit(store, backup=None):
                     'Signing configuration found on GitHub. Recover it before any changes.')
 
     check_scope('actions')
-    for env in inventory('environments', 'environments'):
+    environments = inventory('environments', 'environments')
+    for env in environments:
         check_scope('environments/' + quote(env, safe=''))
     pages = gh('api', '--paginate', f'repos/{REPO}/releases?per_page=100',
                '--jq', '[.[] | {draft, prerelease}]').splitlines()
@@ -124,11 +131,12 @@ def audit(store, backup=None):
         releases = json.loads(page)
         require(isinstance(releases, list) and all(r['prerelease'] is True and r['draft'] is False
                 for r in releases), 'An existing draft or stable release needs manual verification.')
-    print('No known signing entries found. Check offline copies and other maintainers too.')
+    require(not any(name.casefold() == ENVIRONMENT and name != ENVIRONMENT
+                    for name in environments), 'Check the existing signing environment name and rules.')
+    return environments
 
 
-def provision(data, password, pin):
-    # No environment creation or policy changes. Never fall back to repository secrets.
+def check_environment():
     environment = json.loads(gh('api', API))
     branch_rule = environment.get('deployment_branch_policy') or {}
     require(branch_rule.get('custom_branch_policies') is True,
@@ -137,6 +145,10 @@ def provision(data, password, pin):
     require(policies['total_count'] == 1 and
             [(p['type'], p['name']) for p in policies['branch_policies']] == [('branch', 'main')],
             'Restrict wutos-signing to the main branch only before provisioning.')
+
+
+def provision(data, password, pin):
+    check_environment()
     secrets = json.loads(gh('api', API + '/secrets?per_page=100'))
     require(secrets['total_count'] == len(secrets['secrets']) and
             not {STORE, PASSWORD}.intersection(s['name'].upper() for s in secrets['secrets']),
@@ -148,9 +160,98 @@ def provision(data, password, pin):
         gh('secret', 'set', name, '--env', ENVIRONMENT, '--repo', REPO, data=value)
 
 
+def prepare_environment(environments):
+    # Preserve an existing environment and every existing deployment protection.
+    if ENVIRONMENT not in environments:
+        policy = {'protected_branches': False, 'custom_branch_policies': True}
+        gh('api', '--method', 'PUT', API, '-H', 'If-None-Match: *',
+           '--input', '-', data=json.dumps({'deployment_branch_policy': policy}).encode())
+        gh('api', '--method', 'POST', API + '/deployment-branch-policies',
+           '-f', 'type=branch', '-f', 'name=main')
+
+
+def backup_once(store, backup):
+    store = private_path(store)
+    backup = private_path(backup, new=True)
+    with tempfile.TemporaryDirectory(dir=backup.parent) as temp:
+        copy = Path(temp) / 'restore.p12'
+        with copy.open('xb') as output:
+            output.write(store.read_bytes())
+            output.flush()
+            os.fsync(output.fileno())
+        copy.chmod(0o600)
+        os.link(copy, backup)
+
+
+def read_password(new):
+    password = getpass.getpass('PKCS12 password: ')
+    require(24 <= len(password) <= 128 and password.isascii() and password.isprintable()
+            and ' ' not in password, 'Use 24–128 printable ASCII characters without spaces.')
+    if new:
+        require(password == getpass.getpass('Repeat password: '), 'Passwords differ.')
+    return password.encode()
+
+
+def check_disk(mount, store, backup):
+    require(mount.is_mount() and mount.is_dir() and not backup.parent.is_symlink(),
+            'Mount the separate encrypted backup disk first.')
+    device = mount.stat().st_dev
+    require(store.parent.stat().st_dev != device,
+            'Use a backup disk separate from the original keystore.')
+    if backup.parent.exists():
+        require(backup.parent.stat().st_dev == device, 'Backup directory changed.')
+    return device
+
+
+def setup(mount):
+    require(sys.stdin.isatty() and sys.stderr.isatty() and not os.getenv('CI'),
+            'Run setup in a private terminal on your own trusted Linux workstation.')
+    mount = mount.resolve(strict=True)
+    store = Path.home() / '.local/share/wutos/wutos.p12'
+    backup = mount / 'wutos/wutos.p12'
+    require(not any(os.environ.get(k) for k in (STORE, PASSWORD, PIN, 'WUT_KEYSTORE')),
+            'Signing configuration detected. Check the existing key first.')
+    require(gh('api', 'repos/' + REPO, '--jq', '.permissions.admin').strip() == b'true',
+            'Use a GitHub CLI account with admin access to WutOS.')
+    environments = check_remote()
+    if ENVIRONMENT in environments:
+        check_environment()
+    store.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    device = check_disk(mount, store, backup)
+    backup.parent.mkdir(mode=0o700, exist_ok=True)
+    new = not store.exists()
+    private_path(store, new=new)
+    private_path(backup, new=not backup.exists())
+    require(not (new and backup.exists()), 'Restore the existing backup first.')
+    print('Primary store:', store)
+    print('Offline backup:', backup)
+    if new:
+        require(input('Confirmed encrypted backup disk and no previous key anywhere? Type CREATE: ')
+                == 'CREATE', 'Canceled.')
+    elif not backup.exists():
+        require(input('Copy the existing key to the encrypted backup disk? Type BACKUP: ')
+                == 'BACKUP', 'Canceled.')
+    password = read_password(new)
+    require(check_disk(mount, store, backup) == device, 'Backup disk changed.')
+    if new:
+        create(store, password)
+    if not backup.exists():
+        fingerprint(store, password)
+        backup_once(store, backup)
+    data, pin = verify(store, backup, password)
+    print('Verified backup. Record WutOS certificate SHA-256', pin)
+    require(input(f'Type {ENVIRONMENT} to configure main-only signing for {REPO}: ')
+            == ENVIRONMENT, 'Canceled. Keep both copies.')
+    prepare_environment(check_remote())
+    provision(data, password, pin)
+    print('Provisioned', REPO, ENVIRONMENT)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='action', required=True)
+    first = commands.add_parser('setup', help='First-time owner setup on a trusted workstation')
+    first.add_argument('mount', type=Path, help='Mount point of a separate encrypted backup disk')
     check = commands.add_parser('audit', help='Read-only check for prior signing material')
     check.add_argument('store', type=Path, nargs='?', default=Path.home() / '.local/share/wutos/wutos.p12')
     check.add_argument('backup', type=Path, nargs='?')
@@ -162,6 +263,9 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     warnings.simplefilter('error', getpass.GetPassWarning)
+    if args.action == 'setup':
+        setup(args.mount)
+        return
     if args.action == 'audit':
         audit(args.store, args.backup)
         return
@@ -169,18 +273,15 @@ def main():
         audit(args.store)
         require(input('Checked offline backups and other maintainers? Type CREATE to continue: ')
                 == 'CREATE', 'Canceled.')
-    password = getpass.getpass('PKCS12 password: ')
-    require(24 <= len(password) <= 128 and password.isascii() and password.isprintable()
-            and ' ' not in password, 'Use 24–128 printable ASCII characters without spaces.')
+    password = read_password(args.action == 'create')
     if args.action == 'create':
-        require(password == getpass.getpass('Repeat password: '), 'Passwords differ.')
-        pin = create(args.store, password.encode())
+        pin = create(args.store, password)
     else:
-        data, pin = verify(args.store, args.backup, password.encode())
+        data, pin = verify(args.store, args.backup, password)
     print('WutOS certificate SHA-256', pin)
     if args.action == 'provision':
         require(input(f'Type {ENVIRONMENT} to provision {REPO}: ') == ENVIRONMENT, 'Canceled.')
-        provision(data, password.encode(), pin)
+        provision(data, password, pin)
         print('Provisioned', REPO, ENVIRONMENT)
 
 

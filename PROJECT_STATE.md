@@ -1,5 +1,10 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## เตรียมลงนามและส่งรุ่น
+
+* `ee20ced` เพิ่มคำสั่ง [setup บนเครื่องเจ้าของ](docs/signing.md) ตรวจสำเนาก่อนตั้งค่าบน GitHub ผลทดสอบกุญแจ 13 กรณีผ่านโดยใช้ไฟล์ชั่วคราวและ GitHub จำลอง ยังไม่ได้ตั้งค่า Secrets จริง
+* แยก [การสร้างไฟล์ทดสอบกับการเผยแพร่](BUILD.md) ทดลองคำสั่งลงนามใน APK Edition ด้วยกุญแจชั่วคราวกับบิลด์ 3 จาก `WUT_UNSIGNED_ONLY=true bash scripts/verify.sh` ผ่านการตรวจ v2/v3, zipalign, เวอร์ชัน ใบรับรอง และ SHA-256 ปฏิเสธรุ่นและลายนิ้วมือที่ผิด ตรวจการเลือกไฟล์จาก run จำลอง 3 กรณีด้วย `python3 -m unittest discover -s tests/release -p test_candidate.py` ผ่าน ยังไม่ได้รันงานลงนามหรือเผยแพร่บน GitHub
+
 ## หลักฐานผลรวม · 14 ธันวาคม 2026
 
 รวม [PR 11](https://github.com/thanawutmalirum29-creator/WutOS/pull/11) ที่ [b7a3e0e](https://github.com/thanawutmalirum29-creator/WutOS/commit/b7a3e0e2bf2f8c8f3ba06d16b9408e21de449234) ก่อน [PR 12](https://github.com/thanawutmalirum29-creator/WutOS/pull/12) ที่ [987dfd6](https://github.com/thanawutmalirum29-creator/WutOS/commit/987dfd64041143289c46f552e299b4e6b62c6508) ตรวจแล้วว่า Git tree หลังรวมแต่ละ PR ตรงกับรุ่นที่ทดสอบ ไม่มีการสร้างแท็ก Stable

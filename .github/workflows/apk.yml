@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Stable version from main, e.g. 0.2.0. Leave empty for a test build.'
+        description: 'Signed candidate on main, e.g. 0.2.0. Empty builds a test APK. Neither publishes.'
         required: false
         type: string
   pull_request:
@@ -62,7 +62,6 @@ jobs:
     outputs:
       cert: ${{ steps.sign.outputs.cert }}
       digest: ${{ steps.sign.outputs.digest }}
-      artifact: ${{ steps.store.outputs.artifact-id }}
     steps:
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
         with:
@@ -99,24 +98,23 @@ jobs:
           cert=$("$bt/apksigner" verify --print-certs WutOS.apk | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $NF}')
           [[ $cert == "$PIN" ]]
           sha256sum WutOS.apk > WutOS.apk.sha256
+          printf '%s\n' "$VERSION" "$cert" > candidate.txt
           echo "cert=$cert" >> "$GITHUB_OUTPUT"
           echo "digest=$(cut -d' ' -f1 WutOS.apk.sha256)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        id: store
         with:
           name: signed-candidate
           if-no-files-found: error
           path: |
             WutOS.apk
             WutOS.apk.sha256
+            candidate.txt
   android:
     needs: [build, sign]
     if: >-
       !cancelled() && needs.build.result == 'success' &&
       ((inputs.version == '' && needs.sign.result == 'skipped') ||
        (inputs.version != '' && needs.sign.result == 'success'))
-    outputs:
-      code: ${{ steps.candidate.outputs.code }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -151,6 +149,8 @@ jobs:
         run: |
           echo "$DIGEST  build/WutOS.apk" | sha256sum -c -
           python3 scripts/release.py
+          echo "Candidate run $GITHUB_RUN_ID · $RELEASE_VERSION · SHA-256 $DIGEST" >> "$GITHUB_STEP_SUMMARY"
+          echo "Signing certificate SHA-256 $RELEASE_CERT" >> "$GITHUB_STEP_SUMMARY"
       - name: Cache the public Android 35 emulator image
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
         with:
@@ -183,54 +183,3 @@ jobs:
         with:
           name: Android-screens
           path: build/*.png
-  publish:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.version != '' && needs.android.result == 'success'
-    needs: [sign, android]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          artifact-ids: ${{ needs.sign.outputs.artifact }}
-          merge-multiple: true
-      - name: Check the uploaded draft before making it public
-        env:
-          GH_REPO: ${{ github.repository }}
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
-          CODE: ${{ needs.android.outputs.code }}
-          DIGEST: ${{ needs.sign.outputs.digest }}
-          CERT: ${{ needs.sign.outputs.cert }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $CODE =~ ^[0-9]+$ ]]
-          [[ $DIGEST =~ ^[0-9a-f]{64}$ && $CERT =~ ^[0-9a-f]{64}$ ]]
-          echo "$DIGEST  WutOS.apk" | sha256sum -c -
-          echo "$DIGEST  WutOS.apk" | cmp - WutOS.apk.sha256
-          tag="v$VERSION"
-          [[ $(gh api "repos/$GH_REPO/commits/main" --jq .sha) == "$GITHUB_SHA" ]]
-          gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" | jq -e --arg ref "refs/tags/$tag" 'all(.ref != $ref)'
-          gh api --paginate "repos/$GH_REPO/releases?per_page=100" | jq -se --arg tag "$tag" '[.[][] | select(.tag_name == $tag)] | length == 0'
-          gh release create "$tag" WutOS.apk WutOS.apk.sha256 --draft --target "$GITHUB_SHA" \
-            --title "WutOS $VERSION · APK Edition" --generate-notes --notes-file - <<NOTES
-          WutOS $VERSION (dev.wut.os, build $CODE) for Android 8+. Switch away from preview Home and keyboard before removing any incompatible test build. Removing WutOS clears its data. Keep Wut Browser installed.
-          รุ่นทดลองที่ใช้กุญแจต่างกันติดตั้งทับไม่ได้ เปลี่ยนแอป Home และแป้นพิมพ์ก่อนถอน WutOS ข้อมูลของแอปจะหาย ไม่ต้องถอน Browser
-
-          APK SHA-256 $DIGEST
-
-          Certificate SHA-256 $CERT
-
-          [Source and tests](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID) · $GITHUB_SHA
-          NOTES
-          sum=$(sha256sum WutOS.apk.sha256 | cut -d' ' -f1)
-          draft=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" | jq -ser --arg tag "$tag" \
-            --arg sha "$GITHUB_SHA" --arg apk "sha256:$DIGEST" --arg sum "sha256:$sum" '
-            [.[][] | select(.tag_name == $tag)] | select(length == 1) | .[0] |
-            select(.draft and (.prerelease | not) and .target_commitish == $sha and (.assets | length == 2) and
-            any(.assets[]; .name == "WutOS.apk" and .digest == $apk) and
-            any(.assets[]; .name == "WutOS.apk.sha256" and .digest == $sum)) | .id')
-          [[ $draft =~ ^[0-9]+$ ]]
-          gh api --method PATCH "repos/$GH_REPO/releases/$draft" -F draft=false -f make_latest=true --jq .html_url

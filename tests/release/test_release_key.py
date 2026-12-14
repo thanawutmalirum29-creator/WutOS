@@ -93,9 +93,6 @@ class ProvisionTests(unittest.TestCase):
         self.assertEqual(gh.call_count, 4)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
 class AuditTests(unittest.TestCase):
     empty = b'{"total_count":0,"names":[]}'
     environment = b'{"total_count":1,"names":["wutos-signing"]}'
@@ -148,3 +145,100 @@ class AuditTests(unittest.TestCase):
             key.main()
         create.assert_not_called()
         prompt.assert_not_called()
+
+
+class SetupTests(unittest.TestCase):
+    def setUp(self):
+        root = tempfile.TemporaryDirectory()
+        self.addCleanup(root.cleanup)
+        self.home = Path(root.name)
+        self.disk = self.home / 'offline'
+        self.disk.mkdir()
+        self.store = self.home / '.local/share/wutos/wutos.p12'
+        self.copy = self.disk / 'wutos/wutos.p12'
+        for change in (patch.object(Path, 'home', return_value=self.home),
+                       patch.dict('os.environ', {}, clear=True),
+                       patch('builtins.print'),
+                       patch('sys.stdin.isatty', return_value=True),
+                       patch('sys.stderr.isatty', return_value=True)):
+            change.start()
+            self.addCleanup(change.stop)
+
+    def test_initial_setup_and_verified_retry(self):
+        clean = [AuditTests.empty] * 3 + [AuditTests.previews]
+        present = [AuditTests.empty] * 2 + [AuditTests.environment] + [AuditTests.empty] * 2 + [
+            AuditTests.previews]
+        safe = [ProvisionTests.environment, ProvisionTests.policy]
+        upload = safe + [ProvisionTests.empty, b'', b'', b'']
+        password = secrets.token_hex(24)
+        replies = [b'true'] + clean * 2 + [b'', b''] + upload
+        with patch.object(key, 'gh', side_effect=replies) as gh, \
+                patch.object(key, 'check_disk', return_value=5), \
+                patch.object(key.getpass, 'getpass', return_value=password), \
+                patch('builtins.input', side_effect=['CREATE', key.ENVIRONMENT]):
+            key.setup(self.disk)
+        put, rule = gh.call_args_list[-8:-6]
+        self.assertEqual(put.args[:4], ('api', '--method', 'PUT', key.API))
+        self.assertEqual(json.loads(put.kwargs['data']), {'deployment_branch_policy': {
+            'custom_branch_policies': True, 'protected_branches': False}})
+        self.assertIn('type=branch', rule.args)
+        self.assertIn('name=main', rule.args)
+        self.assertEqual(self.copy.read_bytes(), self.store.read_bytes())
+        self.assertEqual(self.copy.stat().st_mode & 0o777, 0o600)
+        self.assertFalse(self.copy.samefile(self.store))
+        self.assertEqual(gh.call_args_list[-2].kwargs['data'], base64.b64encode(self.copy.read_bytes()))
+        with self.assertRaises(ValueError):
+            key.backup_once(self.store, self.copy)
+        # A previous setup that stopped before reserving the pin can reuse the same pair.
+        replies = [b'true'] + present + safe + present + upload
+        with patch.object(key, 'gh', side_effect=replies) as gh, \
+                patch.object(key, 'check_disk', return_value=5), patch.object(key, 'create') as create, \
+                patch.object(key.getpass, 'getpass', return_value=password), \
+                patch('builtins.input', side_effect=[key.ENVIRONMENT]):
+            key.setup(self.disk)
+        create.assert_not_called()
+        self.assertFalse(any('PUT' in call.args for call in gh.call_args_list))
+
+    def test_requires_owner_terminal_and_clean_inventory(self):
+        for replies in ([b'false'], [b'true', b'{"total_count":5,"names":[]}'],
+                        [b'true'] + [AuditTests.empty] * 2 + [AuditTests.environment] +
+                        [AuditTests.empty] * 2 + [AuditTests.previews, b'{}']):
+            with patch.object(key, 'gh', side_effect=replies), self.assertRaises(ValueError):
+                key.setup(self.disk)
+            self.assertFalse(self.store.parent.exists())
+        with patch.dict('os.environ', {'CI': 'true'}), patch.object(key, 'gh') as gh, \
+                self.assertRaises(ValueError):
+            key.setup(self.disk)
+        gh.assert_not_called()
+
+    def test_unmounted_local_and_swapped_disks(self):
+        self.store.parent.mkdir(parents=True)
+        with patch.object(Path, 'is_mount', return_value=False), self.assertRaises(ValueError):
+            key.check_disk(self.disk, self.store, self.copy)
+        with patch.object(Path, 'is_mount', return_value=True), self.assertRaises(ValueError):
+            key.check_disk(self.disk, self.store, self.copy)
+        with patch.object(key, 'gh', return_value=b'true'), patch.object(key, 'check_remote', return_value=[]), \
+                patch.object(key, 'check_disk', side_effect=[4, 5]), patch.object(key, 'read_password'), \
+                patch('builtins.input', return_value='CREATE'), self.assertRaisesRegex(ValueError, 'disk changed'):
+            key.setup(self.disk)
+        self.assertFalse(self.store.exists())
+
+    def test_backup_without_original_and_remote_race(self):
+        self.copy.parent.mkdir(mode=0o700)
+        self.copy.touch(mode=0o600)
+        with patch.object(key, 'gh', return_value=b'true') as gh, patch.object(key, 'check_remote', return_value=[]), \
+                patch.object(key, 'check_disk', return_value=5), self.assertRaisesRegex(ValueError, 'Restore'):
+            key.setup(self.disk)
+        self.assertFalse(self.store.exists())
+        self.store.touch(mode=0o600)
+        with patch.object(key, 'gh', return_value=b'true') as gh, \
+                patch.object(key, 'check_remote', side_effect=[[], ValueError('changed')]), \
+                patch.object(key, 'check_disk', return_value=5), patch.object(key, 'read_password'), \
+                patch.object(key, 'verify', return_value=(b'', 'a' * 64)), \
+                patch('builtins.input', return_value=key.ENVIRONMENT), self.assertRaisesRegex(ValueError, 'changed'):
+            key.setup(self.disk)
+        self.assertEqual(gh.call_count, 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

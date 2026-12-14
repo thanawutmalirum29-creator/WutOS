@@ -1,0 +1,109 @@
+name: Publish tested APK
+on:
+  workflow_dispatch:
+    inputs:
+      candidate_run:
+        description: 'Successful signed APK Edition run ID on current main'
+        required: true
+        type: string
+      tested_sha256:
+        description: 'Publish only after phone and tablet QA. Enter the exact tested APK SHA-256.'
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && github.repository == 'thanawutmalirum29-creator/WutOS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      artifact: ${{ steps.source.outputs.artifact }}
+      version: ${{ steps.identity.outputs.version }}
+      code: ${{ steps.identity.outputs.code }}
+      cert: ${{ steps.identity.outputs.cert }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Confirm origin and required jobs
+        id: source
+        env:
+          RUN_ID: ${{ inputs.candidate_run }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -m scripts.candidate source
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.candidate_run }}
+          artifact-ids: ${{ steps.source.outputs.artifact }}
+          merge-multiple: true
+          path: build
+      - name: Confirm the tested bytes, package identity, signer and version
+        id: identity
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA256: ${{ inputs.tested_sha256 }}
+        run: |
+          if [[ ! -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;36.0.0'
+          fi
+          python3 -m scripts.candidate verify
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.candidate_run }}
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+      - name: Check the uploaded draft before making it public
+        env:
+          GH_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.candidate_run }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          CODE: ${{ needs.verify.outputs.code }}
+          DIGEST: ${{ inputs.tested_sha256 }}
+          CERT: ${{ needs.verify.outputs.cert }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && $CODE =~ ^[0-9]+$ ]]
+          [[ $DIGEST =~ ^[0-9a-f]{64}$ && $CERT =~ ^[0-9a-f]{64}$ ]]
+          echo "$DIGEST  WutOS.apk" | sha256sum -c -
+          echo "$DIGEST  WutOS.apk" | cmp - WutOS.apk.sha256
+          tag="v$VERSION"
+          [[ $(gh api "repos/$GH_REPO/commits/main" --jq .sha) == "$GITHUB_SHA" ]]
+          gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" | jq -e --arg ref "refs/tags/$tag" 'all(.ref != $ref)'
+          gh api --paginate "repos/$GH_REPO/releases?per_page=100" | jq -se --arg tag "$tag" '[.[][] | select(.tag_name == $tag)] | length == 0'
+          gh release create "$tag" WutOS.apk WutOS.apk.sha256 --draft --target "$GITHUB_SHA" \
+            --title "WutOS $VERSION · APK Edition" --generate-notes --notes-file - <<NOTES
+          WutOS $VERSION (dev.wut.os, build $CODE) for Android 8+. Switch away from preview Home and keyboard before removing any incompatible test build. Removing WutOS clears its data. Keep Wut Browser installed.
+          รุ่นทดลองที่ใช้กุญแจต่างกันติดตั้งทับไม่ได้ เปลี่ยนแอป Home และแป้นพิมพ์ก่อนถอน WutOS ข้อมูลของแอปจะหาย ไม่ต้องถอน Browser
+
+          APK SHA-256 $DIGEST
+
+          Certificate SHA-256 $CERT
+
+          [Source and tests](https://github.com/$GH_REPO/actions/runs/$RUN_ID) · $GITHUB_SHA
+          NOTES
+          sum=$(sha256sum WutOS.apk.sha256 | cut -d' ' -f1)
+          draft=$(gh api --paginate "repos/$GH_REPO/releases?per_page=100" | jq -ser --arg tag "$tag" \
+            --arg sha "$GITHUB_SHA" --arg apk "sha256:$DIGEST" --arg sum "sha256:$sum" '
+            [.[][] | select(.tag_name == $tag)] | select(length == 1) | .[0] |
+            select(.draft and (.prerelease | not) and .target_commitish == $sha and (.assets | length == 2) and
+            any(.assets[]; .name == "WutOS.apk" and .digest == $apk) and
+            any(.assets[]; .name == "WutOS.apk.sha256" and .digest == $sum)) | .id')
+          [[ $draft =~ ^[0-9]+$ ]]
+          gh api --method PATCH "repos/$GH_REPO/releases/$draft" -F draft=false -f make_latest=true --jq .html_url
