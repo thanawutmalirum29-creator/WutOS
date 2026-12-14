@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Small clock spacing in KeyguardClockViewModel. Preserve burn-in offsets. -->
+    <dimen name="keyguard_clock_top_margin">24dp</dimen>
+    <!-- WirelessChargingLayout reads these as milliseconds and SP floats. -->
+    <item name="wireless_charging_anim_battery_level_text_size_start" type="dimen" format="float">34</item>
+    <item name="wireless_charging_anim_battery_level_text_size_end" type="dimen" format="float">44</item>
+    <integer name="wireless_charging_anim_opacity_offset">40</integer>
+    <integer name="wireless_charging_battery_level_text_scale_animation_duration">210</integer>
+    <integer name="wireless_charging_fade_duration">160</integer>
+</resources>

@@ -1,0 +1,5 @@
+filegroup {
+    name: "wutos_initial_ime",
+    srcs: ["WutInitialIme.java"],
+    visibility: ["//frameworks/base/services/core:__pkg__"],
+}

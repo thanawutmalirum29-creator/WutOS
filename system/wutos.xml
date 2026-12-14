@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Local manifest. The sync helper pins this project to the invoking WutOS commit. -->
+<manifest>
+    <remote name="wut" fetch="https://github.com/" />
+    <project name="thanawutmalirum29-creator/WutOS" path="vendor/wutos"
+             remote="wut" revision="refs/heads/main" />
+</manifest>

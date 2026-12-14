@@ -1,0 +1,8 @@
+// AOSP 17 checks alignment and the package then copies the original signed bytes.
+android_app_import {
+    name: "WutBrowser",
+    apk: "WutBrowser.apk",
+    package_name: "dev.wut.browser",
+    preprocessed: true, // implies PRESIGNED
+    product_specific: true,
+}

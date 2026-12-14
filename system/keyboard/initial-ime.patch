@@ -1,0 +1,38 @@
+diff --git a/services/core/Android.bp b/services/core/Android.bp
+--- a/services/core/Android.bp
++++ b/services/core/Android.bp
+@@ -257,5 +257,6 @@
+         ":android.security.metrics-java-source",
+         ":services.core-aidl-sources",
+         ":services.core-sources",
++        ":wutos_initial_ime",
+         ":services.core-changelogging",
+         ":platform-compat-config",
+diff --git a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
+--- a/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
++++ b/services/core/java/com/android/server/inputmethod/InputMethodManagerService.java
+@@ -5602,4 +5602,10 @@
++        // Capture virgin settings before Android enables its normal fallback keyboards.
++        final boolean initializeWutIme = WutInitialIme.isFreshOwner(android.os.Build.PRODUCT,
++                userId, mIsSafeMode, getUserData(userId).mIsUnlockingOrUnlocked.get(), settings)
++                && SecureSettingsWrapper.getInt(
++                        Settings.Secure.USER_SETUP_COMPLETE, 0, userId) == 0;
++
+         boolean reenableMinimumNonAuxSystemImes = false;
+         // TODO: The following code should find better place to live.
+         if (!resetDefaultEnabledIme) {
+             boolean enabledImeFound = false;
+@@ -5634,4 +5640,13 @@
++        if (initializeWutIme && TextUtils.isEmpty(settings.getSelectedInputMethod())) {
++            // Append without removing other keyboards. Confirm enablement before selecting.
++            setInputMethodEnabledLocked(WutInitialIme.ID, true, userId);
++            if (settings.getEnabledInputMethodList().contains(
++                    settings.getMethodMap().get(WutInitialIme.ID))
++                    && TextUtils.isEmpty(settings.getSelectedInputMethod())) {
++                resetSelectedInputMethodAndSubtypeLocked(WutInitialIme.ID, userId);
++            }
++        }
+         final String selectedImeId = settings.getSelectedInputMethod();
+         if (!TextUtils.isEmpty(selectedImeId)) {
+             if (!settings.getMethodMap().containsKey(selectedImeId)) {
+                 Slog.w(TAG, "Selected IME is uninstalled. Choose new default IME.");
