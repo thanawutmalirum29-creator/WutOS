@@ -36,6 +36,7 @@ def wait_for(*targets, package=PACKAGE, query=None, required=None):
     command = ('file=$(mktemp /data/local/tmp/wut.XXXXXX) || exit 1; '
                'trap \'rm -f "$file"\' EXIT; uiautomator dump "$file" >/dev/null && cat "$file"')
     last = "no UI hierarchy"
+    error = None
     while time.monotonic() < deadline:
         try:
             tree = ET.fromstring(adb("shell", command, timeout=max(1, deadline - time.monotonic())))
@@ -51,9 +52,12 @@ def wait_for(*targets, package=PACKAGE, query=None, required=None):
                     if node.get("class") != EDIT and labels(node).intersection(targets):
                         return node
         except (ET.ParseError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
-            last = str(exc)
+            error = type(exc).__name__
         time.sleep(0.25)
-    raise RuntimeError(f"Missing {targets} in {package} with query={query}, required={required}. {last}")
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        screenshot("missing-target")
+    raise RuntimeError(f"Missing {targets} in {package} with query={query}, required={required}. "
+                       f"{last}, last dump error={error}")
 
 
 def tap(node):
@@ -71,22 +75,40 @@ def screenshot(name):
 
 
 def home():
-    adb("shell", "am", "start", "-a", "android.intent.action.MAIN",
-        "-c", "android.intent.category.HOME", "-n", PACKAGE + "/.HomeActivity")
+    result = adb("shell", "am", "start", "-W", "-a", "android.intent.action.MAIN",
+                 "-c", "android.intent.category.HOME", "-n", PACKAGE + "/.HomeActivity")
+    if b"Status: ok" not in result:
+        raise RuntimeError("Android did not finish starting Home")
+
+
+def initial_home():
+    # On a fresh emulator the stock Home can take focus as the boot broadcast completes.
+    # Retry only the initial launch, only if the foreground has moved to a stock launcher.
+    home()
+    try:
+        return wait_for("Explore Wut Home", "Open all apps")
+    except RuntimeError:
+        tasks = adb("shell", "dumpsys", "activity", "activities").decode()
+        resumed = [line for line in tasks.splitlines() if "ResumedActivity" in line]
+        if not any("com.android.launcher3/" in line or "com.google.android.apps.nexuslauncher/" in line
+                   for line in resumed):
+            raise
+        print("Stock launcher resumed during boot, opening Wut Home again", flush=True)
+        home()
+        return wait_for("Explore Wut Home", "Open all apps")
 
 
 def exercise(apk):
     OUTPUT.mkdir(exist_ok=True)
     if b"Success" not in adb("install", "-r", apk, timeout=max(120, TIMEOUT)):
         raise RuntimeError("APK installation failed")
-    home()
     # The input method service refreshes asynchronously after the package broadcast.
     deadline = time.monotonic() + TIMEOUT
     while b"dev.wut.os/.WutKeyboard" not in adb("shell", "ime", "list", "-a", "-s").splitlines():
         if time.monotonic() >= deadline:
             raise RuntimeError("Wut Keyboard was not registered by Android")
         time.sleep(0.5)
-    drawer = wait_for("Explore Wut Home", "Open all apps")
+    drawer = initial_home()
     if "Explore Wut Home" in labels(drawer):
         tap(drawer)
         drawer = wait_for("Open all apps")

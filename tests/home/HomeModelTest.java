@@ -16,6 +16,10 @@ public final class HomeModelTest {
         assert HomeModel.columns(320, 1f) == 4;
         assert HomeModel.columns(320, 2f) == 2;
         assert HomeModel.columns(2000, 1f) == 9;
+        // The four Home shortcuts wrap in pairs when the padded width cannot fit four labels.
+        assert HomeModel.columns(360 - 36, 1f) >= 4;
+        assert HomeModel.columns(360 - 36, 2f) < 4;
+        assert HomeModel.columns(540, 1.5f) >= 4;
         System.out.println("Home model passed");
     }
 }

@@ -10,6 +10,8 @@
 
 รุ่นต้นทาง 0.2.0 ออกแล้วบน [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0) ตัวตรวจอิสระยืนยัน code 11 กับลายเซ็นเดิม ตรวจการเปิด Browser บน AVD ที่มี WebView พร้อมใช้ด้วย scripts/browser-smoke.py และตรวจข้อความเมื่อไม่มี provider แยกกัน อย่านับการเรียก activity เพียงอย่างเดียวเป็นการเริ่มแอปสำเร็จ
 
+การตรวจล่าสุดบน AVD 26 ตั้งบทบาท Home แล้วกดปุ่ม Home จาก Settings ของ Android สำเร็จ ตรวจการจัดวางแนวนอนและตัวอักษร 200% ในภาพ [เครื่องทดสอบ](docs/screens/) ใช้แอป Wut Browser 0.2.0 ตรวจ package signer จริงและปฏิเสธไฟล์เสียแล้ว การตรวจบน AVD 35 เปิด Browser ผ่านไอคอนได้ ให้ตรวจ CI รอบหลังปรับ layout และจังหวะเปิด Home ก่อน release
+
 ## ตรวจซ้ำจาก WutOS
 
 ```bash

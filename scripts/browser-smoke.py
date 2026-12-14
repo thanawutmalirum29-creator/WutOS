@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import time
 
-from smoke import adb, home, labels, screenshot, tap, wait_for
+from smoke import adb, home, initial_home, labels, screenshot, tap, wait_for
 
 
 def require(ok, reason):
@@ -38,8 +38,7 @@ def launch():
     require(code and code[1] == str(manifest["code"]) and
             any(row.strip() == f'versionName={manifest["version"]}' for row in package.splitlines()),
             "Installed version mismatch")
-    home()
-    welcome = wait_for("Explore Wut Home", "Open all apps")
+    welcome = initial_home()
     if "Explore Wut Home" in labels(welcome):
         tap(welcome)
     tap(wait_for("Browser"))

@@ -26,6 +26,7 @@ public final class HomeActivity extends Activity {
     private String query = "";
     private List<String> dock = new ArrayList<>();
     private LinearLayout dockView;
+    private ScrollView homeScroll;
     private AppGrid grid;
     private TextView empty;
     private float downX, downY;
@@ -195,24 +196,34 @@ public final class HomeActivity extends Activity {
         scroll.setFillViewport(true);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setBackground(wallpaper(this));
+        homeScroll = scroll;
         LinearLayout page = column(this);
         int side = Math.max(18, (width - 540) / 2);
-        page.setPadding(px(side), px(16), px(side), px(16));
+        float scale = getResources().getConfiguration().fontScale;
+        boolean compact = getResources().getConfiguration().screenHeightDp < 480 && width >= 480;
+        boolean pair = HomeModel.columns(width - side * 2, scale) < 4;
+        boolean tight = compact || pair;
+        int inset = px(tight ? 8 : 16);
+        page.setPadding(px(side), inset, px(side), inset);
         scroll.addView(page, MATCH, WRAP);
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.TOP);
         LinearLayout clock = column(this);
-        clock.setPadding(px(8), px(12), 0, 0);
+        if (compact) {
+            clock.setOrientation(LinearLayout.HORIZONTAL);
+            clock.setGravity(Gravity.CENTER_VERTICAL);
+        }
+        clock.setPadding(px(8), px(tight ? 0 : 12), 0, 0);
         TextClock time = new TextClock(this);
         time.setTextColor(Color.WHITE);
         time.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
         time.setLetterSpacing(-.055f);
         time.setIncludeFontPadding(false);
         time.setSingleLine();
-        time.setAutoSizeTextTypeUniformWithConfiguration(28, 86, 2, TypedValue.COMPLEX_UNIT_SP);
+        time.setAutoSizeTextTypeUniformWithConfiguration(compact ? 16 : 28, compact ? 42 : 86, 2, TypedValue.COMPLEX_UNIT_SP);
         time.setFormat12Hour("h:mm");
         time.setFormat24Hour("HH:mm");
-        clock.addView(time, MATCH, px(97));
+        clock.addView(time, compact ? px(118) : MATCH, px(compact ? 48 : pair ? 78 : 97));
         TextClock date = new TextClock(this);
         String format = android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM");
         date.setFormat24Hour(format);
@@ -220,7 +231,8 @@ public final class HomeActivity extends Activity {
         date.setTextColor(0xffd9f8f6);
         date.setTextSize(18);
         date.setPadding(px(4), 0, 0, 0);
-        clock.addView(date);
+        if (compact) clock.addView(date, weight());
+        else if (!pair) clock.addView(date);
         top.addView(clock, weight());
         top.addView(icon(this, R.drawable.ic_grid, R.string.widgets, Color.WHITE, 0x29000000,
                 v -> widgets.edit()), px(48), px(48));
@@ -228,6 +240,10 @@ public final class HomeActivity extends Activity {
         top.addView(icon(this, R.drawable.ic_tune, R.string.settings, Color.WHITE, 0x3bffffff,
                 v -> launch(SettingsActivity.class)), px(48), px(48));
         page.addView(top, MATCH, WRAP);
+        if (pair && !compact) {
+            date.setPadding(px(12), 0, px(4), 0);
+            page.addView(date, MATCH, WRAP);
+        }
         View widget = widgets.bind(Math.max(100, width - side * 2));
         if (widget != null) {
             page.addView(new Space(this), 1, px(14));
@@ -236,11 +252,16 @@ public final class HomeActivity extends Activity {
         View space = new View(this);
         space.setOnLongClickListener(v -> { widgets.edit(); return true; });
         space.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        page.addView(space, new LinearLayout.LayoutParams(MATCH, px(32), 1));
+        page.addView(space, new LinearLayout.LayoutParams(MATCH, px(tight ? 12 : 32), 1));
         folderRow(page);
         LinearLayout tools = new LinearLayout(this);
         tool(tools, R.drawable.ic_folder, R.string.files_short, 0xffffd497, v -> launch(FilesActivity.class));
         tool(tools, R.drawable.ic_pulse, R.string.monitor_short, 0xff9bd9ff, v -> launch(PerformanceActivity.class));
+        if (pair) {
+            page.addView(tools, MATCH, WRAP);
+            page.addView(new Space(this), 1, px(14));
+            tools = new LinearLayout(this);
+        }
         tool(tools, R.drawable.ic_lock, R.string.lock_short, 0xffc7baff, v -> launch(LockActivity.class));
         tool(tools, R.drawable.ic_globe, R.string.browser_short, MINT, v -> Browser.open(this));
         page.addView(tools, MATCH, WRAP);
@@ -254,11 +275,13 @@ public final class HomeActivity extends Activity {
         search.setFocusable(true);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(WRAP, px(48));
         sp.gravity = Gravity.CENTER_HORIZONTAL;
-        sp.setMargins(0, px(12), 0, px(12));
+        int margin = px(tight ? 8 : 12);
+        sp.setMargins(0, margin, 0, margin);
         page.addView(search, sp);
         dockView = new LinearLayout(this);
         dockView.setGravity(Gravity.CENTER);
-        dockView.setPadding(px(4), px(10), px(4), px(10));
+        int dockInset = px(tight ? 6 : 10);
+        dockView.setPadding(px(4), dockInset, px(4), dockInset);
         dockView.setBackground(round(this, 0x2bdae8ff, 32));
         page.addView(dockView, MATCH, WRAP);
         populateDock();
@@ -310,7 +333,9 @@ public final class HomeActivity extends Activity {
         if (!drawer && dockView != null && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             downX = event.getX();
             downY = event.getY();
-            tracking = !widgets.has() && getResources().getConfiguration().screenHeightDp > 540;
+            // Scrolling to a dock below the fold takes precedence over the drawer gesture.
+            tracking = !widgets.has() && homeScroll != null
+                    && !homeScroll.canScrollVertically(1) && !homeScroll.canScrollVertically(-1);
         } else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) tracking = false;
         else if (tracking && event.getActionMasked() == MotionEvent.ACTION_UP) {
             tracking = false;
@@ -329,6 +354,7 @@ public final class HomeActivity extends Activity {
     private void showDrawer(boolean keyboard) {
         drawer = true;
         dockView = null;
+        homeScroll = null;
         LinearLayout page = column(this);
         page.setBackgroundColor(bg(this));
         int side = px(Math.max(12, (width - 860) / 2));
