@@ -20,7 +20,10 @@
     <string name="tools_cpu" formatted="false">Process CPU · 100% per core</string>
     <string name="tools_frame">Average frame time</string>
     <string name="tools_gpu">Average GPU time per frame</string>
-    <string name="tools_note">Frame timings cover samples from this panel since it resumed. GPU timing needs Android 12 and driver support.</string>
+    <string name="tools_deadline">Frames over the Android deadline</string>
+    <string name="tools_late">%1$d of %2$d · %3$.1f%%</string>
+    <string name="tools_restart">Restart measurement</string>
+    <string name="tools_note">Timings cover this panel since resume or restart. Frame deadlines and GPU time need Android 12 or later and device support.</string>
     <string name="tools_ram">Available RAM</string>
     <string name="tools_storage">Available space on the app volume</string>
     <string name="tools_battery">Battery level</string>
@@ -57,7 +60,11 @@
     <string name="tools_copy_here">Copy here</string>
     <string name="tools_need_move">Select a different writable folder on the same storage provider.</string>
     <string name="tools_need_copy">Select a different writable folder.</string>
-    <string name="tools_limit">Showing the first results from Android (limit %1$d).</string>
+    <string name="tools_limit">Showing up to %1$d items. Type a name to search the whole folder.</string>
+    <string name="tools_match_count">Matching items · %1$d</string>
+    <string name="tools_match_limit">Showing the first %1$d matches. Narrow your search to find more.</string>
+    <string name="tools_searching">Searching this folder… Clear the search to stop.</string>
+    <string name="tools_search_error">Could not finish searching. Choose the folder again or change your search.</string>
     <string name="tools_search">Search this folder</string>
     <string name="tools_empty">No items found</string>
     <string name="tools_no_folders">No subfolders found</string>

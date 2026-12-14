@@ -125,6 +125,16 @@ public final class UpdatePolicyTest {
         Package homeNext = new Package("dev.wut.os", "0.1.1", 2, OS_CERT);
         offers(browser, before, after, os);
         networks();
+        check(retryDelaySeconds(200, "10", "0", "2000", 1000) == 0);
+        check(retryDelaySeconds(403, null, "1", "2000", 1000) == 0);
+        check(retryDelaySeconds(403, "0", null, null, 1000) == 0);
+        check(retryDelaySeconds(403, "12", "1", "2000", 1000) == 12);
+        check(retryDelaySeconds(403, "12", "0", "2000", 1000) == 1000);
+        check(retryDelaySeconds(429, "120", "0", "1100", 1000) == 120);
+        check(retryDelaySeconds(429, "-20", null, "1100", 1000) == 60);
+        check(retryDelaySeconds(429, "999999999999999999999", null, null, 0) == 60);
+        check(retryDelaySeconds(403, null, "0", "999", 1000) == 60);
+        check(retryDelaySeconds(429, "999999", null, null, 0) == 86400);
         check(App.BROWSER.api().equals("https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/releases/latest"));
         check(App.OS.url("0.1.1").equals("https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.1/WutOS.apk"));
         check(App.BROWSER.url("0.1.9").endsWith("/v0.1.9/wut-browser-0.1.9.apk"));

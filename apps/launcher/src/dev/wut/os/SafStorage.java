@@ -3,6 +3,7 @@ package dev.wut.os;
 import android.content.ContentResolver;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.CancellationSignal;
 import android.provider.DocumentsContract;
 import android.provider.DocumentsContract.Document;
 
@@ -66,17 +67,30 @@ final class SafStorage {
         boolean truncated;
 
         Folder(ContentResolver resolver, Uri document) throws IOException {
-            directory = read(resolver, document);
+            this(resolver, read(resolver, document), "", false, new CancellationSignal());
+        }
+
+        // Limit matches, not rows scanned. A provider need not implement SQL filtering.
+        Folder(ContentResolver resolver, Entry directory, String query, boolean foldersOnly,
+                CancellationSignal signal) throws IOException {
+            this.directory = directory;
             if (!directory.directory()) throw new IOException();
-            try (Cursor rows = resolver.query(childrenUri(document), COLUMNS, null, null, null)) {
+            signal.throwIfCanceled();
+            try (Cursor rows = resolver.query(childrenUri(directory.uri), COLUMNS, null, null, null, signal)) {
                 checkReady(rows);
+                int name = rows.getColumnIndexOrThrow(Document.COLUMN_DISPLAY_NAME);
+                int type = rows.getColumnIndexOrThrow(Document.COLUMN_MIME_TYPE);
                 while (rows.moveToNext()) {
+                    signal.throwIfCanceled();
                     if (Thread.currentThread().isInterrupted()) throw new InterruptedIOException();
+                    if (rows.isNull(name) || rows.isNull(type)) throw new IOException();
+                    if (foldersOnly && !Document.MIME_TYPE_DIR.equals(rows.getString(type))) continue;
+                    if (!query.isEmpty() && !ToolsPolicy.matches(rows.getString(name), query)) continue;
                     if (children.size() >= LIMIT) {
                         truncated = true;
                         break;
                     }
-                    children.add(new Entry(document, rows));
+                    children.add(new Entry(directory.uri, rows));
                 }
                 checkReady(rows);
             }

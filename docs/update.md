@@ -6,6 +6,8 @@
 
 ถ้าเครือข่ายหลุด ให้เปิดหน้าดาวน์โหลดค้างไว้จน Android ยืนยันว่าใช้อินเทอร์เน็ตได้ หาก Wi-Fi ต้องลงชื่อเข้าใช้ ให้ทำตามขั้นตอนของเครือข่ายก่อน ระบบจะตรวจรุ่นซ้ำหลังเชื่อมต่อและเมื่อกลับจากการอนุญาตให้ติดตั้งแอป หากรุ่น ไฟล์ หรือแอปที่ติดตั้งเปลี่ยนไป ให้ตรวจสอบรายละเอียดใหม่แล้วเลือกอีกครั้ง
 
+เมื่อ GitHub จำกัดจำนวนครั้งที่เรียกข้อมูลรุ่น ศูนย์อัปเดตจะแสดงเวลาที่ลองใหม่ได้ ทั้งสองแอปใช้โควตาร่วมกัน ข้อมูลรุ่นล่าสุดที่เคยตรวจสำเร็จและไฟล์ที่ดาวน์โหลดไว้จะไม่ถูกลบ
+
 ## Distribution channels
 
 | Component | Signed package | Upgrade path |
@@ -24,6 +26,7 @@ Each action keeps the version, file size, SHA-256 and installed package identity
 ## Network and trust boundaries
 
 - The update client uses the public GitHub `releases/latest` API for the two fixed repositories. It sends a product user agent, never a list of installed apps, browsing data, typed text or GitHub credentials. It accepts published stable `vX.Y.Z` releases only. It rejects duplicate assets, unexpected names and origins, missing SHA-256 metadata and files over 256 MiB.
+- Metadata responses with HTTP 429, or 403 with a numeric Retry-After delay or exhausted quota, pause new metadata requests across both repositories. WutOS remembers the later of the numeric Retry-After delay and an exhausted quota's X-RateLimit-Reset time. It defaults to 60 seconds without a usable deadline and caps the wait at 24 hours. Other 403 responses remain access errors. The user must retry the selection, including after the quota resets. Scheduled checks wait for another scheduled run.
 - The app uses HTTPS. Asset redirects are limited to the GitHub release asset hosts in `UpdatePolicy`. Each request uses Android's active network with both INTERNET and VALIDATED capabilities. A captive portal or a network that blocks Android's validation may prevent checks. **Use Wi-Fi only** also limits metadata checks and manual downloads. Explicitly enabled automatic downloads always require Wi-Fi, cover only installed apps and stop when the job is canceled. No background job starts an installer.
 - Android batches the opt-in daily job with a non-low battery constraint. Timing depends on Android, network availability, battery and manufacturer restrictions. The job is restored when Home starts after reboot. Open the center to see the latest cached results. There is no permanent service.
 - Partial files live under the private Android cache using the expected digest as their identity. If a request fails after the active network disappears or changes, the foreground screen retries on an eligible connection. Installer operations never trigger a connectivity retry. A timeout on the same network may require tapping Resume. A matching HTTP 206 range allows appending only when the cached prefix still has the requested length. An HTTP 200 without Content-Range replaces the partial file once the body starts arriving. An invalid range or digest is discarded. Android may evict cached files at any time.

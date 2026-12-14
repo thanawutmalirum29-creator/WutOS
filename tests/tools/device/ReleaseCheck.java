@@ -29,6 +29,23 @@ final class ReleaseCheck {
     }
 
     static String exercise(Context context) throws Exception {
+        // A suspended API quota must cover both repos and survive a new source,
+        // without opening any connections or losing cached release metadata.
+        long retry = System.currentTimeMillis() + 60000;
+        android.content.SharedPreferences prefs = UpdateSource.preferences(context);
+        prefs.edit().putLong(UpdateSource.RETRY_AT, retry).apply();
+        try {
+            for (UpdatePolicy.App app : UpdatePolicy.App.values()) {
+                try {
+                    new UpdateSource(context).refresh(app);
+                    throw new AssertionError("Quota was ignored");
+                } catch (UpdateSource.RateLimited expected) {
+                    check(expected.until == retry, "Retry deadline changed");
+                }
+            }
+        } finally {
+            prefs.edit().remove(UpdateSource.RETRY_AT).apply();
+        }
         File fixture = new File(context.getApplicationInfo().sourceDir);
         UpdatePolicy.Release wrong = new UpdatePolicy.Release(APP, "v0.1.9", false, false,
                 APP.url("0.1.9"), "sha256:" + UpdatePolicy.hex(new byte[32]), fixture.length(), "");

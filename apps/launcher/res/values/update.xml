@@ -46,4 +46,5 @@
     <string name="updates_confirmed">Verified the installed version of %1$s</string>
     <string name="updates_waiting">Waiting for Android to finish installation…</string>
     <string name="updates_not_installed">Could not confirm the new version. Check the app before retrying.</string>
+    <string name="updates_limited">GitHub has limited update checks. Try again after %1$s. Saved downloads are kept.</string>
 </resources>

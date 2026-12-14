@@ -21,6 +21,20 @@ final class ToolsPolicy {
         return wallMillis > 0 && cpuMillis >= 0 ? cpuMillis * 100.0 / wallMillis : Double.NaN;
     }
 
+    // Per-frame Android deadlines track the current display budget. A missing
+    // FrameMetrics callback gives no information about whether a frame was late.
+    static final class Deadlines {
+        long measured, late;
+
+        void add(long total, long deadline) {
+            if (total <= 0 || deadline <= 0) return;
+            measured++;
+            if (total > deadline) late++;
+        }
+
+        void reset() { measured = late = 0; }
+    }
+
     static boolean matches(String name, String query) {
         return name.toLowerCase(Locale.ROOT).contains(query.trim().toLowerCase(Locale.ROOT));
     }

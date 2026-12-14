@@ -238,12 +238,23 @@ public final class UpdateActivity extends Activity {
         return active;
     }
 
-    private void stop(int label) {
+    private void rateLimited(UpdateSource source, UpdateSource.RateLimited limit) {
+        runOnUiThread(() -> {
+            if (active != source) return;
+            String time = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.MEDIUM)
+                    .format(new Date(limit.until));
+            stop(getString(R.string.updates_limited, time));
+        });
+    }
+
+    private void stop(int label) { stop(getString(label)); }
+
+    private void stop(String status) {
         disconnectListener();
         if (active != null) active.stop();
         active = null;
         queue.clear();
-        result = getString(label);
+        result = status;
         render();
     }
 
@@ -254,6 +265,9 @@ public final class UpdateActivity extends Activity {
             for (App app : App.values()) {
                 try {
                     source.refresh(app);
+                } catch (UpdateSource.RateLimited limit) {
+                    rateLimited(source, limit);
+                    return;
                 } catch (SecurityException unverified) {
                     state = R.string.updates_rejected;
                 } catch (IOException | RuntimeException error) {
@@ -317,6 +331,8 @@ public final class UpdateActivity extends Activity {
                     active = null;
                     if (visible.get() == this) reconcile();
                 });
+            } catch (UpdateSource.RateLimited limit) {
+                rateLimited(source, limit);
             } catch (SecurityException rejected) {
                 finishTask(source, R.string.updates_rejected);
             } catch (IOException io) {

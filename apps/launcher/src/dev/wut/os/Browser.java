@@ -4,7 +4,10 @@ import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.net.Uri;
 
 
 /** Wut Browser is a separate app. Use the launch entry point even on versions without URL handling. */
@@ -64,12 +67,25 @@ public final class Browser {
         UpdateActivity.browser(activity);
     }
 
+    private static boolean handlesWebLinks(Context context, String scheme) {
+        Intent probe = new Intent(Intent.ACTION_VIEW, Uri.parse(scheme + "://example.invalid/"))
+                .addCategory(Intent.CATEGORY_BROWSABLE).setPackage(PACKAGE);
+        for (ResolveInfo result : context.getPackageManager().queryIntentActivities(
+                probe, PackageManager.MATCH_DEFAULT_ONLY)) {
+            // A deep link matching only one host, port or path is not a general web handler.
+            if (result.activityInfo != null && result.activityInfo.exported
+                    && PACKAGE.equals(result.activityInfo.packageName)
+                    && (result.match & IntentFilter.MATCH_CATEGORY_MASK) == IntentFilter.MATCH_CATEGORY_SCHEME) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void chooseDefault(Activity activity) {
         if (!available(activity)) { UpdateActivity.browser(activity); return; }
         if (!ready(activity)) return;
-        Intent probe = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.org/"))
-                .addCategory(Intent.CATEGORY_BROWSABLE).setPackage(PACKAGE);
-        if (activity.getPackageManager().resolveActivity(probe, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY) == null) {
+        if (!handlesWebLinks(activity, "http") || !handlesWebLinks(activity, "https")) {
             new android.app.AlertDialog.Builder(activity).setTitle(R.string.tools_browser)
                 .setMessage(R.string.browser_hint)
                 .setPositiveButton(R.string.updates_title, (d,i) -> UpdateActivity.browser(activity))

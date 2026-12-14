@@ -66,6 +66,14 @@ public final class FixtureDocuments extends DocumentsProvider {
 
     @Override public Cursor queryChildDocuments(String parent, String[] projection, String sort) {
         MatrixCursor rows = new MatrixCursor(COLUMNS);
+        if ("large".equals(parent)) {
+            for (int i = 0; i <= SafStorage.LIMIT; i++) {
+                rows.addRow(new Object[]{"id" + i, "item" + i, "text/plain", 0, 0L, 123L});
+            }
+            rows.addRow(new Object[]{"last", "ปลายทาง.TXT", "text/plain", 0, 0L, 123L});
+            rows.addRow(new Object[]{"dir", "ปลายทาง", Document.MIME_TYPE_DIR,
+                    Document.FLAG_DIR_SUPPORTS_CREATE, 0L, 123L});
+        }
         for (String id : parents.keySet()) if (isChildDocument(parent, id)) add(rows, id);
         return rows;
     }

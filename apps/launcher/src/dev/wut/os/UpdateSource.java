@@ -117,10 +117,36 @@ final class UpdateSource {
         }
     }
 
+    static final String RETRY_AT = "githubRetryAt";
+
+    static final class RateLimited extends IOException {
+        private static final long serialVersionUID = 1L;
+        final long until;
+
+        RateLimited(long until) { this.until = until; }
+    }
+
     Release refresh(App app) throws IOException {
+        checkActive();
+        long until = prefs.getLong(RETRY_AT, 0);
+        long now = System.currentTimeMillis();
+        if (until > now && until <= now + UpdatePolicy.MAX_BACKOFF_SECONDS * 1000)
+            throw new RateLimited(until);
         HttpsURLConnection connection = open(new URL(app.api()), 0, true);
         try {
             int status = connection.getResponseCode();
+            if (status == 403 || status == 429) {
+                now = System.currentTimeMillis();
+                long delay = UpdatePolicy.retryDelaySeconds(status,
+                        connection.getHeaderField("Retry-After"),
+                        connection.getHeaderField("X-RateLimit-Remaining"),
+                        connection.getHeaderField("X-RateLimit-Reset"), now / 1000);
+                if (delay > 0) {
+                    long retry = now + delay * 1000;
+                    prefs.edit().putLong(RETRY_AT, retry).apply();
+                    throw new RateLimited(retry);
+                }
+            }
             if (status == 404) {
                 checkActive();
                 prefs.edit().remove(app + ".version")
