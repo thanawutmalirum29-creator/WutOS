@@ -1,5 +1,11 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## การตรวจการติดตั้งและ Recents บน Android 17
+
+* [PR 14](https://github.com/thanawutmalirum29-creator/WutOS/pull/14) รวมที่ `0360021` เนื้อหาตรงกับ [CI 1b2a28e](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49286586901) ผ่านการทดสอบ API 35 และการอัปเดตด้วยกุญแจทดสอบ ในเครื่องรัน `WUT_UNSIGNED_ONLY=true bash scripts/verify.sh` ผ่าน รวม 19 กรณีสำหรับการเผยแพร่และกุญแจ lint ไม่มีข้อผิดพลาดและมีคำเตือนเดิม 4 รายการ
+* `5a26fd8` เพิ่มการเทียบตัวตนการติดตั้ง Home และ Browser ระหว่างตรวจสล็อต ตรวจตัวอ่านข้อมูลกับ Android 17 และแพ็กเกจ Settings บน AVD ได้ แต่ SystemUI ของ AVD ที่ไม่มี KVM ไม่ตอบสนองระหว่างบูต ก่อนติดตั้ง WutOS จึงย้ายการตรวจ APK ไปยังเครื่องที่มี KVM แยกจาก Cuttlefish
+* `bash system/check.sh` และ `bash system/tests/compile_recents.sh` ผ่านในเครื่อง รวมการตรวจ WutProbe ด้วยข้อมูลจำลอง 6 กรณีและสร้าง APK ทดสอบ ไม่มีการบูตอิมเมจ WutOS, ใช้สิทธิ์ WutTasks หรือเปลี่ยนสล็อตจริงบน Cuttlefish
+
 ## เตรียมลงนามและส่งรุ่น
 
 * `ee20ced` เพิ่มคำสั่ง [setup บนเครื่องเจ้าของ](docs/signing.md) ตรวจสำเนาก่อนตั้งค่าบน GitHub ผลทดสอบกุญแจ 13 กรณีผ่านโดยใช้ไฟล์ชั่วคราวและ GitHub จำลอง ยังไม่ได้ตั้งค่า Secrets จริง

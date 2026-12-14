@@ -196,6 +196,7 @@ case $1 in
         echo "Verified boot of WutOS $revision using $(sha256sum "$evidence")"
         if [[ $1 == verify-recents ]]; then
             PATH="$ANDROID_HOST_OUT/bin:$PATH" python3 -B "$root/system/tests/recents_guest.py" "$3"
+            PATH="$ANDROID_HOST_OUT/bin:$PATH" bash "$root/system/tests/task_probe/run.sh" --system "$3"
         fi
         ;;
     stop)

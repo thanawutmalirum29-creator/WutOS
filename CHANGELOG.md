@@ -10,8 +10,8 @@
 - Show the GitHub API retry time in Thai or English and share quota waits across update checks.
 - Verify general HTTP and HTTPS handling before opening browser defaults. Check the two upstream Wut Keyboard bindings against the central spec in CI.
 - Guide the owner through [offline key backup and recovery](docs/signing.md). Separate signing from publication. Verify the tested APK digest, candidate run, version and both draft assets before release.
-- Add [WutTasks](docs/system.md) to Cuttlefish for foreground-user task switching and confirmed removal. Verify SystemUI shade and Quick Settings state against Android.
-- Check full Virtual A/B packages and record read-only boot evidence before and after a separate Cuttlefish update. Guest testing and production OTA remain pending.
+- Add [WutTasks](docs/system.md) to Cuttlefish for foreground-user task switching and confirmed removal. Test task continuity and confirmed removal with an isolated test app. Verify SystemUI shade and Quick Settings state against Android.
+- Check Wut Home and Browser installation identities, full Virtual A/B packages and read-only boot evidence before and after a separate Cuttlefish update. Guest testing and production OTA remain pending.
 - Record Cuttlefish build hashes and compare Android and WutOS files with the running guest before changing roles.
 
 ## 0.1.1 · [APK Edition developer preview 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.1-dev.1), build 2
