@@ -41,7 +41,8 @@ public final class ToolsInstrumentation extends Instrumentation {
         try {
             exerciseStorage();
             exercisePanels();
-            report.putString("stream", "Tools device tests passed");
+            String updates = ReleaseCheck.exercise(getTargetContext());
+            report.putString("stream", "Tools device tests passed / " + updates);
             finish(Activity.RESULT_OK, report);
         } catch (Throwable e) {
             report.putString("stream", android.util.Log.getStackTraceString(e));

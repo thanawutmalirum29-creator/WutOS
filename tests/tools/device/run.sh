@@ -18,13 +18,16 @@ cleanup() {
     rm -rf -- "$tmp"
 }
 trap cleanup EXIT
-mkdir -p "$tmp"/{gen,classes}
+mkdir -p "$tmp"/{gen,classes,assets}
+if [[ -n ${WUT_TEST_BROWSER_DIR:-} ]]; then
+    cp "$WUT_TEST_BROWSER_DIR"/{browser.json,WutBrowser.apk} "$tmp/assets/"
+fi
 "$bt/aapt2" compile --dir apps/launcher/res -o "$tmp/res.zip"
 "$bt/aapt2" link -I "$api" --manifest "$testdir/AndroidManifest.xml" \
-    --custom-package dev.wut.os --java "$tmp/gen" -o "$tmp/test.apk" "$tmp/res.zip"
+    -A "$tmp/assets" -0 apk --custom-package dev.wut.os --java "$tmp/gen" -o "$tmp/test.apk" "$tmp/res.zip"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:all,-options,-deprecation \
     -bootclasspath "$api" -classpath "$bt/core-lambda-stubs.jar" -d "$tmp/classes" \
-    "$src"/{Ui,Tide,ToolsPolicy,SafStorage,FilesActivity,PerformanceActivity}.java \
+    "$src"/{Ui,Tide,ToolsPolicy,SafStorage,FilesActivity,PerformanceActivity,Update*}.java \
     "$tmp/gen/dev/wut/os/R.java" "$testdir"/*.java
 jar cf "$tmp/classes.jar" -C "$tmp/classes" .
 "$bt/d8" --min-api 26 --lib "$api" --output "$tmp" "$tmp/classes.jar"
@@ -49,3 +52,6 @@ installed=1
 "$adb" shell am instrument -w -r "$pkg/dev.wut.os.ToolsInstrumentation" | tee "$tmp/result"
 grep -q 'Tools device tests passed' "$tmp/result"
 grep -q 'INSTRUMENTATION_CODE: -1' "$tmp/result"
+if [[ -n ${WUT_TEST_BROWSER_DIR:-} ]]; then
+    grep -q 'corrupt cache rejected' "$tmp/result"
+fi

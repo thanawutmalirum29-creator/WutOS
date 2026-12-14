@@ -68,6 +68,11 @@ jobs:
           (cd build && sha256sum -c WutOS.apk.sha256)
           sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
           sudo chown "$USER" /dev/kvm
+      - name: Cache the public Android 35 emulator image
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.ANDROID_HOME }}/system-images/android-35/google_apis/x86_64
+          key: wut-android-35-google-x86_64-linux-v1
       - name: Install the signed artifact and exercise Home, display previews and storage
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:

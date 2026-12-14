@@ -33,3 +33,15 @@ Run `bash scripts/test.sh` for stable release policy, compatibility, anti-downgr
 On 2026-12-14 the independent build-host verifier accepted stable 0.1.9, version code 10, minimum API 26, 13,238,406 bytes. Its SHA-256 was `7a33c8472b5b3dd71e633bd0d7d8f75e2481479520e5612719a23e8cfeb93591` and its signer SHA-256 was `ed720ec7c91be313ee8ea4bc401e82aa1229abacd2353de7ebea0f49164aed71`. This verifies the release artifact only.
 
 For an end-to-end test use an isolated Android test device with disposable data. Install the verified 0.1.8 baseline. Add a test bookmark, history entry, preference and test profile. Check for updates, disconnect and reconnect Wi-Fi during download, and verify Android's cancel and approve paths separately. Confirm code 10 and the same signer via PackageManager before checking retained data. Test denied unknown-source permission, an interrupted process, revoked network access and mixed installed versions. Never use a user's active browser profile for this test.
+
+## Android verification without network access in the guest
+
+Use a fresh AVD. The host downloads and inspects the public stable APK. The temporary tools fixture bundles that exact APK and host metadata as test assets. It has no network or installer permission. Its test creates a release record, checks the cached bytes through UpdateSource, compares Android package and signer results with the independent SDK tools, changes one byte and requires rejection and removal of the damaged cache. If the same version is installed the test requires rejection of a reinstall instead. No fixture APK or signing key ships in the product.
+
+```bash
+mkdir -p build/browser-qa
+python3 scripts/browser-release.py --output build/browser-qa/WutBrowser.apk > build/browser-qa/browser.json
+WUT_TEST_BROWSER_DIR=build/browser-qa bash tests/tools/device/run.sh
+```
+
+The Browser compatibility workflow also runs this on PR and manual checks. Scheduled checks verify the release on the host. A successful fixture test leaves live GitHub access from Android, interrupted transfer and interactive installation to the separate end-to-end scenario above.

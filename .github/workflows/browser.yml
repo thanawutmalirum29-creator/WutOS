@@ -4,13 +4,13 @@ on:
     - cron: '13 4 * * *'
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/browser-release.py', 'system/browser/**', '.github/workflows/browser.yml']
+    paths: ['scripts/browser-release.py', 'system/browser/**', 'tests/tools/device/**', 'apps/launcher/src/dev/wut/os/Update*.java', '.github/workflows/browser.yml']
 permissions:
   contents: read
 jobs:
   verify-release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 24
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -35,3 +35,27 @@ jobs:
         with:
           name: verified-browser-metadata
           path: build/browser.json
+      - name: Prepare a disposable Android package inspection
+        if: github.event_name != 'schedule'
+        run: |
+          sdkmanager 'platforms;android-36'
+          sudo chown "$USER" /dev/kvm
+      - name: Cache the public Android 35 emulator image
+        if: github.event_name != 'schedule'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.ANDROID_HOME }}/system-images/android-35/google_apis/x86_64
+          key: wut-android-35-google-x86_64-linux-v1
+      - name: Verify the upstream APK through Android and reject a damaged copy
+        if: github.event_name != 'schedule'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '35'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: WUT_TEST_BROWSER_DIR=build bash tests/tools/device/run.sh

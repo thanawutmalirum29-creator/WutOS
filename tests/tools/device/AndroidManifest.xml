@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.wut.os.tools.test">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <queries><package android:name="dev.wut.browser" /></queries>
     <application android:allowBackup="false" android:theme="@style/Wut">
         <provider android:name="dev.wut.os.FixtureDocuments"
             android:authorities="dev.wut.os.tools.test.documents"

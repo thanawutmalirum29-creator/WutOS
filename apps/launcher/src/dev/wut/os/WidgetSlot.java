@@ -12,8 +12,9 @@ import static dev.wut.os.Ui.*;
 final class WidgetSlot {
     private static final int HOST = 1001, BIND = 31, CONFIGURE = 32;
     private final Activity owner;
-    private final AppWidgetHost host;
-    private final AppWidgetManager manager;
+    private AppWidgetHost host;
+    private AppWidgetManager manager;
+    private boolean started, listening;
     private final SharedPreferences prefs;
     private final Runnable redraw;
     private int pending;
@@ -22,19 +23,46 @@ final class WidgetSlot {
     WidgetSlot(Activity a, Bundle state, Runnable redraw) {
         this.owner = a;
         this.redraw = redraw;
-        this.host = new AppWidgetHost(a, HOST);
-        this.manager = AppWidgetManager.getInstance(a);
         this.prefs = prefs(a);
         pending = state == null ? 0 : state.getInt("widget-request");
     }
 
     void save(Bundle out) { out.putInt("widget-request", pending); }
-    void start() { host.startListening(); }
-    void stop() { host.stopListening(); active = null; }
+    // Most launches have no widget. Avoid creating a host or registering callbacks in that case.
+    private void prepare() {
+        if (host == null) {
+            host = new AppWidgetHost(owner, HOST);
+            manager = AppWidgetManager.getInstance(owner);
+        }
+    }
+
+    private void listen(boolean enabled) {
+        if (enabled == listening) return;
+        if (enabled) {
+            prepare();
+            host.startListening();
+        } else {
+            host.stopListening();
+        }
+        listening = enabled;
+    }
+
+    void start() {
+        started = true;
+        listen(has());
+    }
+
+    void stop() {
+        started = false;
+        listen(false);
+        active = null;
+    }
+
     boolean has() { return prefs.contains("widget-id"); }
 
     AppWidgetHostView bind(int width) {
         if (!has()) return null;
+        prepare();
         int id = prefs.getInt("widget-id", 0);
         AppWidgetProviderInfo info = manager.getAppWidgetInfo(id);
         if (info == null) return null;
@@ -48,6 +76,7 @@ final class WidgetSlot {
     }
 
     void edit() {
+        prepare();
         if (has()) {
             new AlertDialog.Builder(owner).setTitle(R.string.widgets)
                     .setItems(new String[]{owner.getString(R.string.widget_add), owner.getString(R.string.widget_remove)},
@@ -62,6 +91,7 @@ final class WidgetSlot {
         active = null;
         if (old != 0 && old != id) host.deleteAppWidgetId(old);
         pending = 0;
+        listen(started && id != 0);
         redraw.run();
     }
 
@@ -76,9 +106,9 @@ final class WidgetSlot {
         for (int i = 0; i < labels.length; ++i) labels[i] = providers.get(i).loadLabel(owner.getPackageManager());
         new AlertDialog.Builder(owner).setTitle(R.string.widget_choose).setItems(labels, (d,i) -> {
             cancel();
-            pending = host.allocateAppWidgetId();
             AppWidgetProviderInfo provider = providers.get(i);
             try {
+                pending = host.allocateAppWidgetId();
                 if (manager.bindAppWidgetIdIfAllowed(pending, provider.getProfile(), provider.provider, null)) {
                     configure();
                 } else {
@@ -110,6 +140,7 @@ final class WidgetSlot {
 
     void result(int request, int result) {
         if (pending == 0 || (request != BIND && request != CONFIGURE)) return;
+        prepare();
         if (result != Activity.RESULT_OK) { cancel(); return; }
         if (request == BIND) configure();
         else replace(pending);
