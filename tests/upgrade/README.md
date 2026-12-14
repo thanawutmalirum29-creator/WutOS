@@ -31,6 +31,8 @@ job and duplicate suppression. It creates a temporary copy of the current source
 with a higher patch and versionCode, embeds that test APK in the fixture, and
 exercises the production cache verification, PackageInstaller session and Android
 approval. The host checks the installed digest, launches Update Center in a fresh
-process and verifies the version floor and retained data again. A process death
+process and verifies the persisted session against the installed version, code and
+signer, the version floor and retained data again. The fixture expires the release
+listing after choosing the candidate so recovery cannot rely on cached metadata. A process death
 alone cannot pass this check. The private cache simulates the downloaded bytes.
 No synthetic release is published and no permanent key is involved.

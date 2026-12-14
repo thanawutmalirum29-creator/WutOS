@@ -1,5 +1,11 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## ตรวจเครื่องจำลอง API 26 และ API 35
+
+ที่ 1cc5933 ใช้ Android 8 API 26 x86 แบบ software emulation กับ `bash tests/upgrade/run.sh --device` ผ่านการเก็บข้อมูลจาก 0.1.1 (2) เป็น 0.2.0 (3) ด้วยใบรับรองทดสอบเดียวกัน แผงควบคุมและการล็อกรายการผ่าน แต่ Android 8 ป้องกันภาพหน้าจอ Recents ด้วย FLAG_SECURE จึงตัดการบันทึกภาพหน้านี้ออกโดยคงการทดสอบการใช้งานไว้ [Android 15](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271997226/job/151592987728) ผ่านการปฏิเสธกุญแจต่างกัน การเก็บข้อมูล การปิดและเปิดแจ้งเตือน และติดตั้งตัวเองผ่าน Android ตรง SHA-256 แต่ขั้นยืนยันผลของชุดทดสอบอ่าน metadata ที่ไม่มีแล้ว จึงแก้ให้ตรวจจาก session ที่บันทึกกับแพ็กเกจที่ติดตั้งจริงแทน [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49271997205/job/151592347706) ภาพ missing-target พบ GitHub จำกัดโควตาการตรวจรุ่น เก็บการตรวจผ่านเครือข่ายจริงไว้
+
+[APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49270576840) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49270576821) ที่ 1a51aec ผ่าน รวมการเปิดซ้ำ ล็อก ล้างประวัติ และกลับ Home
+
 ## ตรวจการติดตั้งทับใน Android 15 และการแจ้งเตือน
 
 [APK CI ที่ 9f05d7b](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49269452601/job/151584231090) ผ่าน Android คืน INSTALL_FAILED_UPDATE_INCOMPATIBLE เมื่อกุญแจต่างกัน ตรวจข้อมูล 0.1.1 หลังถูกปฏิเสธแล้วจึงติดตั้งทับเป็น 0.2.0 ด้วยกุญแจทดสอบเดียวกัน ตรวจไฟล์ส่วนตัว โฟลเดอร์ไทย dock คีย์บอร์ด การตั้งค่า UID และ firstInstallTime ผ่านทั้งสองรอบ เพิ่มการทดสอบการแจ้งเตือนและ Android PackageInstaller สำหรับตัวแอปเองด้วยรุ่นถัดไปจำลอง ตรวจ build-only ของชุดทดสอบและ scripts/verify.sh แล้ว ต้องดูผล CI บน Android ของ HEAD ใหม่แยกต่างหาก

@@ -95,21 +95,34 @@ public final class SelfUpdate extends Instrumentation {
             if ("denied".equals(phase) || "allowed".equals(phase)) {
                 alerts(c, source, cache(source));
             } else {
+                // Release metadata can expire or change independently of an Android session.
+                // Use the committed session and the installed package as the two sources of truth.
+                UpdatePolicy.Package installed = UpdateInstall.current(c, OS);
+                if ("confirm".equals(phase)) {
+                    SharedPreferences p = source.prefs;
+                    check(p.getInt(UpdateInstall.SESSION, -1) >= 0, "missing persisted session");
+                    check(OS.name().equals(p.getString("product", "")), "unexpected product");
+                    check(new UpdatePolicy.Package(OS.id, p.getString("expected", ""),
+                            p.getLong("code", -1), p.getString("certificate", "")).matches(installed),
+                            "installed version, code or signer differs from committed session");
+                }
                 Activity center = startActivitySync(new Intent(c, UpdateActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                 waitForIdleSync();
                 if ("stage".equals(phase)) {
                     check(c.getPackageManager().canRequestPackageInstalls(), "source not allowed");
                     UpdatePolicy.Release release = source.cached(OS);
-                    UpdatePolicy.Offer offer = new UpdatePolicy.Offer(OS, release, UpdateInstall.current(c, OS));
+                    check(release != null, "missing staged release");
+                    UpdatePolicy.Offer offer = new UpdatePolicy.Offer(OS, release, installed);
+                    check(source.prefs.edit().remove("OS.version").commit(), "expire release metadata");
                     UpdateInstall.stage(c, source, offer, source.download(release, ignored -> {}));
                     // The host confirms in Android. The package replacement kills this process.
                     SystemClock.sleep(120000);
                     throw new AssertionError("self replacement timed out");
                 }
-                check("confirm".equals(phase) && source.cached(OS).version.equals(UpdateInstall.current(c, OS).version)
+                check("confirm".equals(phase) && source.cached(OS) == null
                         && !source.prefs.contains(UpdateInstall.SESSION)
-                        && source.prefs.getLong("OS.floor", 0) == UpdateInstall.current(c, OS).code,
+                        && source.prefs.getLong("OS.floor", 0) == installed.code,
                         "post-replacement reconciliation");
                 runOnMainSync(center::finish);
             }

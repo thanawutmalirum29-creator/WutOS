@@ -145,7 +145,7 @@ def check_recents():
     tap(wait_for("Wut Recents"))
     tap(wait_for("Lock Settings in Recents", required="Settings"))
     wait_for("Unlock Settings in Recents")
-    screenshot("recents-locked")
+    # Recents uses FLAG_SECURE. Android 8 returns no screenshot bytes for this window.
     adb("shell", "input", "keyevent", "BACK")
     tap(wait_for(PACKAGE + ":id/control_toggle"))
     tap(wait_for("Wut Recents", required="Wut Control Center"))
