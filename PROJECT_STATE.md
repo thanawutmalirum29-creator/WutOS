@@ -1,5 +1,18 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## หลักฐานผลรวม · 14 ธันวาคม 2026
+
+รวม [PR 11](https://github.com/thanawutmalirum29-creator/WutOS/pull/11) ที่ [b7a3e0e](https://github.com/thanawutmalirum29-creator/WutOS/commit/b7a3e0e2bf2f8c8f3ba06d16b9408e21de449234) ก่อน [PR 12](https://github.com/thanawutmalirum29-creator/WutOS/pull/12) ที่ [987dfd6](https://github.com/thanawutmalirum29-creator/WutOS/commit/987dfd64041143289c46f552e299b4e6b62c6508) ตรวจแล้วว่า Git tree หลังรวมแต่ละ PR ตรงกับรุ่นที่ทดสอบ ไม่มีการสร้างแท็ก Stable
+
+| ซอร์ส | ผลที่ตรวจแล้ว |
+| --- | --- |
+| b7a3e0e | [APK หลังรวม PR 11](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49275062190) ผ่านการติดตั้งทับ การแจ้งเตือน การยืนยันอัปเดตตัวเอง Recents, Control Center, IME และสำรองการตั้งค่า |
+| a365d14 | [System Edition](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49275244197/job/151603580224) คอมไพล์ WutTasks กับ API ของ Android 17 ผ่านทั้ง AAPT2 และ D8 ตรวจแพตช์ Android 17 r2, overlay, การกรอง Task 128 แบบ และสถานะจำลองของ SystemUI, OTA กับการบูตผ่าน |
+| a365d14 | [APK Edition](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49275244096) ผ่านบน API 35 ตรวจการปฏิเสธกุญแจต่างกัน การเก็บข้อมูลทั้ง 3 บิลด์ การแจ้งเตือน การติดตั้งผ่าน Android, Recents, แผงควบคุม, IME และการสำรองข้อมูล ระบบข้ามขั้นตอนลงนามถาวรและเผยแพร่ตามเงื่อนไขของ PR |
+| API 26 x86 | ตรวจด้วยแอปจาก 1cc5933 ซึ่งซอร์ส APK ตรงกับ 4522e4e และ a365d14 งานรายวันมี PERIODIC 1 วัน และ PERSISTED หยุดแอปและเปิด Home ใหม่แล้วตรวจพบงาน เมื่อปิดตรวจอัตโนมัติ Android ยกเลิกงานและแอปปิดแจ้งเตือนด้วย จากนั้นทดสอบติดตั้งทับเป็น 0.2.1 จำลองด้วยกุญแจทดสอบเดิมขณะเปิดแจ้งเตือน จากนั้นรีบูตและเทียบ boot ID พบงานก่อนเปิด Home ตรวจ SHA-256 ของ APK, UID, firstInstallTime และตัวเลือกเดิมผ่าน ปิดงานอีกครั้งแล้ว Android ยืนยันว่าไม่มีงานนั้น |
+
+ดู [วิธีตรวจบนเครื่องจำลอง](docs/qa.md) และ [คู่มือ Cuttlefish](docs/system.md) ยังไม่มีผลโทรศัพท์จริง แท็บเล็ตจริง TalkBack หรือการติดตั้งด้วยใบรับรองถาวร ยังไม่ได้สร้างและบูตอิมเมจ AOSP จึงยังทดสอบการสลับและลบ Task หรือ OTA บน Cuttlefish ไม่ได้
+
 ## WutOS 0.2.0 บิลด์ 3 · รอการตรวจรุ่น Stable
 
 รวม [PR 11](https://github.com/thanawutmalirum29-creator/WutOS/pull/11) ที่ [b7a3e0e](https://github.com/thanawutmalirum29-creator/WutOS/commit/b7a3e0e2bf2f8c8f3ba06d16b9408e21de449234) จาก 4522e4e แล้ว [APK Edition บน API 35](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49273302728/job/151597416830) ผ่านการแจ้งเตือนแบบสมัครใจ การปฏิเสธสิทธิ์ การยกเลิกงานรายวันและการไม่แจ้งซ้ำ Android ปฏิเสธ APK ที่ใช้คนละกุญแจและเก็บข้อมูลเดิม จากนั้นติดตั้งทับ 0.1.1 → 0.2.0 ด้วยกุญแจทดสอบเดียวกัน และอัปเดตตัวเองผ่านหน้าต่างยืนยันของ Android เป็น 0.2.1 จำลอง ตรวจ SHA-256, session หลังโปรเซสเริ่มใหม่ เลขบิลด์ ลายเซ็นและข้อมูลตัวอย่างผ่านทั้งสองช่วง รวม UID และ firstInstallTime ดู [วิธีทดสอบ](tests/upgrade/README.md) ไม่มีการเผยแพร่ 0.2.1
@@ -10,7 +23,7 @@ Android 8 x86 จำลองแบบซอฟต์แวร์ที่ 1cc59
 
 ## การรวม System Edition
 
-[PR 12](https://github.com/thanawutmalirum29-creator/WutOS/pull/12) ต่อจาก b548221 ซึ่งผ่าน [System](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49272559136) และ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49272559124) แล้ว เพิ่มการยืนยันชื่อแพ็กเกจก่อนลบงานเดียว และคำสั่ง verify-recents ใน [คู่มือ](docs/system.md) จากนั้นรวมฐาน PR 11 ตรวจผล System Edition และ APK Edition ที่ HEAD ล่าสุดใน PR 12 ก่อนสั่งรันใหม่
+[PR 12](https://github.com/thanawutmalirum29-creator/WutOS/pull/12) ต่อจาก b548221 ซึ่งผ่าน [System](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49272559136) และ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49272559124) แล้ว เพิ่มการยืนยันชื่อแพ็กเกจก่อนลบงานเดียว และคำสั่ง verify-recents ใน [คู่มือ](docs/system.md) จากนั้นรวมฐาน PR 11 ตรวจผลรวมด้านบนก่อนสั่งรันใหม่
 
 `bash system/check.sh` และ `bash system/tests/compile_recents.sh` ผ่านบนโฮสต์ รวมรายการงานจำลองที่เลขเปลี่ยน ซ้ำและผิดผู้ใช้ การทดสอบบน Cuttlefish ยังไม่เกิดขึ้น ต้องมี Linux x86_64 พร้อม KVM, RAM 64 GB และพื้นที่ว่าง 400 GB ตรวจ Soong, SystemUI, Quickstep, WutTasks และ OTA บนเครื่องนั้นแยกกัน
 
