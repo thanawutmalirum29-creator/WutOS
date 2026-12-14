@@ -38,6 +38,7 @@ def main(directory):
     check(project.get("path") == "vendor/wutos", "repo project path")
     product = Path("system/product/wutos_cf_x86_64_phone.mk").read_text()
     modules = {
+        "WutTasks": "system/recents/Android.bp",
         "WutHome": "apps/launcher/Android.bp",
         "WutBootAnimation": "system/boot/Android.bp",
         "WutBootAnimationDark": "system/boot/Android.bp",
@@ -56,6 +57,24 @@ def main(directory):
     home = ET.parse("apps/launcher/AndroidManifest.xml")
     check(home.getroot().get("package") == "dev.wut.os", "smoke target")
     ns = "{http://schemas.android.com/apk/res/android}"
+    tasks = ET.parse("system/recents/AndroidManifest.xml")
+    perms = {f"android.permission.{name}" for name in
+             ("REAL_GET_TASKS", "START_TASKS_FROM_RECENTS", "REMOVE_TASKS")}
+    check({x.get(ns + "name") for x in tasks.findall("uses-permission")} == perms,
+          "WutTasks permission boundary")
+    check(not perms.intersection(x.get(ns + "name") for x in home.findall("uses-permission")),
+          "Home must not inherit platform task permissions")
+    check(tasks.getroot().get("package") == "dev.wut.tasks" and
+          tasks.getroot().get(ns + "sharedUserId") is None and
+          len(tasks.find("application")) == 1 and
+          tasks.find("application/activity").get(ns + "name") == ".TasksActivity" and
+          tasks.find(".//intent-filter") is None, "One explicit task screen with a separate UID")
+    check('certificate: "platform"' in Path(modules["WutTasks"]).read_text()
+          and 'certificate:' not in Path(modules["WutHome"]).read_text(), "WutTasks signing boundary")
+    def names(lang):
+        return {node.get("name") for node in ET.parse(
+            f"system/recents/res/values{lang}/strings.xml").getroot()}
+    check(names("") == names("-th"), "WutTasks Thai strings")
     check(any(a.get(ns + "name") == ".HomeActivity" and
               any(x.get(ns + "name") == "android.intent.category.HOME"
                   for x in a.findall("intent-filter/category"))

@@ -108,6 +108,12 @@ ui_pid=$(device pidof com.android.systemui)
 [[ -n $ui_pid ]]
 device pm path dev.wut.os | grep -Fx 'package:/product/app/WutHome/WutHome.apk'
 device pm path dev.wut.browser | grep -Fx 'package:/product/app/WutBrowser/WutBrowser.apk'
+device pm path dev.wut.tasks | grep -Fx 'package:/system_ext/app/WutTasks/WutTasks.apk'
+grants=$(device dumpsys package dev.wut.tasks)
+for permission in REAL_GET_TASKS START_TASKS_FROM_RECENTS REMOVE_TASKS; do
+    grep -Eq "^[[:space:]]*android[.]permission[.]$permission: granted=true([, ]|$)" <<<"$grants" ||
+        { echo "Missing WutTasks permission $permission" >&2; exit 1; }
+done
 device ime list -a -s | grep -Fx 'dev.wut.os/.WutKeyboard'
 if [[ ${CHECK_INITIAL_IME:-${CHECK_INITIAL_DEFAULTS:-0}} == 1 ]]; then
     [[ $(device settings --user 0 get secure default_input_method) == dev.wut.os/.WutKeyboard ]]

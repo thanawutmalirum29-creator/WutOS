@@ -1,5 +1,7 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+ตรวจ [CI ของ 7f662b8](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49267129870) ก่อนแก้ไข จากนั้นเพิ่ม WutTasks แยก UID เฉพาะ System Edition ทดสอบการกรอง 128 แบบ งานเปลี่ยนตัว การล็อก และการตรวจสิทธิ์กับ ADB จำลองผ่าน ตรวจ API ใน Android 17 r2 และคอมไพล์ Java กับ android-all 17-robolectric-16653203 ผ่าน AAPT2 และ D8 ยังไม่มีผล Soong หรือการสลับงานในเครื่องที่บูตจริง
+
 ## SystemUI และ OTA สำหรับ Cuttlefish · PR 12
 
 จากฐาน `bd4cbce` [System CI ที่ a84f22a](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266584950) ผ่าน รวมการตรวจไฟล์จริงจาก Android 17 เทียบ overlay และการปฏิเสธสถานะแผงจำลองที่ผิด เพิ่มสคริปต์ตรวจ OTA A/B แบบเต็มด้วยลายเซ็นทดสอบของ AOSP เฉพาะเครื่องเสมือน ตรวจไฟล์จำลองบนโฮสต์ 6 กรณีผ่าน ยังไม่ได้สร้าง OTA จริง เครื่องนี้มี RAM 16 GiB พื้นที่ว่างน้อยกว่า 30 GiB และไม่มี KVM

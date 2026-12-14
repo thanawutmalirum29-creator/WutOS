@@ -6,5 +6,5 @@ PRODUCT_BRAND := WutOS
 PRODUCT_MANUFACTURER := Wut
 PRODUCT_MODEL := WutOS Cuttlefish x86_64
 
-PRODUCT_PACKAGES += WutHome WutBrowser WutBootAnimation WutBootAnimationDark
+PRODUCT_PACKAGES += WutHome WutTasks WutBrowser WutBootAnimation WutBootAnimationDark
 PRODUCT_PACKAGE_OVERLAYS += vendor/wutos/system/overlay

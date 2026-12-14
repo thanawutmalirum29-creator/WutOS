@@ -9,6 +9,8 @@ python3 system/tests/check_controls.py
 python3 -B system/tests/ota_test.py
 javac -Xlint:all -Werror -d "$tmp" system/systemui/DisplayController.java \
     system/tests/DisplayControllerTest.java system/keyboard/WutInitialIme.java system/tests/ime/*.java
+javac -Xlint:all -Werror -d "$tmp" system/recents/src/dev/wut/tasks/TaskPolicy.java system/tests/TaskPolicyTest.java
+java -cp "$tmp" dev.wut.tasks.TaskPolicyTest
 java -cp "$tmp" com.android.systemui.wutos.DisplayControllerTest
 java -cp "$tmp" com.android.server.inputmethod.WutInitialImeTest
 

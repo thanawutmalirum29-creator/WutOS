@@ -1,0 +1,14 @@
+<resources>
+    <string name="title">Wut Recents</string>
+    <string name="scope">Background tasks on this display. Lock a task to keep it when clearing this list.</string>
+    <string name="back">Back</string>
+    <string name="home">Home</string>
+    <string name="empty">No eligible background tasks</string>
+    <string name="remove">Remove task</string>
+    <string name="lock">Lock</string>
+    <string name="unlock">Unlock</string>
+    <string name="clear">Clear unlocked tasks</string>
+    <string name="confirm">Remove %1$d tasks from Android Recents? Unsaved work may be lost.</string>
+    <string name="changed">Some tasks changed or are unavailable. Review the list.</string>
+    <string name="action">%1$s · %2$s</string>
+</resources>

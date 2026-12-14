@@ -47,10 +47,10 @@ m() {
     done
     mkdir -p "$ANDROID_PRODUCT_OUT/product"/{media,app/WutHome,app/WutBrowser}
     cd "$ANDROID_PRODUCT_OUT"
-    mkdir -p system/framework system_ext/priv-app/SystemUI
+    mkdir -p system/framework system_ext/priv-app/SystemUI system_ext/app/WutTasks
     for file in super.img boot.img init_boot.img vendor_boot.img vbmeta.img vbmeta_system.img \
         system/framework/services.jar system_ext/priv-app/SystemUI/SystemUI.apk \
-        product/app/WutHome/WutHome.apk product/media/{bootanimation,bootanimation-dark}.zip; do
+        system_ext/app/WutTasks/WutTasks.apk product/app/WutHome/WutHome.apk product/media/{bootanimation,bootanimation-dark}.zip; do
         echo "$file" > "$file"
     done
     cp "$TOP/vendor/wutos/system/browser/WutBrowser.apk" product/app/WutBrowser/WutBrowser.apk
@@ -73,7 +73,7 @@ grep -q 'Wut Keyboard is the initial input method' "$FIXTURE/result"
 [[ $(<"$FIXTURE/step") == 1 && ! -s $FIXTURE/resets && ! -s $FIXTURE/panels ]]
 export CHECK_INITIAL_BROWSER=1
 verify || { cat "$FIXTURE/result" >&2; exit 1; }
-for FAULT in wrong_api wrong_ime wrong_browser guest_digest ignored_overlay; do
+for FAULT in wrong_api wrong_ime wrong_browser guest_digest ignored_overlay task_grant wrong_tasks; do
     if verify; then echo "Accepted guest fault $FAULT" >&2; exit 1; fi
 done
 FAULT=none
@@ -97,4 +97,4 @@ grep -q 'differs from the verified release' "$FIXTURE/result"
 sed -i 's/synthetic/unrelated/' "$aosp/.repo/wutos-resolved.xml"
 if driver build; then echo 'Accepted changed source revision' >&2; exit 1; fi
 grep -q 'differs from the resolved manifest' "$FIXTURE/result"
-echo 'Synthetic build and read-only boot verification passed. Rejected nine faults.'
+echo 'Synthetic build and read-only boot verification passed. Rejected eleven faults.'

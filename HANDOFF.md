@@ -1,5 +1,7 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
+หลังรวม PR 11 ให้รวม main เข้าสาขานี้ ตรวจว่าปุ่ม Recents ของ Wut Home เปิด dev.wut.tasks บน Cuttlefish และทดสอบตาม [คู่มือ](docs/system.md) เก็บ Quickstep ไว้สำหรับ gesture ของ Android
+
 ## ระบบจริงบน Cuttlefish · PR 12
 
 ใช้ [ขั้นตอน System Edition](docs/system.md) หลังบูตต้องตรวจค่าเริ่มต้นของ SystemUI และทดสอบแผงแจ้งเตือนกับ Quick Settings เก็บผล `build-ota` และ `verify-ota` เฉพาะ Cuttlefish เครื่องใหม่ ยังไม่มีผลการบูตหรือ OTA บนอุปกรณ์

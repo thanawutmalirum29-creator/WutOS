@@ -24,6 +24,14 @@ case "$*" in
         if [[ $FAULT == restart && $step == 3 ]]; then echo 1235; else echo 1234; fi ;;
     'pm path dev.wut.os') echo package:/product/app/WutHome/WutHome.apk ;;
     'pm path dev.wut.browser') echo package:/product/app/WutBrowser/WutBrowser.apk ;;
+    'pm path dev.wut.tasks')
+        if [[ $FAULT == wrong_tasks ]]; then echo package:/data/app/tasks.apk
+        else echo package:/system_ext/app/WutTasks/WutTasks.apk; fi ;;
+    'dumpsys package dev.wut.tasks')
+        echo '    android.permission.REAL_GET_TASKS: granted=true'
+        echo '    android.permission.START_TASKS_FROM_RECENTS: granted=true'
+        if [[ $FAULT == task_grant ]]; then echo '    android.permission.REMOVE_TASKS: granted=false'
+        else echo '    android.permission.REMOVE_TASKS: granted=true'; fi ;;
     'ime list -a -s') echo dev.wut.os/.WutKeyboard ;;
     'settings --user 0 get secure default_input_method')
         if [[ $FAULT == wrong_ime ]]; then echo other/.IME; else echo dev.wut.os/.WutKeyboard; fi ;;
