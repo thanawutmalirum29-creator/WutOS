@@ -36,6 +36,18 @@ public final class ToolsTest {
         check(Double.isNaN(ToolsPolicy.cpuPercent(-1, 2000)));
         check(Double.isNaN(ToolsPolicy.cpuPercent(0, 0)));
 
+        ToolsPolicy.Deadlines samples = new ToolsPolicy.Deadlines();
+        samples.add(0, 16000000);
+        samples.add(-1, 16000000);
+        samples.add(12000000, -1);
+        check(samples.measured == 0 && samples.late == 0);
+        samples.add(12000000, 16666667);
+        samples.add(12000000, 8333333);
+        samples.add(8333333, 8333333);
+        check(samples.measured == 3 && samples.late == 1);
+        samples.reset();
+        check(samples.measured == 0 && samples.late == 0);
+
         Locale before = Locale.getDefault();
         try {
             Locale.setDefault(new Locale("tr", "TR"));

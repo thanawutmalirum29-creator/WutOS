@@ -28,7 +28,8 @@ public final class PerformanceActivity extends Activity {
     private final Runnable tick = this::sample;
     private boolean running, observing;
     private long cpuStart, wallStart, frameNs, gpuNs, frames, gpuFrames;
-    private TextView cpu, frame, gpu, memory, storage, battery, temperature, network, mode, detail;
+    private final ToolsPolicy.Deadlines deadlines = new ToolsPolicy.Deadlines();
+    private TextView cpu, frame, deadline, gpu, memory, storage, battery, temperature, network, mode, detail;
     private String[] modes;
 
     private final Window.OnFrameMetricsAvailableListener listener = (window, metrics, dropped) -> {
@@ -39,6 +40,7 @@ public final class PerformanceActivity extends Activity {
             frameNs += duration;
         }
         if (Build.VERSION.SDK_INT >= 31) {
+            deadlines.add(duration, metrics.getMetric(FrameMetrics.DEADLINE));
             long durationGpu = metrics.getMetric(FrameMetrics.GPU_DURATION);
             if (durationGpu > 0) {
                 gpuFrames++;
@@ -66,8 +68,10 @@ public final class PerformanceActivity extends Activity {
         LinearLayout app = card(page, R.string.tools_process);
         cpu = field(app, R.string.tools_cpu);
         frame = field(app, R.string.tools_frame);
+        deadline = field(app, R.string.tools_deadline);
         gpu = field(app, R.string.tools_gpu);
         app.addView(Ui.text(this, getString(R.string.tools_note), 13, Ui.muted(this)));
+        app.addView(Ui.button(this, getString(R.string.tools_restart), v -> restartSamples()));
         LinearLayout system = card(page, R.string.tools_device);
         memory = field(system, R.string.tools_ram);
         storage = field(system, R.string.tools_storage);
@@ -128,10 +132,16 @@ public final class PerformanceActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         running = true;
+        getWindow().getDecorView().post(observeFrames);
+        restartSamples();
+    }
+
+    private void restartSamples() {
+        handler.removeCallbacks(tick);
+        deadlines.reset();
         frameNs = gpuNs = frames = gpuFrames = 0;
         cpuStart = Process.getElapsedCpuTime();
         wallStart = SystemClock.uptimeMillis();
-        getWindow().getDecorView().post(observeFrames);
         sample();
     }
 
@@ -162,6 +172,9 @@ public final class PerformanceActivity extends Activity {
         wallStart = now;
         frame.setText(frames == 0 ? unavailable :
                 getString(R.string.tools_ms, frameNs / 1_000_000.0 / frames, frames));
+        deadline.setText(deadlines.measured == 0 ? unavailable :
+                getString(R.string.tools_late, deadlines.late, deadlines.measured,
+                        100.0 * deadlines.late / deadlines.measured));
         gpu.setText(gpuFrames == 0 ? unavailable :
                 getString(R.string.tools_ms, gpuNs / 1_000_000.0 / gpuFrames, gpuFrames));
 

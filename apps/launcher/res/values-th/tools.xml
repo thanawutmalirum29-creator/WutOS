@@ -20,7 +20,10 @@
     <string name="tools_cpu" formatted="false">การใช้ CPU ของแอป · 100% ต่อคอร์</string>
     <string name="tools_frame">เวลาเฉลี่ยต่อเฟรม</string>
     <string name="tools_gpu">เวลาเฉลี่ยของ GPU ต่อเฟรม</string>
-    <string name="tools_note">วัดจากเฟรมตัวอย่างของหน้านี้ตั้งแต่กลับมาใช้งาน การวัดเวลา GPU ต้องใช้ Android 12 ขึ้นไปและไดรเวอร์ที่รองรับ</string>
+    <string name="tools_deadline">เฟรมที่ใช้เวลาเกินกำหนดของ Android</string>
+    <string name="tools_late">%1$d จาก %2$d · %3$.1f%%</string>
+    <string name="tools_restart">เริ่มวัดใหม่</string>
+    <string name="tools_note">วัดเฉพาะหน้านี้ตั้งแต่กลับมาใช้งานหรือเริ่มวัดใหม่ การวัดเวลา GPU และเวลาที่กำหนดต่อเฟรมต้องใช้ Android 12 ขึ้นไปและอุปกรณ์ที่รองรับ</string>
     <string name="tools_ram">RAM ที่พร้อมใช้งาน</string>
     <string name="tools_storage">พื้นที่ว่างบนไดรฟ์ที่ติดตั้งแอป</string>
     <string name="tools_battery">ระดับแบตเตอรี่</string>
@@ -57,7 +60,11 @@
     <string name="tools_copy_here">คัดลอกมาที่นี่</string>
     <string name="tools_need_move">เลือกโฟลเดอร์อื่นที่เขียนได้จากผู้ให้บริการพื้นที่เก็บข้อมูลรายเดิม</string>
     <string name="tools_need_copy">เลือกโฟลเดอร์อื่นที่เขียนได้</string>
-    <string name="tools_limit">แสดงและค้นหาเฉพาะ %1$d รายการแรกที่ Android ส่งกลับมา</string>
+    <string name="tools_limit">แสดงสูงสุด %1$d รายการ พิมพ์ชื่อเพื่อค้นหาทั้งโฟลเดอร์</string>
+    <string name="tools_match_count">พบ %1$d รายการ</string>
+    <string name="tools_match_limit">แสดงผลการค้นหา %1$d รายการแรก พิมพ์ชื่อให้เจาะจงขึ้นเพื่อดูรายการอื่น</string>
+    <string name="tools_searching">กำลังค้นหาในโฟลเดอร์นี้… ล้างข้อความเพื่อหยุดค้นหา</string>
+    <string name="tools_search_error">ค้นหาไม่สำเร็จ ลองเลือกโฟลเดอร์อีกครั้งหรือเปลี่ยนคำค้น</string>
     <string name="tools_search">ค้นหาในโฟลเดอร์นี้</string>
     <string name="tools_empty">ไม่พบรายการ</string>
     <string name="tools_no_folders">ไม่พบโฟลเดอร์ย่อย</string>

@@ -7,6 +7,7 @@ import android.content.ContentResolver;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
@@ -24,6 +25,9 @@ import android.widget.Toast;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.Future;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 import dev.wut.os.SafStorage.Entry;
 import dev.wut.os.SafStorage.Folder;
@@ -48,16 +52,64 @@ public final class FilesActivity extends Activity {
         int message, offset;
         String query = "";
 
+        // A single search thread bounds work even when a provider is slow to cancel.
+        final ScheduledThreadPoolExecutor searches = new ScheduledThreadPoolExecutor(1,
+                task -> new Thread(task, "WutFilesSearch"));
+        Future<?> searchTask;
+        CancellationSignal signal;
+        Folder matches;
+        int searchStatus;
+
         Session(ContentResolver resolver) {
             this.resolver = resolver;
+            searches.setRemoveOnCancelPolicy(true);
+        }
+
+        void cancelSearch() {
+            if (searchTask != null) searchTask.cancel(true);
+            if (signal != null) signal.cancel();
+            searchTask = null;
+            signal = null;
+            matches = null;
+            searchStatus = 0;
+        }
+
+        void filter(String text) {
+            cancelSearch();
+            query = text;
+            offset = 0;
+            // Complete folders are already in memory and need no provider round trip.
+            String term = text.trim();
+            if (folder == null || !folder.truncated || term.isEmpty()) return;
+            CancellationSignal request = new CancellationSignal();
+            signal = request;
+            searchStatus = R.string.tools_searching;
+            Entry directory = folder.directory;
+            boolean foldersOnly = pending != null;
+            searchTask = searches.schedule(() -> {
+                Folder loaded = null;
+                try {
+                    loaded = new Folder(resolver, directory, term, foldersOnly, request);
+                } catch (IOException | RuntimeException ignored) {
+                    // Show a failed scan separately from a successful empty result.
+                }
+                Folder result = loaded;
+                main.post(() -> {
+                    if (signal != request) return;
+                    searchTask = null;
+                    signal = null;
+                    matches = result;
+                    searchStatus = result == null ? R.string.tools_search_error : 0;
+                    if (screen != null) screen.showResults();
+                });
+            }, 250, TimeUnit.MILLISECONDS);
         }
 
         void reload(boolean confirmed) {
             if (worker != null || path.isEmpty()) return;
             Uri uri = path.get(path.size() - 1);
             Transfer task = confirmed ? pending : null;
-            query = "";
-            offset = 0;
+            filter("");
             folder = null;
             message = confirmed ? R.string.tools_transferring : R.string.tools_loading;
             worker = new Thread(() -> {
@@ -113,7 +165,11 @@ public final class FilesActivity extends Activity {
 
     @Override protected void onDestroy() {
         if (session.screen == this) session.screen = null;
-        if (!isChangingConfigurations() && session.worker != null) session.worker.interrupt();
+        if (!isChangingConfigurations()) {
+            session.cancelSearch();
+            session.searches.shutdownNow();
+            if (session.worker != null) session.worker.interrupt();
+        }
         super.onDestroy();
     }
 
@@ -168,7 +224,7 @@ public final class FilesActivity extends Activity {
                     ToolsPolicy.displayName(task.file.name)), true);
             add(page, Ui.button(this, getString(android.R.string.cancel), v -> {
                 session.pending = null;
-                session.offset = 0;
+                session.filter(session.query);
                 render();
             }), 6);
         }
@@ -196,7 +252,6 @@ public final class FilesActivity extends Activity {
         } else {
             add(page, Ui.button(this, getString(R.string.tools_refresh), v -> session.reload(false)), 6);
         }
-        if (session.folder.truncated) label(getString(R.string.tools_limit, SafStorage.LIMIT), false);
         EditText search = new EditText(this);
         search.setSingleLine();
         search.setTextSize(16);
@@ -213,6 +268,7 @@ public final class FilesActivity extends Activity {
         search.setTextColor(Ui.ink(this));
         search.setHintTextColor(Ui.muted(this));
         search.setText(session.query);
+        search.setSelection(search.length());
         search.setMinHeight(Ui.dp(this, 52));
         add(page, search, 8);
         results = new LinearLayout(this);
@@ -222,24 +278,45 @@ public final class FilesActivity extends Activity {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
-                session.query = s.toString();
-                session.offset = 0;
+                session.filter(s.toString());
                 showResults();
             }
         });
         showResults();
     }
 
+    private void notice(String text) {
+        TextView status = Ui.text(this, text, 15, Ui.muted(this));
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        add(results, status, 10);
+    }
+
     private void showResults() {
         results.removeAllViews();
-        List<Entry> filtered = new ArrayList<>();
-        for (Entry entry : session.folder.children) {
-            if ((session.pending == null || entry.directory()) &&
-                    ToolsPolicy.matches(entry.name, session.query)) filtered.add(entry);
+        if (session.searchStatus != 0) {
+            notice(getString(session.searchStatus));
+            return;
+        }
+        List<Entry> filtered;
+        if (session.matches != null) {
+            filtered = session.matches.children;
+            if (session.matches.truncated) {
+                notice(getString(R.string.tools_match_limit, SafStorage.LIMIT));
+            } else if (!filtered.isEmpty()) {
+                notice(getString(R.string.tools_match_count, filtered.size()));
+            }
+        } else {
+            if (session.folder.truncated) notice(getString(R.string.tools_limit, SafStorage.LIMIT));
+            filtered = new ArrayList<>();
+            for (Entry entry : session.folder.children) {
+                if ((session.pending == null || entry.directory()) &&
+                        ToolsPolicy.matches(entry.name, session.query)) filtered.add(entry);
+            }
         }
         if (filtered.isEmpty()) {
-            add(results, Ui.text(this, getString(session.pending == null ?
-                    R.string.tools_empty : R.string.tools_no_folders), 15, Ui.muted(this)), 16);
+            if (session.matches != null || !session.folder.truncated) {
+                notice(getString(session.pending == null ? R.string.tools_empty : R.string.tools_no_folders));
+            }
             return;
         }
         int end = Math.min(session.offset + PAGE_SIZE, filtered.size());
@@ -298,8 +375,8 @@ public final class FilesActivity extends Activity {
                         viewFile(entry);
                     } else {
                         session.pending = new Transfer(session.folder.directory, entry, index == 2);
-                        session.message = session.offset = 0;
-                        session.query = "";
+                        session.message = 0;
+                        session.filter("");
                         render();
                     }
                 }).setNegativeButton(android.R.string.cancel, null).show();

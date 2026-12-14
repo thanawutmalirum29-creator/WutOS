@@ -65,6 +65,8 @@ public final class UpdateJob extends JobService {
                 if (!source.prefs.getBoolean(UpdateSource.AUTO, false)) break;
                 try {
                     source.prefetch(source.refresh(app));
+                } catch (UpdateSource.RateLimited limit) {
+                    break;
                 } catch (IOException | RuntimeException failure) {
                     // Keep the last checked metadata and wait for the next scheduled run.
                 }

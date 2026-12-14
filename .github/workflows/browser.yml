@@ -4,10 +4,43 @@ on:
     - cron: '13 4 * * *'
   workflow_dispatch:
   pull_request:
-    paths: ['scripts/browser-release.py', 'scripts/browser-smoke.py', 'scripts/update_smoke.py', 'apps/launcher/src/dev/wut/os/Browser.java', 'system/browser/**', 'tests/tools/device/**', 'apps/launcher/src/dev/wut/os/Update*.java', '.github/workflows/browser.yml']
+    paths:
+      - 'keyboard/standard.json'
+      - 'keyboard/generate.py'
+      - 'apps/launcher/src/dev/wut/os/KeyboardStandard.java'
+      - 'tests/browser/**'
+      - 'scripts/browser-release.py'
+      - 'scripts/browser-smoke.py'
+      - 'scripts/update_smoke.py'
+      - 'apps/launcher/src/dev/wut/os/Browser.java'
+      - 'system/browser/**'
+      - 'tests/tools/device/**'
+      - 'apps/launcher/src/dev/wut/os/Update*.java'
+      - '.github/workflows/browser.yml'
 permissions:
   contents: read
 jobs:
+  verify-keyboard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Compare generated keyboard data with one revision of Browser main
+        shell: bash
+        run: |
+          repo=thanawutmalirum29-creator/Wut-Browser
+          sha=$(git ls-remote --exit-code "https://github.com/$repo.git" refs/heads/main | cut -f1)
+          [[ $sha =~ ^[a-f0-9]{40}$ ]]
+          echo "Wut Browser [main $sha](https://github.com/$repo/commit/$sha)" >> "$GITHUB_STEP_SUMMARY"
+          browser=$(mktemp -d)
+          for file in app/src/main/{assets/cloud/keyboard.js,java/dev/wut/browser/ui/KeyboardStandard.java}; do
+            mkdir -p "$browser/${file%/*}"
+            curl -fsS --retry 2 --max-time 30 --max-filesize 1048576 \
+              "https://raw.githubusercontent.com/$repo/$sha/$file" -o "$browser/$file"
+          done
+          python3 keyboard/generate.py --check --browser "$browser" | tee -a "$GITHUB_STEP_SUMMARY"
   verify-release:
     strategy:
       fail-fast: false
@@ -72,6 +105,7 @@ jobs:
           script: |
             WUT_TEST_BROWSER_DIR=build bash tests/tools/device/run.sh
             WUT_SMOKE_TIMEOUT=100 python3 scripts/browser-smoke.py ${{ matrix.mode == 'upgrade' && '--upgrade' || '--update-center' }}
+            if [ "${{ matrix.mode }}" = install ]; then WUT_SMOKE_TIMEOUT=100 PYTHONPATH=scripts python3 tests/browser/default_role.py; fi
       - name: Save public update and Browser launch evidence
         if: always() && github.event_name != 'schedule'
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6

@@ -167,6 +167,25 @@ final class UpdatePolicy {
         }
     }
 
+    // Both repositories share the anonymous GitHub API quota. An unrelated 403
+    // must remain an access error. GitHub sends numeric Retry-After in seconds.
+    static final long MAX_BACKOFF_SECONDS = 86400;
+
+    private static long seconds(String field) {
+        if (field == null || !field.matches("[0-9]{1,12}")) return 0;
+        return Long.parseLong(field);
+    }
+
+    static long retryDelaySeconds(int status, String retryAfter, String remaining,
+                                  String reset, long nowSeconds) {
+        if (status != 403 && status != 429) return 0;
+        boolean exhausted = "0".equals(remaining);
+        long delay = seconds(retryAfter);
+        if (status == 403 && !exhausted && delay == 0) return 0;
+        if (exhausted) delay = Math.max(delay, seconds(reset) - nowSeconds);
+        return delay > 0 ? Math.min(delay, MAX_BACKOFF_SECONDS) : 60;
+    }
+
     static boolean validVersion(String version) {
         return version != null && VERSION.matcher(version).matches();
     }
