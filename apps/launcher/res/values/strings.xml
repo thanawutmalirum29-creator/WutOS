@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">Wut Home</string>
+    <string name="back">Back</string>
+    <string name="welcome">Welcome to WutOS</string>
+    <string name="edition">APK Edition  •  0.1.0</string>
+    <string name="intro">Try Wut Home, search your apps and personalise your space. Everything works offline.</string>
+    <string name="disclaimer">This is a launcher. Android still controls your lock screen, power button and authentication. You can change your default home app at any time.</string>
+    <string name="start">Explore Wut Home</string>
+    <string name="set_home">Set default home app</string>
+    <string name="is_home">Wut Home is your default. Change home app</string>
+    <string name="settings">Wut Settings</string>
+    <string name="all_apps">All apps</string>
+    <string name="drawer">Open all apps</string>
+    <string name="search_apps">Search apps</string>
+    <string name="no_apps">No matching apps</string>
+    <string name="no_launch">This app is no longer available.</string>
+    <string name="clear">Clear search</string>
+    <string name="unavailable">This option is unavailable on this device.</string>
+    <string name="dock_add">Pin to dock</string>
+    <string name="dock_remove">Unpin from dock</string>
+    <string name="dock_move">Move to first position</string>
+    <string name="dock_full">Replace a dock app</string>
+    <string name="details">App info</string>
+    <string name="folder">My apps</string>
+    <string name="add_folder">Add to folder</string>
+    <string name="remove_folder">Remove from folder</string>
+    <string name="new_folder">New folder</string>
+    <string name="folder_name">Folder name</string>
+    <string name="rename">Rename</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="widget_add">Add widget</string>
+    <string name="widget_remove">Remove widget</string>
+    <string name="widget_choose">Choose a widget</string>
+    <string name="settings_search">Search settings</string>
+    <string name="personal">Personalisation</string>
+    <string name="appearance">Colour mode</string>
+    <string name="dynamic">Use Android dynamic colours</string>
+    <string name="wallpaper">Home wallpaper</string>
+    <string name="sort">App order</string>
+    <string name="tools">Wut apps</string>
+    <string name="keyboard_enable">Enable Wut Keyboard</string>
+    <string name="keyboard_pick">Choose keyboard</string>
+    <string name="device">Android settings</string>
+    <string name="display">Display</string>
+    <string name="sound">Sound</string>
+    <string name="battery">Battery</string>
+    <string name="storage">Storage</string>
+    <string name="applications">Apps</string>
+    <string name="network">Network and internet</string>
+    <string name="language">Languages</string>
+    <string name="privacy">Privacy</string>
+    <string name="security">Security</string>
+    <string name="about">Device information</string>
+    <string name="on_label">On</string>
+    <string name="off_label">Off</string>
+    <string name="alphabet">Alphabetical</string>
+    <string name="reverse">Reverse alphabetical</string>
+    <string name="no_settings">No matching settings</string>
+    <string name="apps_hint">Long press an app to pin it or add it to a folder.</string>
+    <string name="files_short">Files</string>
+    <string name="monitor_short">Monitor</string>
+    <string name="widgets">Widgets</string>
+    <string name="browser_short">Browser</string>
+    <string name="lock_short">Lock preview</string>
+    <string name="search_short">Search</string>
+    <string name="remove">Remove</string>
+    <string name="widget_none">No widgets available on this device.</string>
+    <string name="browser_get">Get Wut Browser</string>
+    <string name="browser_default">Choose default browser</string>
+    <string name="browser_webview">Android has no active WebView provider. Enable or update Android System WebView in Android settings, then reopen Wut Browser.</string>
+    <string name="browser_hint">Web links need a Wut Browser release that supports the Android browser role. Check the Update Center for new versions.</string>
+    <string-array name="wallpapers">
+        <item>Lagoon</item>
+        <item>Dusk</item>
+        <item>Midnight</item>
+        <item>AMOLED</item>
+    </string-array>
+    <string-array name="themes">
+        <item>System</item>
+        <item>Light</item>
+        <item>Dark</item>
+        <item>AMOLED black</item>
+    </string-array>
+</resources>

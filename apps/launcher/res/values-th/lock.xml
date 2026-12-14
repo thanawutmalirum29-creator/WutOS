@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_settings_title">หน้าจอล็อกและการแสดงผล</string>
+    <string name="lock_settings_notice">ทดลองดีไซน์ใน WutOS เครื่องยังปลดล็อกอยู่ ท่าทางการแตะใช้ได้เฉพาะบริเวณนาฬิกาในหน้าตัวอย่าง</string>
+    <string name="lock_open">ดูตัวอย่างหน้าจอล็อก</string>
+    <string name="lock_personalize">นาฬิกาและภาพพื้นหลัง</string>
+    <string name="lock_wallpaper">ภาพพื้นหลัง</string>
+    <string name="lock_follow_home">ใช้รูปเดียวกับ Wut Home</string>
+    <string name="lock_position">ตำแหน่งนาฬิกา</string>
+    <string name="lock_format">รูปแบบเวลา</string>
+    <string name="lock_size">ขนาดนาฬิกา</string>
+    <string name="lock_face">แบบตัวอักษร</string>
+    <string name="lock_color">สีนาฬิกา</string>
+    <string name="lock_sample">แสดงการแจ้งเตือนตัวอย่าง</string>
+    <string name="lock_sample_detail">การแจ้งเตือนตัวอย่าง</string>
+    <string name="lock_transitions">การเคลื่อนไหวและท่าทาง</string>
+    <string name="lock_speed">ความเร็วแอนิเมชันของ WutOS</string>
+    <string name="lock_wake_animation">แอนิเมชันเปิดหน้าจอ</string>
+    <string name="lock_sleep_animation">ค่อย ๆ มืดลงเมื่อพักหน้าจอ</string>
+    <string name="lock_unlock_animation">แอนิเมชันปลดล็อก</string>
+    <string name="lock_double_sleep">แตะสองครั้งเพื่อพักหน้าจอ</string>
+    <string name="lock_double_wake">แตะสองครั้งเพื่อเปิดหน้าจอ</string>
+    <string name="lock_after">หลังทดสอบปลดล็อก</string>
+    <string name="lock_ambient">Always On Display</string>
+    <string name="lock_schedule">ช่วงเวลาที่ทดลองได้</string>
+    <string name="lock_ambient_notice" formatted="false">แตะ AOD ในหน้าตัวอย่างเพื่อทดลอง นาฬิกาจะขยับตำแหน่งทุกนาที ตัวอย่างหยุดเมื่อแบตเตอรี่เหลือ 15% หรือน้อยกว่า และไม่บังคับให้จอเปิดค้าง</string>
+    <string name="lock_android">การทำงานของ Android</string>
+    <string name="lock_unsupported">Android ดูแลการล็อกจริง การโทรฉุกเฉิน ไฟฉาย การแจ้งเตือน การตรวจจับเมื่ออยู่ในกระเป๋า และการเปิดปิดจอ WutOS ไม่อ่านการแจ้งเตือน การทดสอบยืนยันตัวตนใช้หน้าต่างของ Android</string>
+    <string name="lock_title">Wut Lock  ·  ตัวอย่าง</string>
+    <string name="lock_aod_title">AOD  ·  ตัวอย่าง</string>
+    <string name="lock_sleep_title">พักจอ  ·  ตัวอย่าง</string>
+    <string name="lock_close">ปิด</string>
+    <string name="lock_camera">กล้อง</string>
+    <string name="lock_dial">แป้นโทรศัพท์</string>
+    <string name="lock_sleep">พักจอ</string>
+    <string name="lock_wake">เปิดจอ</string>
+    <string name="lock_aod">AOD</string>
+    <string name="lock_aod_detail">ตัวอย่าง Always On Display</string>
+    <string name="lock_aod_blocked" formatted="false">อยู่นอกเวลาทดลอง AOD หรือแบตเตอรี่เหลือไม่เกิน 15%</string>
+    <string name="lock_sleep_detail">จอยังเปิดอยู่  ·  ตัวอย่างเท่านั้น</string>
+    <string name="lock_exit">ทดลองปลดล็อก</string>
+    <string name="lock_auth">ทดสอบการยืนยันตัวตนของ Android</string>
+    <string name="lock_auth_detail">การทดสอบใน WutOS ขณะที่อุปกรณ์ปลดล็อกอยู่</string>
+    <string name="lock_auth_unavailable">เครื่องปลดล็อกอยู่  ·  ไม่ได้ตั้งรหัสล็อกหน้าจอ</string>
+    <string name="lock_auth_unlocked">เครื่องปลดล็อกอยู่  ·  ตัวอย่างเท่านั้น</string>
+    <string name="lock_auth_cancel">Android ยังไม่ได้ยืนยันตัวตน</string>
+    <string name="lock_unsupported_action">อุปกรณ์นี้ไม่รองรับ</string>
+    <string name="lock_notification">WutOS  ·  การแจ้งเตือนตัวอย่าง\nนาฬิกาใหม่พร้อมใช้งานแล้ว</string>
+    <string name="lock_wifi">Wi-Fi</string>
+    <string name="lock_mobile">เครือข่ายมือถือ</string>
+    <string name="lock_connected">เชื่อมต่อแล้ว</string>
+    <string name="lock_offline">ออฟไลน์</string>
+    <string name="lock_charging">กำลังชาร์จ</string>
+    <string name="lock_full">ชาร์จเต็มแล้ว</string>
+    <string name="lock_battery">%1$d%%</string>
+    <string name="lock_separator">%1$s  ·  %2$s</string>
+    <string-array name="lock_positions">
+        <item>กลาง</item>
+        <item>ซ้าย</item>
+        <item>ขวา</item>
+    </string-array>
+    <string-array name="lock_formats">
+        <item>ตามระบบ</item>
+        <item>24 ชั่วโมง</item>
+        <item>12 ชั่วโมง</item>
+    </string-array>
+    <string-array name="lock_sizes">
+        <item>มาตรฐาน</item>
+        <item>เล็ก</item>
+        <item>ใหญ่</item>
+    </string-array>
+    <string-array name="lock_faces">
+        <item>ไม่มีเชิง</item>
+        <item>มีเชิง</item>
+        <item>ตัวกว้างเท่ากัน</item>
+    </string-array>
+    <string-array name="lock_colors">
+        <item>มุก</item>
+        <item>มิ้นต์</item>
+        <item>แอปริคอต</item>
+        <item>ม่วงอ่อน</item>
+    </string-array>
+    <string-array name="lock_speeds">
+        <item>ปิด</item>
+        <item>เร็ว</item>
+        <item>สมดุล</item>
+        <item>นุ่มนวล</item>
+    </string-array>
+    <string-array name="lock_returns">
+        <item>หน้าก่อนหน้า</item>
+        <item>Wut Home</item>
+    </string-array>
+    <string-array name="lock_schedules">
+        <item>ตลอดวัน</item>
+        <item>07:00–22:00</item>
+        <item>22:00–07:00</item>
+    </string-array>
+</resources>

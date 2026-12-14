@@ -1,0 +1,14 @@
+<resources>
+    <color name="ink">#101627</color>
+    <style name="Wut" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#006451</item>
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:navigationBarColor">@color/ink</item>
+        <item name="android:statusBarColor">@color/ink</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="Wut.Start" parent="Wut">
+        <item name="android:windowBackground">@drawable/start</item>
+    </style>
+</resources>

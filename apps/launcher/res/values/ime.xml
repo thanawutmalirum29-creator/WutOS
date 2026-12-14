@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">Wut Keyboard</string>
+    <string name="ime_english">English</string>
+    <string name="ime_thai">Thai</string>
+    <string name="ime_copy">Copy</string>
+    <string name="ime_paste">Paste</string>
+    <string name="ime_picker">Keyboards</string>
+    <string name="ime_hide">Hide</string>
+    <string name="ime_shift">Shift</string>
+    <string name="ime_shift_on">Shift on</string>
+    <string name="ime_shift_lock">Shift locked</string>
+    <string name="ime_delete">Backspace</string>
+    <string name="ime_space">Space</string>
+    <string name="ime_symbols">Numbers and symbols</string>
+    <string name="ime_enter">Enter</string>
+    <string name="ime_go">Go</string>
+    <string name="ime_search">Search</string>
+    <string name="ime_send">Send</string>
+    <string name="ime_next">Next</string>
+    <string name="ime_done">Done</string>
+    <string name="ime_prev">Previous</string>
+    <string name="ime_cut">Cut</string>
+    <string name="ime_all">Select all</string>
+    <string name="ime_left">Move left</string>
+    <string name="ime_right">Move right</string>
+    <string name="ime_settings">Keyboard settings</string>
+    <string name="ime_close">Close</string>
+    <string name="ime_mode">Theme</string>
+    <string name="ime_system">System</string>
+    <string name="ime_light">Light</string>
+    <string name="ime_dark">Dark</string>
+    <string name="ime_black">AMOLED</string>
+    <string name="ime_height">Height</string>
+    <string name="ime_compact">Compact</string>
+    <string name="ime_standard">Standard</string>
+    <string name="ime_tall">Tall</string>
+    <string name="ime_haptics">Vibration</string>
+    <string name="ime_sound">Sound</string>
+    <string name="ime_enabled">On</string>
+    <string name="ime_disabled">Off</string>
+    <string name="ime_extra">More symbols</string>
+    <string name="ime_numbers">Numbers</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_name">แป้นพิมพ์ Wut</string>
+    <string name="ime_english">ภาษาอังกฤษ</string>
+    <string name="ime_thai">ภาษาไทย</string>
+    <string name="ime_copy">คัดลอก</string>
+    <string name="ime_paste">วาง</string>
+    <string name="ime_picker">แป้นพิมพ์</string>
+    <string name="ime_hide">ซ่อน</string>
+    <string name="ime_shift">ยกแคร่</string>
+    <string name="ime_shift_on">เปิดยกแคร่</string>
+    <string name="ime_shift_lock">ล็อกยกแคร่</string>
+    <string name="ime_delete">ลบ</string>
+    <string name="ime_space">เว้นวรรค</string>
+    <string name="ime_symbols">ตัวเลขและสัญลักษณ์</string>
+    <string name="ime_enter">ขึ้นบรรทัดใหม่</string>
+    <string name="ime_go">ไป</string>
+    <string name="ime_search">ค้นหา</string>
+    <string name="ime_send">ส่ง</string>
+    <string name="ime_next">ถัดไป</string>
+    <string name="ime_done">เสร็จ</string>
+    <string name="ime_prev">ก่อนหน้า</string>
+    <string name="ime_cut">ตัด</string>
+    <string name="ime_all">เลือกทั้งหมด</string>
+    <string name="ime_left">เลื่อนไปทางซ้าย</string>
+    <string name="ime_right">เลื่อนไปทางขวา</string>
+    <string name="ime_settings">ตั้งค่าแป้นพิมพ์</string>
+    <string name="ime_close">ปิด</string>
+    <string name="ime_mode">ธีม</string>
+    <string name="ime_system">ระบบ</string>
+    <string name="ime_light">สว่าง</string>
+    <string name="ime_dark">มืด</string>
+    <string name="ime_black">AMOLED</string>
+    <string name="ime_height">ความสูง</string>
+    <string name="ime_compact">กะทัดรัด</string>
+    <string name="ime_standard">มาตรฐาน</string>
+    <string name="ime_tall">สูง</string>
+    <string name="ime_haptics">การสั่น</string>
+    <string name="ime_sound">เสียง</string>
+    <string name="ime_enabled">เปิด</string>
+    <string name="ime_disabled">ปิด</string>
+    <string name="ime_extra">สัญลักษณ์เพิ่มเติม</string>
+    <string name="ime_numbers">ตัวเลข</string>
+</resources>

@@ -1,0 +1,117 @@
+name: APK Edition
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['apps/**', 'keyboard/**', 'cloud/**', 'scripts/**', 'tests/**', '.github/workflows/**']
+  push:
+    branches: [main]
+    paths: ['apps/**', 'keyboard/**', 'cloud/**', 'scripts/**', 'tests/**', '.github/workflows/apk.yml']
+permissions:
+  contents: read
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          cmdline-tools-version: '13114758'
+          packages: platform-tools
+      - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Check permissions and dependencies, run host tests, build, sign, lint
+        run: bash scripts/verify.sh
+      - name: Preserve diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: lint
+          path: build/lint.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: WutOS-test
+          if-no-files-found: error
+          path: |
+            build/WutOS.apk
+            build/WutOS.apk.sha256
+  android:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: WutOS-test
+          path: build
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          cmdline-tools-version: '13114758'
+          packages: platform-tools
+      - name: Prepare SDK and hardware acceleration
+        run: |
+          (cd build && sha256sum -c WutOS.apk.sha256)
+          sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+          sudo chown "$USER" /dev/kvm
+      - name: Cache the public Android 35 emulator image
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ env.ANDROID_HOME }}/system-images/android-35/google_apis/x86_64
+          key: wut-android-35-google-x86_64-linux-v1
+      - name: Install the signed artifact and exercise Home, display previews and storage
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: '35'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          cores: 2
+          ram-size: 4096M
+          disable-animations: true
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: |
+            python3 scripts/smoke.py build/WutOS.apk
+            bash tests/tools/device/run.sh
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: Android-screens
+          path: build/*.png
+  preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          name: WutOS-test
+      - name: Publish the exact tested APK once, as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v0.1.0-alpha.1
+        run: |
+          sha256sum -c WutOS.apk.sha256
+          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" WutOS.apk WutOS.apk.sha256 \
+            --target "$GITHUB_SHA" --prerelease --generate-notes \
+            --title "WutOS 0.1.0 · APK Edition alpha 1" \
+            --notes "Test launcher for Android 8+. Includes Wut Keyboard, Files, performance and lock/AOD previews. Android retains authentication and installation control. Test signing key for this build only. Wut Browser is an optional separate signed download. This is not a flashable ROM."

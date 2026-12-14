@@ -1,0 +1,26 @@
+python_binary_host {
+    name: "wutos_boot_frames",
+    main: "generate.py",
+    srcs: ["generate.py"],
+}
+
+genrule {
+    name: "wutos_boot_archive",
+    tools: ["wutos_boot_frames"],
+    out: ["bootanimation.zip"],
+    cmd: "$(location wutos_boot_frames) $(out)",
+}
+
+prebuilt_media {
+    name: "WutBootAnimation",
+    product_specific: true,
+    src: ":wutos_boot_archive",
+    filename: "bootanimation.zip",
+}
+
+prebuilt_media {
+    name: "WutBootAnimationDark",
+    product_specific: true,
+    src: ":wutos_boot_archive",
+    filename: "bootanimation-dark.zip",
+}

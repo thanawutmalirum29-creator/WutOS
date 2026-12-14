@@ -1,0 +1,13 @@
+/build/
+/local.properties
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.pem
+*.p12
+.env
+.gradle/
+.idea/
+__pycache__/
+/system/browser/WutBrowser.apk

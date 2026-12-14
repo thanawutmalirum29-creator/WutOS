@@ -1,0 +1,6 @@
+// Added to upstream SystemUI-core by the two-line patch in this directory.
+filegroup {
+    name: "wutos_systemui_sources",
+    srcs: ["DisplayController.java", "WutDisplayStartable.kt"],
+    visibility: ["//frameworks/base/packages/SystemUI:__pkg__"],
+}
