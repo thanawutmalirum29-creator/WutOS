@@ -43,6 +43,7 @@ public final class LockSettingsActivity extends Activity {
 
     enum Toggle {
         SAMPLE(R.string.lock_sample, false),
+        SLEEP_AOD(R.string.lock_sleep_aod, false),
         WAKE(R.string.lock_wake_animation, true),
         SLEEP(R.string.lock_sleep_animation, true),
         EXIT(R.string.lock_unlock_animation, true),
@@ -91,6 +92,7 @@ public final class LockSettingsActivity extends Activity {
         toggle(Toggle.DOUBLE_WAKE);
 
         heading(R.string.lock_ambient);
+        toggle(Toggle.SLEEP_AOD);
         choice(Choice.SCHEDULE);
         note(R.string.lock_ambient_notice);
         heading(R.string.lock_android);

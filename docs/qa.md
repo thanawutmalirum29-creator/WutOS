@@ -14,12 +14,15 @@ From the repository root, run the following after SDK setup.
 scripts/test.sh
 scripts/build.sh
 python3 scripts/smoke.py build/WutOS.apk
+bash tests/ime/device/run.sh
 bash tests/tools/device/run.sh
 ```
 
-The UI script installs the supplied APK with `adb install -r`. It waits for IME registration and uses `am start -W`. If the stock launcher took focus during boot, the initial launch can be repeated once. The script opens Wut Home by explicit intent, accepts the welcome screen if present, finds Settings through app search and waits for the Android package `com.android.settings`. It then opens Wut Home again, exercises the in-app sleep, wake, AOD and preview exit actions, and searches Wut Settings for the lock controls. It leaves the APK installed with lock settings visible. Android's home role, credentials, permissions and IME selection stay unchanged.
+The UI script installs the supplied APK with `adb install -r`. It waits for IME registration and uses `am start -W`. If the stock launcher took focus during boot, the initial launch can be repeated once. The script opens Wut Home by explicit intent, accepts the welcome screen if present, finds Settings through app search and waits for the Android package `com.android.settings`. It then opens Wut Home again, exercises the in-app sleep, wake, AOD and preview exit actions, and searches Wut Settings for the lock controls. On an emulator, the script turns on **Show AOD after Sleep in the preview**, checks the automatic transition and simulates 15% charge. It resets battery simulation even if that assertion fails. A successful run wakes the preview, turns off the switch and returns to lock settings. Use a fresh test profile if the run is interrupted. Android's home role, credentials and permissions stay unchanged.
 
-Each UI wait is bounded. A failed wait on GitHub Actions also captures the visible test screen. Set `WUT_SMOKE_TIMEOUT=180` for slow software emulation. Missing UI, a failed command, a corrupt capture or a new WutOS crash or ANR in Android's event buffer fails the run. On success, review the six PNGs under `build/` for layout and contrast. The separate tools fixture uses a disposable app and a synthetic Android DocumentsProvider. The host suite covers state transitions including interrupted animations, stale authentication responses and scheduled AOD battery cutoffs.
+The [IME fixture](keyboard.md) temporarily changes the keyboard selection and tests the installed service from a separate app. It verifies restoration of the original selection, enabled list and hardware keyboard setting. The fixture never saves editor text or screenshots.
+
+Each UI wait is bounded. A failed wait on GitHub Actions also captures the visible test screen. Set `WUT_SMOKE_TIMEOUT=180` for slow software emulation. Missing UI, a failed command, a corrupt capture or a new WutOS crash or ANR in Android's event buffer fails the run. On success, review the PNGs, including `aod-settings`, `sleep-aod` and `aod-cutoff`, under `build/` for layout and contrast. The separate tools fixture uses a disposable app and a synthetic Android DocumentsProvider. The host suite covers state transitions including interrupted animations, stale authentication responses and scheduled AOD battery cutoffs.
 
 ## Device acceptance matrix
 

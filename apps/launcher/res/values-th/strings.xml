@@ -2,7 +2,8 @@
     <string name="app_name">Wut Home</string>
     <string name="back">กลับ</string>
     <string name="welcome">ยินดีต้อนรับสู่ WutOS</string>
-    <string name="edition">รุ่น APK  •  0.1.0</string>
+    <string name="edition">รุ่น APK  •  %1$s</string>
+    <string name="edition_system">รุ่นระบบ  •  %1$s</string>
     <string name="intro">ลองใช้ Wut Home ค้นหาแอปและจัดหน้าจอในแบบของคุณได้แม้ออฟไลน์</string>
     <string name="disclaimer">แอปนี้เป็นตัวเรียกใช้งาน Android ยังคงดูแลหน้าจอล็อก ปุ่มเปิดปิด และการยืนยันตัวตน คุณเปลี่ยนแอปหน้าหลักได้ทุกเมื่อ</string>
     <string name="start">เริ่มใช้ Wut Home</string>

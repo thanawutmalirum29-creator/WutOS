@@ -3,6 +3,8 @@ package dev.wut.os;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.net.URL;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.w3c.dom.Element;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import java.nio.charset.StandardCharsets;
@@ -38,6 +40,40 @@ public final class UpdatePolicyTest {
                 "sha256:" + digest, 13238406, "Fixture");
     }
 
+    private static void offers(Release browser, Package before, Package after, Release os) {
+        Offer update = new Offer(App.BROWSER, browser, before);
+        check(update.canUpdate() && update.stillEligible(before));
+        check(update.refreshed(stable(App.BROWSER, "0.1.9", NEW)) == update);
+        check(update.refreshed(null) == null && update.refreshed(os) == null);
+        check(update.refreshed(stable(App.BROWSER, "0.2.0", NEW)) == null);
+        check(update.refreshed(stable(App.BROWSER, "0.1.9", BASE)) == null);
+        check(update.refreshed(new Release(App.BROWSER, "v0.1.9", false, false,
+                App.BROWSER.url("0.1.9"), "sha256:" + NEW, browser.size - 1, "")) == null);
+        // A queued update cannot silently become a fresh installation, or vice versa.
+        check(!update.stillEligible(null) && !update.stillEligible(after));
+        check(!update.stillEligible(new Package(before.id, before.version, 8, before.signer)));
+        check(!update.stillEligible(new Package(before.id, "0.1.7", before.code, before.signer)));
+        check(!update.stillEligible(new Package(before.id, before.version, before.code, OS_CERT)));
+        Offer get = new Offer(App.BROWSER, null, null);
+        check(!get.canUpdate() && !get.stillEligible(null));
+        Offer firstDownload = get.refreshed(browser);
+        check(!firstDownload.canUpdate() && firstDownload.stillEligible(null));
+        check(!firstDownload.stillEligible(before));
+        check(firstDownload.refreshed(stable(App.BROWSER, "0.2.0", NEW)) == null);
+        check(new Offer(App.OS, null, null).refreshed(os) == null);
+        check(new Offer(App.BROWSER, null, before).refreshed(browser) == null);
+    }
+
+    private static void networks() {
+        check(networkAllowed(true, true, true, true, false));
+        check(networkAllowed(true, true, false, false, true));
+        check(!networkAllowed(false, true, false, true, false));
+        check(!networkAllowed(true, false, false, true, false));
+        check(!networkAllowed(true, true, true, false, true));
+        check(!networkAllowed(true, true, true, true, true));
+        check(!networkAllowed(true, true, true, false, false));
+    }
+
     private static void redirects() throws Exception {
         check(allowedRedirect(new URL("https://release-assets.githubusercontent.com/asset?sig=test")));
         check(allowedRedirect(new URL("https://objects.githubusercontent.com/id")));
@@ -71,6 +107,14 @@ public final class UpdatePolicyTest {
     }
 
     public static void main(String[] args) throws Exception {
+        // The launcher must recognize its own installed version in Update Center.
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        Element manifest = factory.newDocumentBuilder().parse(
+                new File("apps/launcher/AndroidManifest.xml")).getDocumentElement();
+        check(trusted(App.OS, new Package(manifest.getAttribute("package"),
+                manifest.getAttribute("android:versionName"),
+                Long.parseLong(manifest.getAttribute("android:versionCode")), OS_CERT)));
         abis();
         Release first = stable(App.BROWSER, "0.1.8", BASE);
         Release browser = stable(App.BROWSER, "0.1.9", NEW);
@@ -79,6 +123,8 @@ public final class UpdatePolicyTest {
         Package after = new Package("dev.wut.browser", "0.1.9", 10, BROWSER_CERT);
         Package home = new Package("dev.wut.os", "0.1.0", 1, OS_CERT);
         Package homeNext = new Package("dev.wut.os", "0.1.1", 2, OS_CERT);
+        offers(browser, before, after, os);
+        networks();
         check(App.BROWSER.api().equals("https://api.github.com/repos/thanawutmalirum29-creator/Wut-Browser/releases/latest"));
         check(App.OS.url("0.1.1").equals("https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.1/WutOS.apk"));
         check(App.BROWSER.url("0.1.9").endsWith("/v0.1.9/wut-browser-0.1.9.apk"));
@@ -132,6 +178,7 @@ public final class UpdatePolicyTest {
         reject(() -> offset(206, 5, 100, "bytes 5-99/101", 95));
         reject(() -> offset(206, 5, 100, "bytes 5-99/100", 94));
         reject(() -> offset(200, 5, 100, null, 95));
+        reject(() -> offset(200, 5, 100, "bytes 5-99/100", -1));
         reject(() -> offset(416, 5, 100, null, -1));
         reject(() -> offset(206, 100, 100, null, -1));
         check(hex(sha256().digest("abc".getBytes(StandardCharsets.US_ASCII))).equals(

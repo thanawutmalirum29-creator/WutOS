@@ -17,13 +17,13 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InterruptedIOException;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.function.IntConsumer;
 import javax.net.ssl.HttpsURLConnection;
 
 /** Only fixed public GitHub endpoints. No identifier, account token or package list is sent. */
@@ -36,8 +36,7 @@ final class UpdateSource {
     private final Context context;
     private final boolean scheduled;
     private volatile boolean stopped;
-
-    interface Progress { void report(int percent); }
+    private volatile Network attemptedNetwork;
 
     static SharedPreferences preferences(Context c) {
         return c.getSharedPreferences("updates", Context.MODE_PRIVATE);
@@ -70,19 +69,27 @@ final class UpdateSource {
         if (connectivity == null) return null;
         Network active = connectivity.getActiveNetwork();
         NetworkCapabilities caps = active == null ? null : connectivity.getNetworkCapabilities(active);
-        if (caps == null || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET))
-            return null;
-        if ((wifiOnly || prefs.getBoolean(WIFI, false))
-                && (!caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
-                    || caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)))
+        if (caps == null || !UpdatePolicy.networkAllowed(
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+                wifiOnly || prefs.getBoolean(WIFI, false),
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI),
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)))
             return null;
         return active;
+    }
+
+    /** A new default network can arrive before the old bound request reports failure. */
+    boolean needsReconnect() {
+        Network current = network();
+        return current == null || !current.equals(attemptedNetwork);
     }
 
     private HttpsURLConnection open(URL url, long offset, boolean metadata) throws IOException {
         checkActive();
         if (!metadata) checkDownload();
         Network active = network(scheduled && !metadata);
+        attemptedNetwork = active;
         if (active == null) throw new IOException();
         // Binding to this network prevents a silent switch to mobile data during Wi-Fi loss.
         HttpsURLConnection connection = (HttpsURLConnection) active.openConnection(url);
@@ -178,7 +185,7 @@ final class UpdateSource {
         File apk = download(release, percent -> {});
         checkDownload();
         try {
-            UpdateInstall.inspect(context, release, apk);
+            UpdateInstall.inspect(context, new UpdatePolicy.Offer(release.app, release, current), apk);
         } catch (SecurityException invalid) {
             apk.delete();
             throw invalid;
@@ -186,7 +193,7 @@ final class UpdateSource {
     }
 
     /** Cache identity is the exact release digest. A different release cannot reuse old ranges. */
-    File download(Release release, Progress progress) throws IOException {
+    File download(Release release, IntConsumer progress) throws IOException {
         synchronized (release.app) {
             checkDownload();
             File target = file(release);
@@ -198,13 +205,13 @@ final class UpdateSource {
             }
             try {
                 if (target.length() < release.size) transfer(release, target, progress);
-                checkActive();
+                checkDownload();
                 require(target.length() == release.size);
                 MessageDigest digest = UpdatePolicy.sha256();
                 try (InputStream stream = new FileInputStream(target)) {
                     byte[] block = new byte[65536];
                     for (int n; (n = stream.read(block)) >= 0;) {
-                        checkActive();
+                        checkDownload();
                         digest.update(block, 0, n);
                     }
                 }
@@ -217,7 +224,7 @@ final class UpdateSource {
         }
     }
 
-    private void transfer(Release release, File target, Progress progress) throws IOException {
+    private void transfer(Release release, File target, IntConsumer progress) throws IOException {
         long existing = target.length();
         URL url = new URL(release.app.url(release.version));
         for (int hops = 0; hops < 4; hops++) {
@@ -237,23 +244,10 @@ final class UpdateSource {
                 }
                 long offset = UpdatePolicy.offset(code, existing, release.size,
                         connection.getHeaderField("Content-Range"), connection.getContentLengthLong());
-                int previous = -1;
-                try (InputStream stream = connection.getInputStream();
-                        FileOutputStream output = new FileOutputStream(target, offset > 0)) {
-                    byte[] block = new byte[65536];
-                    for (int n; (n = stream.read(block)) >= 0;) {
-                        checkDownload();
-                        require(offset + n <= release.size);
-                        output.write(block, 0, n);
-                        offset += n;
-                        int percent = (int) (offset * 100 / release.size);
-                        if (percent != previous) {
-                            progress.report(percent);
-                            previous = percent;
-                        }
-                    }
+                try (InputStream stream = connection.getInputStream()) {
+                    UpdatePolicy.copyResponse(target, stream, offset, release.size,
+                            this::checkDownload, progress);
                 }
-                if (offset != release.size) throw new IOException();
                 return;
             } finally {
                 connection.disconnect();

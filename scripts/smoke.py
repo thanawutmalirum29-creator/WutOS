@@ -98,6 +98,56 @@ def initial_home():
         return wait_for("Explore Wut Home", "Open all apps")
 
 
+def check_sleep_aod():
+    # Only alter battery simulation on the disposable emulator used by this suite.
+    if adb("shell", "getprop", "ro.kernel.qemu").strip() != b"1":
+        print("Skipping simulated battery level outside the emulator")
+        return
+    bounds = wait_for().get("bounds")
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", bounds))
+    x = str(left + (right - left) // 3)
+    margin = (bottom - top) // 6
+
+    def scroll(down):
+        start, end = str(bottom - margin), str(top + margin)
+        if not down:
+            start, end = end, start
+        for _ in range(3):
+            adb("shell", "input", "swipe", x, start, x, end, "240")
+
+    def toggle(checked):
+        title = "Show AOD after Sleep in the preview"
+        switch = wait_for(title, title + " ON", title + " OFF")
+        if switch.get("checked") != str(checked).lower():
+            raise RuntimeError("Unexpected Sleep to AOD setting")
+        return switch
+
+    scroll(True)
+    tap(toggle(False))
+    toggle(True)
+    screenshot("aod-settings")
+    scroll(False)
+    tap(wait_for("Open lock preview"))
+    tap(wait_for("Sleep", required="Wut Lock · Preview"))
+    wait_for("Wake", required="AOD · Preview")
+    screenshot("sleep-aod")
+    try:
+        adb("shell", "dumpsys", "battery", "set", "level", "15")
+        wait_for("Wake", required="Display still on · Preview only")
+        screenshot("aod-cutoff")
+    finally:
+        adb("shell", "dumpsys", "battery", "reset")
+    tap(wait_for("Wake", required="Display still on · Preview only"))
+    tap(wait_for("Close", required="Preview unlock"))
+    wait_for("Open lock preview")
+    scroll(True)
+    tap(toggle(True))
+    toggle(False)
+    scroll(False)
+    wait_for("Open lock preview")
+    print("Opt-in Sleep to AOD, 15% cutoff, wake and reset passed.")
+
+
 def exercise(apk):
     OUTPUT.mkdir(exist_ok=True)
     if b"Success" not in adb("install", "-r", apk, timeout=max(120, TIMEOUT)):
@@ -140,6 +190,7 @@ def exercise(apk):
     tap(wait_for("Lock & display", query="Lock"))
     wait_for("Open lock preview", required="Clock & wallpaper")
     screenshot("lock-settings")
+    check_sleep_aod()
 
 
 if __name__ == "__main__":

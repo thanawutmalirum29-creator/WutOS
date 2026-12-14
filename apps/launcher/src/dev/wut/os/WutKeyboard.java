@@ -333,21 +333,29 @@ public final class WutKeyboard extends InputMethodService {
                         delete ? KeyboardStandard.REPEAT_DELAY_MS : KeyboardStandard.HOLD_MS);
                 break;
             case MotionEvent.ACTION_MOVE:
-                if (pressed == v && (event.getX() < 0 || event.getX() >= v.getWidth()
-                        || event.getY() < 0 || event.getY() >= v.getHeight())) cancelPress();
+                if (pressed == v && !inside(v, event)) cancelPress();
                 break;
             case MotionEvent.ACTION_UP:
                 if (pressed == v) {
                     cancelPress();
-                    if (v != deleteKey) v.performClick();
+                    // The final position can be outside even without an intervening MOVE.
+                    if (v != deleteKey && inside(v, event)) v.performClick();
                 }
                 break;
+            // A second finger on this key must never inherit a hold or a repeating delete.
+            case MotionEvent.ACTION_POINTER_DOWN:
+            case MotionEvent.ACTION_POINTER_UP:
             case MotionEvent.ACTION_CANCEL:
                 if (pressed == v) cancelPress();
                 break;
             default: break;
         }
         return true;
+    }
+
+    private static boolean inside(View key, MotionEvent event) {
+        return event.getX() >= 0 && event.getX() < key.getWidth()
+                && event.getY() >= 0 && event.getY() < key.getHeight();
     }
 
     private final Runnable hold = new Runnable() {
@@ -377,6 +385,11 @@ public final class WutKeyboard extends InputMethodService {
     @Override public void onStartInput(EditorInfo info, boolean restarting) {
         cancelPress();
         super.onStartInput(info, restarting);
+    }
+
+    @Override public void onFinishInput() {
+        cancelPress();
+        super.onFinishInput();
     }
 
     @Override public void onFinishInputView(boolean finishingInput) {

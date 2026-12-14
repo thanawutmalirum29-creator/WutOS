@@ -2,7 +2,8 @@
     <string name="app_name">Wut Home</string>
     <string name="back">Back</string>
     <string name="welcome">Welcome to WutOS</string>
-    <string name="edition">APK Edition  •  0.1.0</string>
+    <string name="edition">APK Edition  •  %1$s</string>
+    <string name="edition_system">System Edition  •  %1$s</string>
     <string name="intro">Try Wut Home, search your apps and personalise your space. Everything works offline.</string>
     <string name="disclaimer">This is a launcher. Android still controls your lock screen, power button and authentication. You can change your default home app at any time.</string>
     <string name="start">Explore Wut Home</string>

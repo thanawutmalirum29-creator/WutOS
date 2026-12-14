@@ -32,3 +32,4 @@ if grep -v ' shell getprop ' "$ADB_LOG"; then
     exit 1
 fi
 echo 'Cuttlefish-only smoke guard passed.'
+bash system/tests/smoke_test.sh "$tmp"

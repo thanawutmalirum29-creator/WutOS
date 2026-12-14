@@ -2,6 +2,8 @@ package dev.wut.os;
 
 import android.app.*;
 import android.content.*;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
 import android.graphics.*;
 import android.net.Uri;
 import android.os.*;
@@ -133,6 +135,18 @@ public final class HomeActivity extends Activity {
     private LinearLayout.LayoutParams weight() { return new LinearLayout.LayoutParams(0, WRAP, 1); }
     private void launch(Class<?> cls) { startActivity(new Intent(this, cls)); }
 
+    private String editionLabel() {
+        int bundled = ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP;
+        boolean system = "wutos_cf_x86_64_phone".equals(Build.PRODUCT)
+                && (getApplicationInfo().flags & bundled) != 0;
+        try {
+            String version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            return getString(system ? R.string.edition_system : R.string.edition, version);
+        } catch (PackageManager.NameNotFoundException unavailable) {
+            return getString(R.string.app_name);
+        }
+    }
+
     private void welcome() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -150,7 +164,7 @@ public final class HomeActivity extends Activity {
         card.setPadding(px(22), px(24), px(22), px(18));
         card.setBackground(round(this, 0xf0101627, 32));
         panel.addView(card, MATCH, WRAP);
-        TextView edition = text(this, getString(R.string.edition), 14, MINT);
+        TextView edition = text(this, editionLabel(), 14, MINT);
         card.addView(edition);
         TextView title = text(this, getString(R.string.welcome), 30, Color.WHITE);
         title.setPadding(0, px(8), 0, px(12));

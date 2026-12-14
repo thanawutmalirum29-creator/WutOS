@@ -1,5 +1,6 @@
 package dev.wut.os;
 
+import static dev.wut.os.DisplayController.Scene;
 import static dev.wut.os.DisplayController.State;
 import static dev.wut.os.LockSettingsActivity.Choice;
 import static dev.wut.os.LockSettingsActivity.Toggle;
@@ -24,8 +25,7 @@ public final class LockActivity extends Activity {
     private LockStatus status;
     private LockAuth auth;
     private boolean foreground;
-    private boolean showAmbient;
-    private boolean showSleep;
+    private Scene scene = Scene.LOCK;
     private long pendingTicket = -1;
     private boolean pendingSuccess;
 
@@ -38,8 +38,8 @@ public final class LockActivity extends Activity {
         preview = new LockPreview(this);
         Ui.attach(this, preview, true);
         if (saved != null) {
-            showAmbient = saved.getBoolean("ambient");
-            showSleep = saved.getBoolean("sleep");
+            scene = saved.getBoolean("sleep") ? Scene.SLEEP
+                    : saved.getBoolean("ambient") ? Scene.AMBIENT : Scene.LOCK;
         }
     }
 
@@ -61,22 +61,16 @@ public final class LockActivity extends Activity {
             if (pendingTicket >= 0) onConfirmation(pendingTicket, pendingSuccess);
             return;
         }
-        controller.resume(true, false);
-        if (showAmbient && ambientAllowed()) {
-            ambient();
-        } else if (showSleep) {
-            controller.sleep();
-            display(true, false, 0);
-        } else {
-            showAmbient = false;
-            display(false, false, duration(Toggle.WAKE));
-        }
+        boolean allowed = scene == Scene.AMBIENT && ambientAllowed();
+        controller.resume(true, false, scene, allowed);
+        if (scene == Scene.AMBIENT && !allowed) message(R.string.lock_aod_blocked);
+        display(scene == Scene.LOCK ? duration(Toggle.WAKE) : 0);
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        out.putBoolean("ambient", showAmbient);
-        out.putBoolean("sleep", showSleep);
+        out.putBoolean("ambient", scene == Scene.AMBIENT);
+        out.putBoolean("sleep", scene == Scene.SLEEP);
     }
 
     @Override protected void onPause() {
@@ -102,14 +96,12 @@ public final class LockActivity extends Activity {
     private void tick() {
         if (!foreground) return;
         if (controller.power(status.charging()) && status.charging()) preview.charging();
-        if (showAmbient && !ambientAllowed()) {
-            controller.ambient(false);
-            showAmbient = false;
-            showSleep = true;
-            display(true, false, 0);
+        boolean ambient = scene == Scene.AMBIENT;
+        if (ambient && !ambientAllowed() && controller.ambient(false)) {
+            display(0);
             message(R.string.lock_aod_blocked);
-        } else if (showAmbient || controller.faceVisible()) {
-            preview.tick(status, showAmbient);
+        } else if (ambient || controller.faceVisible()) {
+            preview.tick(status, ambient);
         }
     }
 
@@ -126,35 +118,36 @@ public final class LockActivity extends Activity {
             message(R.string.lock_aod_blocked);
             return;
         }
-        if (!controller.ambient(true)) return;
-        showAmbient = true;
-        showSleep = false;
-        display(false, true, 0);
+        if (controller.ambient(true)) display(0);
     }
 
     void sleep() {
-        if (!controller.sleep()) return;
-        showAmbient = false;
-        showSleep = true;
-        display(true, false, duration(Toggle.SLEEP));
+        if (controller.sleep()) display(duration(Toggle.SLEEP));
     }
 
     void wake() {
-        if (!controller.wake()) return;
-        showAmbient = showSleep = false;
-        display(false, false, duration(Toggle.WAKE));
+        if (controller.wake()) display(duration(Toggle.WAKE));
     }
 
     void doubleTap() {
-        if ((showSleep || showAmbient) && Toggle.DOUBLE_WAKE.enabled(this)) wake();
+        if (scene != Scene.LOCK && Toggle.DOUBLE_WAKE.enabled(this)) wake();
         else if (controller.faceVisible() && Toggle.DOUBLE_SLEEP.enabled(this)) sleep();
     }
 
-    private void display(boolean dark, boolean ambient, int duration) {
+    private void display(int duration) {
+        scene = controller.scene();
+        boolean dark = scene == Scene.SLEEP;
+        boolean ambient = scene == Scene.AMBIENT;
         preview.scene(dark, ambient, keyguard.isDeviceSecure());
         if (!dark) preview.tick(status, ambient);
         long ticket = controller.generation();
-        preview.transition(dark, ambient, duration, () -> controller.complete(ticket, false));
+        preview.transition(dark, ambient, duration, () -> {
+            if (!foreground || ticket != controller.generation()) return;
+            // Check the schedule and latest battery at the end of the fade, even at speed Off.
+            boolean autoAmbient = controller.state() == State.SLEEPING
+                    && Toggle.SLEEP_AOD.enabled(this) && ambientAllowed();
+            if (controller.complete(ticket, false, autoAmbient) && autoAmbient) display(0);
+        });
     }
 
     private int duration(Toggle effect) {
@@ -169,7 +162,7 @@ public final class LockActivity extends Activity {
         long ticket = controller.generation();
         boolean home = Choice.AFTER.value(this) == 1;
         preview.transition(true, false, duration(Toggle.EXIT), () -> {
-            if (!foreground || !controller.complete(ticket, home)) return;
+            if (!foreground || !controller.complete(ticket, home, false)) return;
             if (home && power.isInteractive() && !locked()) {
                 startActivity(new Intent(this, HomeActivity.class)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP));

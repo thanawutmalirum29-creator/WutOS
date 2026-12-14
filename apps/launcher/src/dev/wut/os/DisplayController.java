@@ -6,6 +6,9 @@ package dev.wut.os;
  * Every transition invalidates callbacks from the previous scene.
  */
 final class DisplayController {
+    // Only these visual choices survive recreation. Never persist an authentication state.
+    enum Scene { LOCK, SLEEP, AMBIENT }
+
     enum State {
         BOOTING, SCREEN_OFF, ALWAYS_ON_DISPLAY, WAKING, LOCKED, AUTHENTICATING,
         UNLOCKING, HOME, APP_ACTIVE, SLEEPING, CHARGING
@@ -38,14 +41,24 @@ final class DisplayController {
         move(interactive ? State.APP_ACTIVE : State.SCREEN_OFF);
     }
 
-    boolean resume(boolean interactive, boolean keyguard) {
+    Scene scene() {
+        if (state == State.ALWAYS_ON_DISPLAY) return Scene.AMBIENT;
+        if (state == State.SLEEPING || state == State.SCREEN_OFF) return Scene.SLEEP;
+        return Scene.LOCK;
+    }
+
+    boolean resume(boolean interactive, boolean keyguard, Scene requested, boolean ambientAllowed) {
         if (!interactive || keyguard) {
             suspend(false);
             return false;
         }
         if (active) return false;
         active = true;
-        return move(State.WAKING);
+        // An expired AOD stays dark even when time or battery changed while paused.
+        if (requested == Scene.LOCK) move(State.WAKING);
+        else move(requested == Scene.AMBIENT && ambientAllowed
+                ? State.ALWAYS_ON_DISPLAY : State.SCREEN_OFF);
+        return true;
     }
 
     boolean power(boolean pluggedIn) {
@@ -90,11 +103,11 @@ final class DisplayController {
         return active && faceVisible() && move(State.UNLOCKING);
     }
 
-    boolean complete(long ticket, boolean returnHome) {
+    boolean complete(long ticket, boolean returnHome, boolean sleepToAmbient) {
         if (!active || ticket != generation) return false;
         switch (state) {
             case WAKING: return move(lock());
-            case SLEEPING: return move(State.SCREEN_OFF);
+            case SLEEPING: return move(sleepToAmbient ? State.ALWAYS_ON_DISPLAY : State.SCREEN_OFF);
             case UNLOCKING:
                 active = false;
                 return move(returnHome ? State.HOME : State.APP_ACTIVE);

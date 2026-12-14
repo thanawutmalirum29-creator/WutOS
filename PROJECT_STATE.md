@@ -1,6 +1,20 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
-**APK Edition** มี Wut Home และ Wut Keyboard ที่ติดตั้งกับ Android 8 ขึ้นไปได้ แพ็กเกจ `dev.wut.os` รุ่น 0.1.0 เลขบิลด์ 1 ช่องทดสอบ `v0.1.0-alpha.1` ใช้กุญแจเฉพาะบิลด์ ดูผลล่าสุดที่ [PR 1](https://github.com/thanawutmalirum29-creator/WutOS/pull/1), [APK CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/workflows/apk.yml) และ [Releases](https://github.com/thanawutmalirum29-creator/WutOS/releases)
+## บิลด์ทดสอบ 0.1.1 · versionCode 2
+
+เริ่มจาก WutOS `8df1834` สาขา `feat/keyboard-update-display` แอป `dev.wut.os` สำหรับ Android 8 ขึ้นไป ใช้แหล่งเดียวกับ WutHome ใน System Edition ดู [APK CI](https://github.com/thanawutmalirum29-creator/WutOS/actions/workflows/apk.yml) แยกจาก [ไฟล์ที่เผยแพร่](https://github.com/thanawutmalirum29-creator/WutOS/releases) ถอดขั้นตอนที่เคยเผยแพร่ Alpha 1 ครั้งเดียวออกแล้ว
+
+| สิ่งที่ตรวจ | ผลรอบพัฒนา 14 ธันวาคม 2026 |
+| --- | --- |
+| APK และการตั้งชื่อรุ่น | SDK 36, JDK 21, ลายเซ็นทดสอบ v2/v3, lint 0 errors 4 warnings ตามเดิม SHA-256 ของบิลด์ในเครื่อง `40a242c29b64c4f60fd28cb063f759a63408ff9c61c683a10cb1d48360e18212` ทดสอบแล้วว่าคำต่อท้าย -dev ทำให้ศูนย์อัปเดตปฏิเสธรุ่นของตัวเอง จึงใช้เลขสามส่วนและเพิ่มการตรวจ manifest จริง |
+| Wut Keyboard | มาตรฐาน 1.0.0 ตรงกับ Browser ข้ามคลัง AVD 26 ผ่านการทดสอบ IME กับแอปแยก UID บนบิลด์ระหว่างพัฒนา ทั้งภาษาอังกฤษ เครื่องหมายประกอบภาษาไทย ลบซ้ำ ยกเลิกเมื่อแตะด้วยสองนิ้ว ซ่อนคลิปบอร์ดสำหรับ Password/PIN และคืนค่า IME เดิม |
+| Lock, Sleep, Wake และ AOD | โมเดลผ่าน 10,000 รอบและกรณีแทรก การเข้า AOD หลังพักจอต้องเปิดเอง ตรวจแบตเตอรี่กับเวลาอีกครั้งเมื่อภาพจางลง ยกเลิกได้เมื่อกดเปิดจอ การกลับมาตอนหมดช่วงจะแสดงจอพัก |
+| Update Center | กฎ 88 ข้อ เส้นทางอัปเกรดที่ยอมรับ 4 แบบ และการถ่ายโอนไฟล์ 8 กรณีผ่าน บนโฮสต์ส่ง Range จากไบต์ 524288 ได้ HTTP 206 และประกอบ APK ทางการ v0.2.0 ครบ 14,152,442 ไบต์ SHA-256 `d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517` ใบรับรองตรง Android 8 ตรวจไฟล์จริงและปฏิเสธแคชที่ถูกแก้ในแอปทดสอบ ยังต้องทดสอบเครือข่าย Android และการตัดสินใจของผู้ใช้ในหน้าติดตั้งจริง |
+| System Edition | `repo init` ตรง manifest `8946a827cad2f74782fc4aa96ce9196e56a40d15` เห็น vendor/wutos ที่ฐานเดิม แพตช์ทั้งสองผ่านการใช้ซ้ำ ย้อนกลับ และปฏิเสธไฟล์ที่แก้เอง AAPT2 คอมไพล์ overlay ผ่าน เฟรมบูต 14 ภาพ โมเดล 10,000 รอบ ตรวจการเลือก IME และสคริปต์กับ ADB จำลองผ่าน 1 กรณีและปฏิเสธ 9 กรณีผิดปกติ ทดสอบ Kotlin บน JVM กับ Doze 16 สถานะจาก Android 17 และ callback จำลองแล้ว ยังไม่มีผล Soong, Dagger หรือภาพระบบบูตจริง เครื่องนี้ไม่มี KVM พื้นที่รวม 32 GB จำกัดหน่วยความจำ 16 GiB |
+
+### Wut Browser
+
+[PR 25](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/25) รวมฐาน `558c798` แล้วเป็น `fae0810` [Android รอบเดิมครั้งที่ 2](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49225554999/attempts/2) ผ่าน API 35 จำนวน 36 ข้อ ข้าม 2 ข้อตามความสามารถ แต่ขั้นรวมหลักฐานหา source-2 ไม่พบ แก้การตรวจหลักฐานที่ GitHub ใช้ซ้ำพร้อมตรวจเวลาและตัวตนงาน ปรับการเลื่อนในหน้าทดสอบภาษา แก้การรับ URL ระหว่างร่างแท็บใหม่และกรณีพอร์ต HTTP ผลในเครื่องผ่าน 68 JVM tests, 60 tests ของสคริปต์, Gradle lint และ debug APK ทั้งสองชุด ผ่าน Web keyboard บน Chromium และ WebKit, unified tabs และ Cloud keyboard 5 กรณี (เฉพาะ fixture ในเครื่องใช้ WUT_TEST_NO_SANDBOX=1) ดู [Web CI](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49231581501) และ [Android CI บนโค้ดใหม่](https://github.com/thanawutmalirum29-creator/Wut-Browser/actions/runs/49231581418) ไฟล์สาธารณะ v0.2.0 code 11 ยังไม่มีการเปลี่ยนแปลงนี้
 
 ## หลักฐานการเผยแพร่ APK
 
@@ -21,7 +35,7 @@
 
 **System Edition** ใช้ AOSP `android-17.0.0_r2` และผลิตภัณฑ์ `wutos_cf_x86_64_phone` ยังไม่มีหลักฐานสร้างหรือบูตอิมเมจ ต้องใช้เครื่องเฉพาะตาม [คู่มือ](docs/system.md) เครื่องพัฒนารอบนี้มีพื้นที่รวม 32 GB, RAM 16 GiB และไม่มี KVM
 
-## หลักฐานจากรอบพัฒนา
+## หลักฐานจากรอบพัฒนา Alpha 1 ก่อนหน้า
 
 | ส่วน | ผลที่ตรวจพบ |
 | --- | --- |

@@ -73,7 +73,7 @@ jobs:
         with:
           path: ${{ env.ANDROID_HOME }}/system-images/android-35/google_apis/x86_64
           key: wut-android-35-google-x86_64-linux-v1
-      - name: Install the signed artifact and exercise Home, display previews and storage
+      - name: Install the signed artifact and exercise Home, display previews, IME and storage
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
         with:
           api-level: '35'
@@ -86,32 +86,10 @@ jobs:
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: |
             python3 scripts/smoke.py build/WutOS.apk
+            bash tests/ime/device/run.sh
             bash tests/tools/device/run.sh
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: always()
         with:
           name: Android-screens
           path: build/*.png
-  preview:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: android
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
-        with:
-          name: WutOS-test
-      - name: Publish the exact tested APK once, as a prerelease
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          TAG: v0.1.0-alpha.1
-        run: |
-          sha256sum -c WutOS.apk.sha256
-          if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
-          gh release create "$TAG" WutOS.apk WutOS.apk.sha256 \
-            --target "$GITHUB_SHA" --prerelease --generate-notes \
-            --title "WutOS 0.1.0 · APK Edition alpha 1" \
-            --notes "Test launcher for Android 8+. Includes Wut Keyboard, Files, performance and lock/AOD previews. Android retains authentication and installation control. Test signing key for this build only. Wut Browser is an optional separate signed download. This is not a flashable ROM."

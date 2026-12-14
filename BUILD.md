@@ -18,6 +18,7 @@ On a clean English **test emulator** select its serial from `adb devices`. Set A
 
 ```bash
 python3 scripts/smoke.py build/WutOS.apk
+bash tests/ime/device/run.sh
 bash tests/tools/device/run.sh
 ```
 
@@ -31,12 +32,12 @@ python3 scripts/browser-release.py --output build/WutBrowser.apk
 bash system/check.sh
 ```
 
-The first command expects matching [Wut Keyboard](keyboard/README.md) revisions in adjacent checkouts. Normal APK builds use checked-in bindings. The second requires network access and verifies the latest public stable Browser release. Use `--tag v0.1.9` for a fixed reference and a separate output file for each baseline. The optional WUT_RELEASE_READ_TOKEN is limited to GitHub release metadata requests. It is never bundled in the application.
+The first command expects matching [Wut Keyboard](keyboard/README.md) revisions in adjacent checkouts. Normal APK builds use checked-in bindings. The second requires network access and verifies the latest public stable Browser release. Use `--tag v0.2.0` for a fixed reference and a separate output file for each baseline. The optional WUT_RELEASE_READ_TOKEN is limited to GitHub release metadata requests. It is never bundled in the application.
 
 By default a test key is created in build/test.p12 and reused in that working directory. For a controlled signing job, provide WUT_KEYSTORE, WUT_ALIAS, WUT_STORE_PASSWORD and WUT_KEY_PASSWORD through protected secrets outside Git. Record the app ID, versionCode, version, certificate SHA-256, APK hash, source SHA and test evidence. Preserve the key across upgrades and increment the code. Never use the test key for stable distribution.
 
-[APK CI](.github/workflows/apk.yml) passes the same signed artifact to a fresh API 35 emulator and, on a successful qualifying push to main, to the one-time alpha prerelease. CI uses an ephemeral signing key for that build. Checksums vary with the signing key and archive timestamps. The [Browser check](.github/workflows/browser.yml) and [system checks](.github/workflows/system.yml) are separate. The APK updater ignores alpha releases.
+[APK CI](.github/workflows/apk.yml) passes the same signed artifact to a fresh API 35 emulator. The one-time Alpha 1 publisher has been retired. Current jobs use an ephemeral test key and have read-only repository access. Keep the version name numeric (three components) so Update Center recognizes the installed package. A subsequent public release needs a protected signing job, a new code, matching checksums and tests on the exact signed APK. Checksums vary with the signing key and archive timestamps. The [Browser check](.github/workflows/browser.yml) and [system checks](.github/workflows/system.yml) are separate. The APK updater ignores alpha releases.
 
 ## System Edition
 
-Follow [Cuttlefish setup](docs/system.md) for preflight, pinned repo sync, verified prebuilt, build, boot, smoke and stop. Use a dedicated Linux x86_64 host with KVM, 64 GB RAM and at least 400 GB free disk. Keep its AOSP checkout outside this repository. `bash system/check.sh` runs offline integration checks only. Never use the virtual phone images on physical hardware.
+Follow [Cuttlefish setup](docs/system.md) for preflight, pinned repo sync, verified prebuilt, build, boot, smoke and stop. Use a dedicated Linux x86_64 host with KVM, 64 GB RAM and at least 400 GB free disk. Keep its AOSP checkout outside this repository. `bash system/check.sh` runs offline integration checks only. Run `bash system/tests/check_patches.sh` with Git, curl and GNU coreutils to verify the two patches against Android source over HTTPS. Never use the virtual phone images on physical hardware.

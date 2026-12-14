@@ -21,7 +21,7 @@ Choose **Enable Wut Keyboard** in Wut Settings. Enable it in Android only if you
 | Shift | Tap once for one character or one arrow action. Double tap to lock, tap again to release. A mint border marks the locked state. |
 | Left and right | Move the cursor or extend the selection with Shift. The editor determines movement through compound characters and bidirectional text. |
 | Hold a character | On supported keys, the toolbar becomes a choice strip. Release and tap an alternative or **×** to cancel. Try **a**, **A**, **1**, **ๆ**, or **.**. Dotted circles on combining marks are display guides. |
-| Backspace | Delete immediately and repeat while held. Slide off the key or release to stop. |
+| Backspace | Delete immediately and repeat while held. A release, a slide off the key, a second finger on the same key or a change of editor stops the repeat. |
 | Copy, cut, paste, select all | Use the active editor's Android context menu actions. Paste works with content copied from another app when permitted by Android and the receiving editor. |
 | Sliders | Choose System, Light, Dark or AMOLED, select Compact, Standard or Tall, and independently enable sound and vibration. Both feedback options default off and respect device settings. |
 
@@ -34,6 +34,10 @@ Android checks the signature-level `BIND_INPUT_METHOD` permission on the caller.
 ## Verification and limits
 
 Run `scripts/test.sh` at the repository root to check the generated binding, browser row selection, Shift timing, printable ASCII, Thai characters and alternative keys, ASCII restrictions, sizing and sensitive-field rules. The host checks use Android constants at compile time.
+
+For the automated cross-app check, use a fresh, unlocked English emulator with WutOS installed by the [APK smoke test](../BUILD.md). Select its serial with `ANDROID_SERIAL` when needed. Run `bash tests/ime/device/run.sh`. Use `--build-only` to compile, sign and verify the fixture without changing a device.
+
+The script saves the current keyboard choice, enabled list and hardware keyboard setting, then selects Wut Keyboard temporarily. A separately signed editor under another UID checks real English input and a Thai combining mark, sustained delete and cancellation when a second finger touches Backspace. It checks all four clipboard and select-all controls in normal text, their absence in password and PIN fields, the PIN number page and restoration of the normal toolbar. The test uses synthetic input, inspects only the keyboard's accessibility tree and records no field contents. On exit the script removes the fixture, restores settings and verifies them. If the emulator disconnects during cleanup, discard the test profile.
 
 To check the IME on a disposable AVD, use test text only. Enter `Wut` and `ไทย` in one field. Try the hold examples above and confirm the base character does not appear as well. Check typing, selection, external paste, search and repeating delete, including releasing outside the key and switching focus. Confirm clipboard controls disappear in text and number password editors. Rotate, try the three heights in both orientations, change the theme, toggle feedback and reopen the keyboard. Restore the previous IME afterward.
 

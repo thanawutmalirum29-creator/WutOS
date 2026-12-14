@@ -1,6 +1,7 @@
 package dev.wut.os;
 
 import static dev.wut.os.UpdatePolicy.App;
+import static dev.wut.os.UpdatePolicy.Offer;
 import static dev.wut.os.UpdatePolicy.Package;
 import static dev.wut.os.UpdatePolicy.Release;
 
@@ -35,13 +36,13 @@ import java.util.concurrent.Executors;
 public final class UpdateActivity extends Activity {
     private static WeakReference<UpdateActivity> visible = new WeakReference<>(null);
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
-    private final ArrayDeque<App> queue = new ArrayDeque<>();
+    private final ArrayDeque<Offer> queue = new ArrayDeque<>();
     private UpdateSource local, active;
     private SharedPreferences prefs;
     private LinearLayout page;
     private TextView message;
     private ProgressBar progress;
-    private Release afterPermission;
+    private Offer afterPermission, waitingForNetwork;
     private AlertDialog dialog;
     private ConnectivityManager.NetworkCallback reconnect;
     private String result = "";
@@ -66,10 +67,12 @@ public final class UpdateActivity extends Activity {
         super.onResume();
         visible = new WeakReference<>(this);
         if (afterPermission != null) {
-            Release release = afterPermission;
+            Offer offer = afterPermission;
             afterPermission = null;
-            if (getPackageManager().canRequestPackageInstalls()) begin(release.app, release);
+            if (getPackageManager().canRequestPackageInstalls()) begin(offer);
             else stop(R.string.updates_declined);
+        } else if (waitingForNetwork != null) {
+            resumeIfConnected();
         } else if (active == null) {
             reconcile();
         }
@@ -109,29 +112,36 @@ public final class UpdateActivity extends Activity {
         parent.addView(Ui.button(this, getString(label), v -> task.run()));
     }
 
+    private Offer offer(App app) {
+        return new Offer(app, local.cached(app), UpdateInstall.current(this, app));
+    }
+
     private void render() {
         page.removeAllViews();
         if (!result.isEmpty()) line(page, result, 16, Ui.accent(this));
         line(page, getString(R.string.updates_notice), 14, Ui.muted(this));
         boolean first = getIntent().getBooleanExtra("browserFirst", false);
-        if (first) card(App.BROWSER);
+        Offer browser = offer(App.BROWSER);
+        Offer os = offer(App.OS);
+        if (first) card(browser);
         button(page, R.string.updates_check, this::check);
-        boolean any = false;
-        for (App app : App.values()) {
-            Release stable = local.cached(app);
-            Package installed = UpdateInstall.current(this, app);
-            if (stable != null && installed != null && UpdatePolicy.available(stable, installed))
-                any = true;
+        if (browser.canUpdate() || os.canUpdate()) {
+            button(page, R.string.updates_all, () -> {
+                queue.clear();
+                // Browser first. A successful self-update can replace this process.
+                if (browser.canUpdate()) queue.add(browser);
+                if (os.canUpdate()) queue.add(os);
+                begin(queue.removeFirst());
+            });
         }
-        if (any) button(page, R.string.updates_all, this::all);
         option(UpdateSource.WIFI, R.string.updates_wifi);
         option(UpdateSource.AUTO, R.string.updates_auto);
         if (prefs.getBoolean(UpdateSource.AUTO, false)) {
             option(UpdateSource.PREFETCH, R.string.updates_prefetch);
         }
         line(page, getString(R.string.updates_daily), 13, Ui.muted(this));
-        card(App.OS);
-        if (!first) card(App.BROWSER);
+        card(os);
+        if (!first) card(browser);
         line(page, getString(R.string.updates_scope), 14, Ui.muted(this));
     }
 
@@ -158,7 +168,8 @@ public final class UpdateActivity extends Activity {
         page.addView(control, new LinearLayout.LayoutParams(-1, -2));
     }
 
-    private void card(App app) {
+    private void card(Offer offer) {
+        App app = offer.app;
         LinearLayout card = Ui.column(this);
         card.setBackground(Ui.round(this, Ui.surface(this), 22));
         card.setPadding(dp(16), dp(12), dp(16), dp(12));
@@ -168,11 +179,11 @@ public final class UpdateActivity extends Activity {
         page.addView(card, lp);
         line(card, title(app), 20, Ui.ink(this));
         if (app == App.OS) line(card, getString(R.string.updates_bundle), 13, Ui.muted(this));
-        Package installed = UpdateInstall.current(this, app);
+        Package installed = offer.installed;
         line(card, installed == null ? getString(R.string.updates_missing)
                 : getString(R.string.updates_current, installed.version, installed.code),
                 15, Ui.ink(this));
-        Release release = local.cached(app);
+        Release release = offer.release;
         long checked = prefs.getLong(app + ".checked", 0);
         if (release != null) {
             line(card, getString(R.string.updates_latest, release.version,
@@ -203,7 +214,7 @@ public final class UpdateActivity extends Activity {
             }
             button(card, label, () -> {
                 queue.clear();
-                begin(app, null);
+                begin(offer);
             });
         }
     }
@@ -261,35 +272,26 @@ public final class UpdateActivity extends Activity {
                 ? R.string.updates_wifi_wait : R.string.updates_failed;
     }
 
-    private void all() {
-        queue.clear();
-        // Browser first. A successful self-update can replace this process.
-        for (App app : App.values()) {
-            Release release = local.cached(app);
-            Package current = UpdateInstall.current(this, app);
-            if (release != null && current != null && UpdatePolicy.available(release, current))
-                queue.add(app);
-        }
-        if (queue.isEmpty()) render();
-        else begin(queue.removeFirst(), null);
-    }
-
-    private void begin(App app, Release approved) {
-        Release previous = local.cached(app);
+    private void begin(Offer offer) {
+        App app = offer.app;
         UpdateSource source = start(getString(R.string.updates_preparing, title(app)),
                 R.string.updates_pause);
         worker.execute(() -> {
+            Offer attempt = offer;
             try {
-                Release release = approved != null ? approved : source.refresh(app);
+                // Also revalidate after Settings or a network change.
+                Release release = source.refresh(app);
                 if (release == null) {
                     finishTask(source, R.string.updates_none);
                     return;
                 }
-                if (previous != null && !previous.hash.equals(release.hash)) {
+                Offer selected = offer.refreshed(release);
+                if (selected == null) {
                     finishTask(source, R.string.updates_changed);
                     return;
                 }
-                if (!UpdatePolicy.available(release, UpdateInstall.current(this, app))) {
+                attempt = selected;
+                if (!selected.stillEligible(UpdateInstall.current(this, app))) {
                     finishTask(source, R.string.updates_unavailable);
                     return;
                 }
@@ -299,15 +301,17 @@ public final class UpdateActivity extends Activity {
                     progress.setProgress(percent);
                     message.setText(getString(R.string.updates_progress, title(app), percent));
                 }));
+                // Never resubmit an installer operation as a connectivity retry.
+                attempt = null;
                 source.checkActive();
-                UpdateInstall.inspect(this, release, apk);
                 if (!getPackageManager().canRequestPackageInstalls()) {
+                    UpdateInstall.inspect(this, selected, apk);
                     runOnUiThread(() -> {
-                        if (active == source) permission(release);
+                        if (active == source) permission(selected);
                     });
                     return;
                 }
-                UpdateInstall.stage(this, source, release, apk);
+                UpdateInstall.stage(this, source, selected, apk);
                 runOnUiThread(() -> {
                     if (active != source) return;
                     active = null;
@@ -316,9 +320,10 @@ public final class UpdateActivity extends Activity {
             } catch (SecurityException rejected) {
                 finishTask(source, R.string.updates_rejected);
             } catch (IOException io) {
+                Offer retry = attempt;
                 runOnUiThread(() -> {
                     if (active != source) return;
-                    if (source.network() == null) waitForNetwork(app);
+                    if (retry != null && source.needsReconnect()) waitForNetwork(retry);
                     else stop(R.string.updates_failed);
                 });
             } catch (RuntimeException failed) {
@@ -333,7 +338,7 @@ public final class UpdateActivity extends Activity {
         });
     }
 
-    private void waitForNetwork(App app) {
+    private void waitForNetwork(Offer offer) {
         message.setText(prefs.getBoolean(UpdateSource.WIFI, false)
                 ? R.string.updates_wifi_wait : R.string.updates_disconnected);
         ConnectivityManager manager = getSystemService(ConnectivityManager.class);
@@ -341,11 +346,11 @@ public final class UpdateActivity extends Activity {
             stop(R.string.updates_failed);
             return;
         }
+        waitingForNetwork = offer;
         reconnect = new ConnectivityManager.NetworkCallback() {
             @Override public void onCapabilitiesChanged(Network network, NetworkCapabilities caps) {
                 runOnUiThread(() -> {
-                    if (reconnect == this && visible.get() == UpdateActivity.this
-                            && local.network() != null) begin(app, null);
+                    if (reconnect == this) resumeIfConnected();
                 });
             }
         };
@@ -357,20 +362,27 @@ public final class UpdateActivity extends Activity {
         }
     }
 
+    private void resumeIfConnected() {
+        if (waitingForNetwork != null && visible.get() == this && local.network() != null)
+            begin(waitingForNetwork);
+    }
+
     private void disconnectListener() {
+        waitingForNetwork = null;
         if (reconnect == null) return;
         getSystemService(ConnectivityManager.class).unregisterNetworkCallback(reconnect);
         reconnect = null;
     }
 
-    private void permission(Release release) {
+    private void permission(Offer offer) {
+        Release release = offer.release;
         active = null;
         dialog = new AlertDialog.Builder(this).setTitle(R.string.updates_permission)
                 .setMessage(getString(R.string.updates_explain, title(release.app), release.version))
                 .setNegativeButton(android.R.string.cancel, (d, i) -> stop(R.string.updates_declined))
                 .setOnCancelListener(d -> stop(R.string.updates_declined))
                 .setPositiveButton(R.string.updates_settings, (d, i) -> {
-                    afterPermission = release;
+                    afterPermission = offer;
                     try {
                         startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                 Uri.parse("package:" + getPackageName())));
@@ -407,7 +419,7 @@ public final class UpdateActivity extends Activity {
         if (UpdateInstall.installed(this, app)) {
             UpdateInstall.clear(prefs);
             result = getString(R.string.updates_confirmed, title(app));
-            if (!queue.isEmpty()) begin(queue.removeFirst(), null);
+            if (!queue.isEmpty()) begin(queue.removeFirst());
             else render();
         } else if (prefs.getInt(UpdateInstall.STATUS, UpdateInstall.WAITING)
                 == UpdateInstall.WAITING
