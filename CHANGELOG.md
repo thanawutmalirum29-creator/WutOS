@@ -1,5 +1,14 @@
 # Changes
 
+## 0.2.0 · development, build 3
+
+- Search beyond the first 2,000 folder entries in Wut Files. New requests cancel previous scans. Results stay bounded.
+- Restart Wut Performance measurements and see how many observed frames exceeded their Android deadlines on supported devices.
+- Show the GitHub API retry time in Thai or English and share quota waits across update checks.
+- Verify general HTTP and HTTPS handling before opening browser defaults. Check the two upstream Wut Keyboard bindings against the central spec in CI.
+- Gate stable APK publication on protected signing, version checks, emulator tests and draft asset digests. The owner still needs to provision a key.
+- Record Cuttlefish build hashes and compare Android and WutOS files with the running guest before changing roles.
+
 ## 0.1.1 · [APK Edition developer preview 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.1-dev.1), build 2
 
 - Added optional AOD after preview Sleep. Wake cancels pending transitions. An expired preview returns to Sleep, including after a pause.

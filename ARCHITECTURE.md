@@ -10,7 +10,7 @@ The APK uses one SDK-only application, `dev.wut.os`. This keeps the first releas
 | WidgetSlot, Folders, SettingsActivity | Android widget host with explicit binding, user folders, searchable settings and intents into Android for restricted operations. |
 | Ui, Tide, Motion | Central spacing, colors, vector wallpaper and cancellable motion. System, light, dark and AMOLED choices. Theme changes refresh the foreground surface. Thai resources live in values-th. |
 | WutKeyboard, KeyboardLayout, KeyboardStandard | Android InputMethodService protected by BIND_INPUT_METHOD. Use the current editor connection for insertion, cursor and clipboard actions. No typed history or network code. |
-| FilesActivity, SafStorage, PerformanceActivity | Storage Access Framework selections and provider operations. Only sample available counters while visible. Performance choices tune Home's caches and sampling. [Limits and counters](docs/tools.md) |
+| FilesActivity, SafStorage, PerformanceActivity | Storage Access Framework selections and provider operations. Large folders use a cancellable background search with bounded results. Measure available counters and per-frame deadlines only while visible. Performance choices tune Home's caches and sampling. [Limits and counters](docs/tools.md) |
 | Browser, UpdateActivity, UpdateSource, UpdateJob, UpdatePolicy, UpdateInstall, UpdateResult | Resolve the external app, bind the visible release and installed package to each choice, schedule optional work, resume downloads on a validated network, validate APK identity and confirm actual installation. [Trust model](docs/update.md) |
 
 ## Shared Wut Keyboard
@@ -27,6 +27,8 @@ The [System Edition](docs/system.md) product inherits Android 17 Cuttlefish. The
 
 ## Distribution
 
-The APK and system image use the same Home sources. System Edition adds a guarded initial IME choice, framework overlays and a presigned import of the separately released Wut Browser. Android checks role eligibility and keeps existing choices. Browser only comes from the upstream repository. Home, Files and the Android IME follow the WutOS APK version. Browser upgrades independently. GitHub Actions periodically verifies the upstream stable APK. A System Edition build resolves it again or takes a verified tag.
+The APK and system image use the same Home sources. System Edition adds a guarded initial IME choice, framework overlays and a presigned import of the separately released Wut Browser. Android checks role eligibility and keeps existing choices. Browser only comes from the upstream repository. Home, Files and the Android IME follow the WutOS APK version. Browser upgrades independently. GitHub Actions periodically verifies the upstream signed APK and checks generated keyboard files against one Browser main revision. Only the signed stable channel supplies app updates. A System Edition build resolves it again or takes a verified tag.
+
+The [WutOS APK workflow](BUILD.md) keeps PR test certificates separate from the owner-provisioned stable identity. A protected runner signs the aligned package without checking out source. Another runner checks continuity and exercises that signed artifact. Only a successful main release request reaches the job with permission to publish. The job checks both draft asset digests before making the release public. Developer prereleases remain outside Update Center.
 
 OS upgrades require a separate platform channel. Before enabling OTA, bind signed metadata to device, build fingerprint and rollback index, verify payload and AVB keys, stage on the inactive slot through update_engine on a compatible A/B device, verify post-boot health before marking success, and test rollback and recovery. No OTA distribution keys or payloads are included.
