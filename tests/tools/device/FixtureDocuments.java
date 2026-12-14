@@ -23,6 +23,7 @@ public final class FixtureDocuments extends DocumentsProvider {
 
     @Override public boolean onCreate() {
         parents.put("file", "source");
+        parents.put("backup", "settings");
         try (FileOutputStream out = new FileOutputStream(file("file"))) {
             out.write(new byte[]{11, 22, 33, 44});
         } catch (IOException e) {
@@ -33,7 +34,7 @@ public final class FixtureDocuments extends DocumentsProvider {
 
     private File file(String id) {
         // Only fixed fixture IDs can ever reach a file path.
-        if (!"file".equals(id) && !"copy".equals(id) && !"broken".equals(id)) {
+        if (!"file".equals(id) && !"copy".equals(id) && !"broken".equals(id) && !"backup".equals(id)) {
             throw new IllegalArgumentException();
         }
         return new File(getContext().getCacheDir(), id);

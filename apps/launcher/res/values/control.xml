@@ -1,0 +1,11 @@
+<resources>
+    <item name="control_toggle" type="id" />
+    <string name="control_open">Open Wut Control Center</string>
+    <string name="control_level">Battery %1$d%%</string>
+    <string name="control_title">Wut Control Center</string>
+    <string name="control_bluetooth">Bluetooth</string>
+    <string name="control_brightness">Brightness</string>
+    <string name="control_notifications">Notifications</string>
+    <string name="control_app_notifications">Wut Home notifications</string>
+    <string name="control_hint">Android manages device settings. Swipe from the very top of the screen to see your notifications.</string>
+</resources>

@@ -69,7 +69,8 @@ def wait_for(*targets, package=PACKAGE, query=None, required=None, initial=False
                 for node in nodes:
                     if not targets or (node.get("class") == EDIT and EDIT in targets):
                         return node
-                    if node.get("class") != EDIT and labels(node).intersection(targets):
+                    if node.get("class") != EDIT and (labels(node).intersection(targets)
+                                                      or node.get("resource-id") in targets):
                         return node
         except (ET.ParseError, subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
             error = type(exc).__name__
@@ -116,6 +117,28 @@ def initial_home():
         print("Stock launcher resumed during boot, opening Wut Home again", flush=True)
         home()
         return wait_for("Explore Wut Home", "Open all apps")
+
+
+def check_controls():
+    # The visible percentage and accessible label vary with the emulator battery.
+    control = PACKAGE + ":id/control_toggle"
+    handle = wait_for(control)
+    if not handle.get("content-desc", "").startswith("Open Wut Control Center"):
+        raise RuntimeError("Missing accessible control handle label")
+    left, top, right, bottom = map(int, re.findall(r"-?\d+", handle.get("bounds")))
+    # Pull from the clock next to the handle. A simple tap there cannot open the panel.
+    x = str(left - (right - left) // 2)
+    y = (top + bottom) // 2
+    adb("shell", "input", "swipe", x, str(y), x, str(y + 2 * (bottom - top)), "260")
+    wait_for("Wi-Fi", required="Wut Control Center")
+    screenshot("control-center")
+    adb("shell", "input", "keyevent", "BACK")
+    tap(wait_for(control))
+    tap(wait_for("Brightness", required="Bluetooth"))
+    wait_for(package="com.android.settings")
+    adb("shell", "input", "keyevent", "BACK")
+    wait_for(control)
+    print("Control Center pull, Back, tap and Android display shortcut passed.")
 
 
 def check_sleep_aod():
@@ -183,7 +206,8 @@ def exercise(apk):
         tap(drawer)
         drawer = wait_for("Open all apps")
     screenshot("home")
-    tap(drawer)
+    check_controls()
+    tap(wait_for("Open all apps"))
     tap(wait_for(EDIT))
     adb("shell", "input", "text", "Settings")
     result = wait_for("Settings", query="Settings")
@@ -216,6 +240,10 @@ def exercise(apk):
 if __name__ == "__main__":
     if len(sys.argv) != 2:
         sys.exit("Usage: python3 scripts/smoke.py build/WutOS.apk")
+    # The normal APK job uses a fresh hosted AVD. Keep release and Browser runs isolated.
+    if (os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("RUNNER_ENVIRONMENT") == "github-hosted"
+            and os.getenv("RELEASE") == "false"):
+        subprocess.run(["bash", "tests/upgrade/run.sh", "--device"], check=True, timeout=480)
     before = events()
     try:
         exercise(sys.argv[1])

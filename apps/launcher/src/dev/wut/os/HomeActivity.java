@@ -32,7 +32,9 @@ public final class HomeActivity extends Activity {
     private AppGrid grid;
     private TextView empty;
     private float downX, downY;
-    private boolean tracking;
+    private ControlCenter controls;
+    private View header;
+    private boolean canOpenDrawer, canOpenControls;
 
     private final BroadcastReceiver packages = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
@@ -48,6 +50,7 @@ public final class HomeActivity extends Activity {
         width = getResources().getConfiguration().screenWidthDp;
         mode = prefs.getInt("performance", 1);
         catalog = new AppCatalog(this);
+        controls = new ControlCenter(this);
         folders = new Folders(this, this::home);
         widgets = new WidgetSlot(this, state, this::home);
         IntentFilter changes = new IntentFilter();
@@ -65,7 +68,10 @@ public final class HomeActivity extends Activity {
         else if (state != null && state.getBoolean("drawer")) {
             query = state.getString("query", "");
             showDrawer(false);
-        } else home();
+        } else {
+            home();
+            if (state != null && state.getBoolean("controls")) controls.show();
+        }
     }
 
     private void reload() {
@@ -74,24 +80,32 @@ public final class HomeActivity extends Activity {
             loaded = true;
             apps.clear();
             for (AppCatalog.App app : result) apps.put(app.id, app);
-            dock = HomeModel.resolve(prefs.getString("dock", null), new ArrayList<>(apps.keySet()), HomeModel.DOCK_SIZE);
+            resolveDock();
             if (drawer) grid.filter();
             else if (dockView != null) populateDock();
         });
     }
 
+    private void resolveDock() {
+        dock = HomeModel.resolve(prefs.getString("dock", null), new ArrayList<>(apps.keySet()), HomeModel.DOCK_SIZE);
+    }
+
     private int signature() {
         return Objects.hash(prefs.getInt("wallpaper",0), prefs.getInt("theme",0),
-                prefs.getBoolean("dynamic",false), prefs.getInt("order",0), prefs.getInt("performance",1));
+                prefs.getBoolean("dynamic",false), prefs.getInt("order",0), prefs.getInt("performance",1),
+                prefs.getString("dock", "-"), prefs.getStringSet("folders", Collections.emptySet()));
     }
 
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        controls.close();
         if (prefs.getBoolean("welcome", false) && drawer) home();
+        else if (homeScroll != null) homeScroll.scrollTo(0, 0);
     }
     @Override protected void onStart() {
         super.onStart();
         widgets.start();
+        controls.start();
         if (widgets.has() && !drawer && dockView != null) home();
     }
     @Override protected void onResume() {
@@ -99,23 +113,30 @@ public final class HomeActivity extends Activity {
         int current = signature();
         if (signature != current) {
             signature = current;
+            resolveDock();
             int next = prefs.getInt("performance", 1);
             if (mode != next) { mode = next; dirty = true; }
             if (drawer) showDrawer(false); else home();
         }
         if (dirty) reload();
     }
-    @Override protected void onStop() { widgets.stop(); super.onStop(); }
+    @Override protected void onStop() {
+        controls.stop();
+        widgets.stop();
+        super.onStop();
+    }
     @Override public void onTrimMemory(int level) {
         super.onTrimMemory(level);
         if (catalog != null) catalog.trim();
     }
     @Override protected void onDestroy() {
+        controls.close();
         unregisterReceiver(packages);
         catalog.close();
         super.onDestroy();
     }
     @Override protected void onSaveInstanceState(Bundle out) {
+        out.putBoolean("controls", controls.showing());
         out.putBoolean("drawer", drawer);
         out.putString("query", query);
         widgets.save(out);
@@ -183,11 +204,11 @@ public final class HomeActivity extends Activity {
         TextView set = button(this, getString(R.string.set_home), v -> {
             prefs.edit().putBoolean("welcome", true).apply();
             home();
-            SettingsActivity.chooseHome(this);
+            if (!SettingsActivity.isHome(this)) SettingsActivity.chooseHome(this);
         });
         set.setTextColor(Color.WHITE);
         set.setBackground(ripple(this, 0x20ffffff, 28));
-        card.addView(set);
+        if (!SettingsActivity.isHome(this)) card.addView(set);
         if (!Browser.available(this)) {
             TextView browser = button(this, getString(R.string.browser_get), v -> UpdateActivity.browser(this));
             browser.setTextColor(MINT);
@@ -222,6 +243,7 @@ public final class HomeActivity extends Activity {
         scroll.addView(page, MATCH, WRAP);
         LinearLayout top = new LinearLayout(this);
         top.setGravity(Gravity.TOP);
+        header = top;
         LinearLayout clock = column(this);
         if (compact) {
             clock.setOrientation(LinearLayout.HORIZONTAL);
@@ -248,11 +270,19 @@ public final class HomeActivity extends Activity {
         if (compact) clock.addView(date, weight());
         else if (!pair) clock.addView(date);
         top.addView(clock, weight());
-        top.addView(icon(this, R.drawable.ic_grid, R.string.widgets, Color.WHITE, 0x29000000,
+        // Share the clock's height. In short landscape windows use a single row.
+        LinearLayout actions = column(this);
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.addView(icon(this, R.drawable.ic_grid, R.string.widgets, Color.WHITE, 0x29000000,
                 v -> widgets.edit()), px(48), px(48));
-        top.addView(new Space(this), px(8), 1);
-        top.addView(icon(this, R.drawable.ic_tune, R.string.settings, Color.WHITE, 0x3bffffff,
+        buttons.addView(new Space(this), px(8), 1);
+        buttons.addView(icon(this, R.drawable.ic_tune, R.string.settings, Color.WHITE, 0x3bffffff,
                 v -> launch(SettingsActivity.class)), px(48), px(48));
+        actions.addView(buttons, px(104), px(48));
+        if (compact) actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.addView(new Space(this), px(8), px(8));
+        actions.addView(controls.handle(), px(104), px(48));
+        top.addView(actions, WRAP, WRAP);
         page.addView(top, MATCH, WRAP);
         if (pair && !compact) {
             date.setPadding(px(12), 0, px(4), 0);
@@ -344,21 +374,33 @@ public final class HomeActivity extends Activity {
     }
 
     @Override public boolean dispatchTouchEvent(MotionEvent event) {
-        if (!drawer && dockView != null && event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
             downX = event.getX();
             downY = event.getY();
-            // Scrolling to a dock below the fold takes precedence over the drawer gesture.
-            tracking = !widgets.has() && homeScroll != null
-                    && !homeScroll.canScrollVertically(1) && !homeScroll.canScrollVertically(-1);
-        } else if (event.getActionMasked() == MotionEvent.ACTION_CANCEL) tracking = false;
-        else if (tracking && event.getActionMasked() == MotionEvent.ACTION_UP) {
-            tracking = false;
-            if (!drawer && downY - event.getY() > px(90) && Math.abs(downX - event.getX()) < px(70)) {
+            canOpenControls = canOpenDrawer = false;
+            if (!drawer && homeScroll != null && !homeScroll.canScrollVertically(-1)) {
+                int[] position = new int[2];
+                header.getLocationInWindow(position);
+                canOpenControls = downX >= position[0] && downX < position[0] + header.getWidth()
+                        && downY >= position[1] && downY < position[1] + header.getHeight();
+                // A scrollable desktop or widget takes precedence over the drawer gesture.
+                canOpenDrawer = !widgets.has() && !homeScroll.canScrollVertically(1);
+            }
+        } else if (action == MotionEvent.ACTION_CANCEL || action == MotionEvent.ACTION_POINTER_DOWN) {
+            canOpenControls = canOpenDrawer = false;
+        } else if (action == MotionEvent.ACTION_UP && (canOpenControls || canOpenDrawer)) {
+            float density = getResources().getDisplayMetrics().density;
+            HomeModel.Swipe swipe = HomeModel.swipe((event.getX() - downX) / density,
+                    (event.getY() - downY) / density, canOpenControls, canOpenDrawer);
+            canOpenControls = canOpenDrawer = false;
+            if (!drawer && swipe != HomeModel.Swipe.NONE) {
                 MotionEvent cancel = MotionEvent.obtain(event);
                 cancel.setAction(MotionEvent.ACTION_CANCEL);
                 super.dispatchTouchEvent(cancel);
                 cancel.recycle();
-                showDrawer(false);
+                if (swipe == HomeModel.Swipe.CONTROLS) controls.show();
+                else showDrawer(false);
                 return true;
             }
         }
@@ -369,6 +411,8 @@ public final class HomeActivity extends Activity {
         drawer = true;
         dockView = null;
         homeScroll = null;
+        header = null;
+        controls.detach();
         LinearLayout page = column(this);
         page.setBackgroundColor(bg(this));
         int side = px(Math.max(12, (width - 860) / 2));

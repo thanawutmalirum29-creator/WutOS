@@ -17,7 +17,8 @@
         android:theme="@style/Wut" android:supportsRtl="true"
         android:resizeableActivity="true" android:hardwareAccelerated="true">
         <activity android:name=".HomeActivity" android:exported="true"
-            android:launchMode="singleTask" android:stateNotNeeded="false"
+            android:launchMode="singleTask" android:excludeFromRecents="true"
+            android:stateNotNeeded="false"
             android:windowSoftInputMode="adjustResize" android:theme="@style/Wut.Start">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -30,6 +31,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".SettingsActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".BackupActivity" android:exported="false" />
         <activity android:name=".FilesActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PerformanceActivity" android:exported="false" />
         <activity android:name=".LockActivity" android:exported="false" />

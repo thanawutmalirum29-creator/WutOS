@@ -7,6 +7,7 @@
             android:authorities="dev.wut.os.tools.test.documents"
             android:exported="true" android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS" />
+        <activity android:name="dev.wut.os.BackupActivity" android:exported="false" />
         <activity android:name="dev.wut.os.FilesActivity" android:exported="false" />
         <activity android:name="dev.wut.os.PerformanceActivity" android:exported="false" />
     </application>

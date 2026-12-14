@@ -1,0 +1,16 @@
+<resources>
+    <string name="backup_title">Back up and restore settings</string>
+    <string name="backup_scope">Move your Home layout, pinned apps, folders, appearance, performance mode, lock preview and Wut Keyboard preferences.</string>
+    <string name="backup_privacy">The file is unencrypted and includes folder names and app identifiers. Save it in a private local folder that survives uninstalling WutOS.</string>
+    <string name="backup_exclusions">Add widgets and choose your default apps and keyboard again on a new installation. The backup excludes permissions, recent apps, update preferences and Wut Browser data.</string>
+    <string name="backup_export">Export settings</string>
+    <string name="backup_import">Import settings</string>
+    <string name="backup_review">Folders in this backup · %1$d\n\nRestoring replaces your current Home layout, folders, appearance, performance mode, lock preview and keyboard preferences. Only use a backup you created. Shortcuts to missing apps stay hidden.</string>
+    <string name="backup_confirm">Replace settings</string>
+    <string name="backup_working">Processing settings…</string>
+    <string name="backup_exported">Saved and verified your backup.</string>
+    <string name="backup_restored">Settings restored. Reopen Wut Keyboard to see the changes.</string>
+    <string name="backup_read_error">Could not read this file as a supported WutOS backup. Your settings are unchanged.</string>
+    <string name="backup_write_error">Could not save and verify your backup. Keep WutOS installed and try a new local file.</string>
+    <string name="backup_apply_error">Could not finish restoring settings. Check available space and review your settings before trying again.</string>
+</resources>

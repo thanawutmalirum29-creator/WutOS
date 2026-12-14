@@ -1,0 +1,10 @@
+<resources>
+    <string name="control_open">เปิดศูนย์ควบคุม Wut</string>
+    <string name="control_level">แบตเตอรี่ %1$d%%</string>
+    <string name="control_title">ศูนย์ควบคุม Wut</string>
+    <string name="control_bluetooth">บลูทูธ</string>
+    <string name="control_brightness">ความสว่าง</string>
+    <string name="control_notifications">การแจ้งเตือน</string>
+    <string name="control_app_notifications">การแจ้งเตือนของ Wut Home</string>
+    <string name="control_hint">Android ดูแลการตั้งค่าอุปกรณ์ ปัดลงจากขอบบนสุดของจอเพื่อดูการแจ้งเตือน</string>
+</resources>

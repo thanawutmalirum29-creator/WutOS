@@ -1,5 +1,9 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
+## APK Edition · PR 11
+
+ตรวจ [สำรองการตั้งค่า](docs/settings-backup.md) และ [แผงควบคุม](docs/control.md) บน AVD โดยใช้ `bash tests/tools/device/run.sh` และ `python3 scripts/smoke.py build/WutOS.apk` ตามลำดับ รัน `bash tests/upgrade/run.sh --device` บน emulator ว่างก่อนติดตั้งแอปอื่นเพื่อทดสอบการเก็บข้อมูลข้ามรุ่น ชุดทดสอบสร้างใหม่จากซอร์สทั้งคู่และใช้ใบรับรองทดสอบเดียวกัน รุ่น 0.1.1 ที่แจกไปแล้วไม่มีปุ่มส่งออก
+
 เริ่มจาก [AGENTS](AGENTS.md), [สถานะพร้อมหลักฐาน](PROJECT_STATE.md), [ปัญหา](KNOWN_ISSUES.md) และ [งานถัดไป](NEXT_TASKS.md) ตรวจสถานะทั้งสองคลังและผล CI ที่ SHA ปัจจุบันก่อนรันงานซ้ำ ดู [ประวัติการทดสอบก่อนรวม PR 4](https://github.com/thanawutmalirum29-creator/WutOS/blob/37fb55aeb3d1db2debd2bf63d8f7ed26b8da7d7c/HANDOFF.md) เมื่อต้องวิเคราะห์บั๊กเดิม
 
 ## ไฟล์เผยแพร่และการลงนาม
