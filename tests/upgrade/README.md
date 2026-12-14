@@ -3,7 +3,7 @@
 Use the SDK and JDK in [BUILD.md](../../BUILD.md). The test reads launcher sources at
 [0.1.1](https://github.com/thanawutmalirum29-creator/WutOS/commit/37fb55aeb3d1db2debd2bf63d8f7ed26b8da7d7c)
 and the current checkout. A shallow clone needs network access for that pinned commit.
-Both APKs and an instrumentation APK are signed in a temporary directory under
+The baseline, current, synthetic successor and instrumentation APKs are signed in a temporary directory under
 `build/` with one isolated test key. The fixture refuses release credentials.
 
 ```bash
@@ -25,3 +25,12 @@ Discard the AVD after a failed test.
 This verifies Android replacement under one signer. The original published
 Developer Preview used a separate test certificate. Its users cannot install this
 build over that download. Stable publication tests its own exact artifacts separately.
+
+The hosted API 35 job additionally checks notification denial, opt-in, the scheduled
+job and duplicate suppression. It creates a temporary copy of the current source
+with a higher patch and versionCode, embeds that test APK in the fixture, and
+exercises the production cache verification, PackageInstaller session and Android
+approval. The host checks the installed digest, launches Update Center in a fresh
+process and verifies the version floor and retained data again. A process death
+alone cannot pass this check. The private cache simulates the downloaded bytes.
+No synthetic release is published and no permanent key is involved.

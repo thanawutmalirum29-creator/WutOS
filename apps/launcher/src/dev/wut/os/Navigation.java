@@ -2,13 +2,14 @@ package dev.wut.os;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.os.Build;
 
 /** Only fixed, user-initiated destinations. Never forward intent data or task identifiers. */
 final class Navigation {
-    static boolean system(Activity host) {
+    static boolean system(Context host) {
         return "wutos_cf_x86_64_phone".equals(Build.PRODUCT)
                 && (host.getApplicationInfo().flags & ApplicationInfo.FLAG_SYSTEM) != 0;
     }

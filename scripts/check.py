@@ -10,7 +10,8 @@ app = Path('apps/launcher')
 manifest = ET.parse(app / 'AndroidManifest.xml')
 ns = '{http://schemas.android.com/apk/res/android}'
 perms = {x.get(ns + 'name').removeprefix('android.permission.') for x in manifest.findall('uses-permission')}
-assert perms == {'ACCESS_NETWORK_STATE', 'USE_BIOMETRIC', 'INTERNET', 'REQUEST_INSTALL_PACKAGES'}, perms
+assert perms == {'ACCESS_NETWORK_STATE', 'USE_BIOMETRIC', 'INTERNET', 'REQUEST_INSTALL_PACKAGES',
+                 'POST_NOTIFICATIONS', 'RECEIVE_BOOT_COMPLETED'}, perms
 application = manifest.find('application')
 assert application.get(ns + 'usesCleartextTraffic') == 'false'
 assert application.get(ns + 'allowBackup') == 'false'

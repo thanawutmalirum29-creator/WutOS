@@ -38,7 +38,7 @@ The first command expects matching [Wut Keyboard](keyboard/README.md) revisions 
 
 By default a test key is created in build/test.p12 and reused in that working directory. For a controlled signing job, provide WUT_KEYSTORE, WUT_ALIAS, WUT_STORE_PASSWORD and WUT_KEY_PASSWORD through protected secrets outside Git. Record the app ID, versionCode, version, certificate SHA-256, APK hash, source SHA and test evidence. Preserve the key across upgrades and increment the code. Never use the test key for stable distribution.
 
-[APK CI](.github/workflows/apk.yml) passes the same signed artifact to a fresh API 35 emulator. Pushes, PRs and manual runs with an empty version use isolated test keys. Wut Update Center ignores prereleases. [Browser compatibility](.github/workflows/browser.yml) and [system checks](.github/workflows/system.yml) run separately.
+[APK CI](.github/workflows/apk.yml) passes the same signed artifact to a fresh API 35 emulator. Pushes, PRs and manual runs with an empty version use isolated test keys. These hosted tests also run the [WutOS migration and self-update suite](tests/upgrade/README.md) on a disposable emulator before the ordinary APK smoke test. Wut Update Center ignores prereleases. [Browser compatibility](.github/workflows/browser.yml) and [system checks](.github/workflows/system.yml) run separately.
 
 ### Publish a stable APK
 

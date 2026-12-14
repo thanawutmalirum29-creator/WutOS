@@ -3,4 +3,5 @@
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36" />
     <application android:allowBackup="false" android:testOnly="true" />
     <instrumentation android:name=".Retention" android:targetPackage="dev.wut.os" />
+    <instrumentation android:name="dev.wut.os.SelfUpdate" android:targetPackage="dev.wut.os" />
 </manifest>

@@ -10,6 +10,12 @@ import android.content.pm.PackageInstaller;
 public final class UpdateResult extends BroadcastReceiver {
     @SuppressWarnings("deprecation")
     @Override public void onReceive(Context context, Intent intent) {
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            UpdateAlerts.cancel(context, UpdatePolicy.App.OS);
+            UpdateJob.restore(context);
+            // Leave the session intact. A new process must verify version, code and signer.
+            return;
+        }
         SharedPreferences prefs = UpdateSource.preferences(context);
         int id = prefs.getInt(UpdateInstall.SESSION, -1);
         if (id < 0 || !UpdateInstall.action(id).equals(intent.getAction())

@@ -47,4 +47,10 @@
     <string name="updates_waiting">Waiting for Android to finish installation…</string>
     <string name="updates_not_installed">Could not confirm the new version. Check the app before retrying.</string>
     <string name="updates_limited">GitHub has limited update checks. Try again after %1$s. Saved downloads are kept.</string>
+    <string name="updates_alerts">Notify me about updates</string>
+    <string name="updates_channel">Stable updates</string>
+    <string name="updates_available">%1$s %2$s is available</string>
+    <string name="updates_review">Review the update in Wut Update Center.</string>
+    <string name="updates_alerts_off">Notifications are off in Android. Automatic checks can still run.</string>
+    <string name="updates_system">Wut Home is built into this system. Update it through System Edition OTA.</string>
 </resources>

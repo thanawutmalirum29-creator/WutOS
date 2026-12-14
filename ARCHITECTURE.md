@@ -7,11 +7,13 @@ The APK uses one SDK-only application, `dev.wut.os`. This keeps the first releas
 | Path in apps/launcher/src/dev/wut/os | Contract |
 | --- | --- |
 | HomeActivity, HomeModel, AppCatalog | Android HOME or LAUNCHER entry. Resolve launchable activities using package visibility. Read the version from PackageManager and show System Edition only on the Wut product with a bundled system package. Load labels and icons off the UI thread, refresh on package changes and save user choices. |
+| ControlCenter, Navigation, RecentsActivity | Share Home and Back routes, update connection status while visible and resolve the bounded private launch list against current apps. System Edition opens the dedicated task screen by explicit intent. |
+| BackupActivity, BackupStore, SettingsBackup | Validate versioned local documents before import and read back exports. Transfer only approved Home, display and keyboard settings. |
 | WidgetSlot, Folders, SettingsActivity | Android widget host with explicit binding, user folders, searchable settings and intents into Android for restricted operations. |
 | Ui, Tide, Motion | Central spacing, colors, vector wallpaper and cancellable motion. System, light, dark and AMOLED choices. Theme changes refresh the foreground surface. Thai resources live in values-th. |
 | WutKeyboard, KeyboardLayout, KeyboardStandard | Android InputMethodService protected by BIND_INPUT_METHOD. Use the current editor connection for insertion, cursor and clipboard actions. No typed history or network code. |
 | FilesActivity, SafStorage, PerformanceActivity | Storage Access Framework selections and provider operations. Large folders use a cancellable background search with bounded results. Measure available counters and per-frame deadlines only while visible. Performance choices tune Home's caches and sampling. [Limits and counters](docs/tools.md) |
-| Browser, UpdateActivity, UpdateSource, UpdateJob, UpdatePolicy, UpdateInstall, UpdateResult | Resolve the external app, bind the visible release and installed package to each choice, schedule optional work, resume downloads on a validated network, validate APK identity and confirm actual installation. [Trust model](docs/update.md) |
+| Browser, UpdateActivity, UpdateSource, UpdateJob, UpdateAlerts, UpdatePolicy, UpdateInstall, UpdateResult | Resolve the external app, bind the visible release and installed package to each choice, schedule optional work, resume downloads on a validated network, validate APK identity and confirm actual installation. [Trust model](docs/update.md) |
 
 ## Shared Wut Keyboard
 

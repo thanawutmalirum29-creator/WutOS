@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fresh emulators only. Build both versions under one throwaway signer, with no release inputs.
+# Fresh emulators only. Build local versions under one throwaway signer, with no release inputs.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 [[ $# == 1 && ( $1 == --build-only || $1 == --device ) ]] || {
@@ -44,10 +44,40 @@ export WUT_STORE_PASSWORD=android WUT_KEY_PASSWORD=android
 bash "$tmp/current/scripts/build.sh"
 old="$tmp/previous/build/WutOS.apk"
 new="$tmp/current/build/WutOS.apk"
+# Generate a local test successor with a higher patch and code. Never publish it.
+mkdir -p "$tmp"/{assets,next/apps,next/scripts,gen,target-classes}
+cp -R apps/launcher "$tmp/next/apps/"
+cp scripts/build.sh "$tmp/next/scripts/"
+python3 - "$tmp/next/apps/launcher/AndroidManifest.xml" <<'PYTHON'
+from pathlib import Path
+import sys
+import xml.etree.ElementTree as ET
+path = Path(sys.argv[1])
+tree = ET.parse(path)
+root = tree.getroot()
+namespace = 'http://schemas.android.com/apk/res/android'
+ET.register_namespace('android', namespace)
+code = '{' + namespace + '}versionCode'
+name = '{' + namespace + '}versionName'
+major, minor, patch = root.get(name).split('.')
+root.set(name, f"{major}.{minor}.{int(patch) + 1}")
+root.set(code, str(int(root.get(code)) + 1))
+tree.write(path, encoding='utf-8')
+PYTHON
+bash "$tmp/next/scripts/build.sh"
+next="$tmp/assets/next.apk"
+cp "$tmp/next/build/WutOS.apk" "$next"
+# Compile against target classes but include only instrumentation bytecode in the test dex.
+"$bt/aapt2" compile --dir apps/launcher/res -o "$tmp/res.zip"
+"$bt/aapt2" link -I "$api" --manifest apps/launcher/AndroidManifest.xml \
+    --java "$tmp/gen" -o "$tmp/resources.apk" "$tmp/res.zip"
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$api" \
+    -classpath "$bt/core-lambda-stubs.jar" -d "$tmp/target-classes" \
+    apps/launcher/src/dev/wut/os/*.java "$tmp/gen/dev/wut/os/R.java"
 testapk="$tmp/fixture.apk"
-"$bt/aapt2" link -I "$api" --manifest tests/upgrade/AndroidManifest.xml -o "$tmp/test.apk"
+"$bt/aapt2" link -I "$api" --manifest tests/upgrade/AndroidManifest.xml -A "$tmp/assets" -o "$tmp/test.apk"
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:all,-options -bootclasspath "$api" \
-    -classpath "$bt/core-lambda-stubs.jar" -d "$tmp/classes" tests/upgrade/Retention.java
+    -classpath "$bt/core-lambda-stubs.jar:$tmp/target-classes" -d "$tmp/classes" tests/upgrade/*.java
 jar cf "$tmp/classes.jar" -C "$tmp/classes" .
 "$bt/d8" --min-api 26 --lib "$api" --output "$tmp" "$tmp/classes.jar"
 (cd "$tmp" && zip -q -X test.apk classes.dex)
@@ -58,7 +88,7 @@ certificate() {
     "$bt/apksigner" verify --print-certs "$1" | awk '/^Signer #[0-9]+ certificate SHA-256 digest:/ {print $NF}'
 }
 signer=$(certificate "$old")
-[[ $signer =~ ^[a-f0-9]{64}$ && $(certificate "$new") == "$signer" && $(certificate "$testapk") == "$signer" ]]
+[[ $signer =~ ^[a-f0-9]{64}$ && $(certificate "$new") == "$signer" && $(certificate "$next") == "$signer" && $(certificate "$testapk") == "$signer" ]]
 echo "Same isolated test signer for $baseline and current launcher: $signer"
 if [[ $1 == --build-only ]]; then exit 0; fi
 
@@ -110,5 +140,21 @@ exercise verify Retained
 # On failure leave the disposable emulator intact for diagnosis.
 verify_bytes "$fixture" "$testapk"
 verify_bytes "$target" "$new"
+if [[ ${GITHUB_ACTIONS:-} == true && ${RUNNER_ENVIRONMENT:-} == github-hosted ]]; then
+    self_check() {
+        "$adb" shell am instrument -w -r -e phase "$1" "$fixture/dev.wut.os.SelfUpdate" | tee "$tmp/result"
+        grep -Fq "Self-update $1 passed" "$tmp/result"
+        grep -Fq 'INSTRUMENTATION_CODE: -1' "$tmp/result"
+    }
+    self_check denied
+    "$adb" shell pm grant "$target" android.permission.POST_NOTIFICATIONS
+    self_check allowed
+    PYTHONPATH=scripts python3 tests/upgrade/approve.py "$next"
+    verify_bytes "$target" "$next"
+    self_check confirm
+    exercise verify Retained
+    verify_bytes "$fixture" "$testapk"
+    verify_bytes "$target" "$next"
+fi
 "$adb" uninstall "$fixture"
 "$adb" uninstall "$target"

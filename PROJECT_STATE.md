@@ -1,5 +1,9 @@
 # สถานะโครงการ · 14 ธันวาคม 2026
 
+## ตรวจการติดตั้งทับใน Android 15 และการแจ้งเตือน
+
+[APK CI ที่ 9f05d7b](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49269452601/job/151584231090) ผ่าน Android คืน INSTALL_FAILED_UPDATE_INCOMPATIBLE เมื่อกุญแจต่างกัน ตรวจข้อมูล 0.1.1 หลังถูกปฏิเสธแล้วจึงติดตั้งทับเป็น 0.2.0 ด้วยกุญแจทดสอบเดียวกัน ตรวจไฟล์ส่วนตัว โฟลเดอร์ไทย dock คีย์บอร์ด การตั้งค่า UID และ firstInstallTime ผ่านทั้งสองรอบ เพิ่มการทดสอบการแจ้งเตือนและ Android PackageInstaller สำหรับตัวแอปเองด้วยรุ่นถัดไปจำลอง ตรวจ build-only ของชุดทดสอบและ scripts/verify.sh แล้ว ต้องดูผล CI บน Android ของ HEAD ใหม่แยกต่างหาก
+
 เพิ่ม [Wut Recents และแผงควบคุม](docs/control.md) ที่ Home และหน้ารอง ใช้ TMPDIR=/dev/shm bash scripts/verify.sh ผ่าน SDK 36 และ lint 0 errors 4 warnings เดิม ตรวจภาพงาน Browser ที่ 393d64b และ 9f05d7b พบว่ายังค้างที่ปุ่มดาวน์โหลดและหน้าว่างตามลำดับ เพิ่มการรอให้ Android ประมวลผลการติดตั้งและแสดง Home ครบก่อนแตะ ยังต้องตรวจผลรวมใน CI
 
 ตรวจ [APK](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653) และ [Browser](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897629) ที่ c6399b2 ผ่านบน API 35 รวมแผงควบคุม สำรองการตั้งค่าและคืน IME [log เดิม](https://github.com/thanawutmalirum29-creator/WutOS/actions/runs/49266897653/job/151575468274) ยืนยัน Seeded ที่ 0.1.1 (2) และ Retained ที่ 0.2.0 (3) จาก smoke.py ย้ายการเรียกไปยัง workflow บิลด์ทดสอบเพียงจุดเดียว และเพิ่มการตรวจข้อมูลหลัง Android ปฏิเสธกุญแจต่างกัน ตรวจ GitHub พบ Environments 0 และอ่านชื่อ Secrets และ Variables ไม่ได้ (403) ไม่สร้างกุญแจใหม่

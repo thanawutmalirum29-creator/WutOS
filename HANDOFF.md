@@ -1,5 +1,7 @@
 # ส่งต่องาน · 14 ธันวาคม 2026
 
+ตรวจงาน android ที่ HEAD ใหม่ก่อนรันซ้ำ ค้นหา Self-update denied, allowed, confirm และ Retained ใน [ขั้นตอนติดตั้งทับ](tests/upgrade/README.md) รุ่นถัดไปสร้างในพื้นที่ทดสอบเท่านั้น การออก Stable ยังรอเจ้าของตรวจและสำรองกุญแจ จากนั้นตั้งค่า Environment ตาม [คู่มือ](docs/signing.md)
+
 เริ่มจากผล APK Edition ของ HEAD ล่าสุด ตรวจว่ามีทั้ง Seeded และ Retained ใน log งาน android ก่อนนับผลติดตั้งทับ [รายละเอียด](tests/upgrade/README.md) ตรวจ check_recents ใน scripts/smoke.py หลังรวม UI กับ HomeModel.History และทดสอบการแจ้งเตือนต่อ
 
 ## APK Edition · PR 11
