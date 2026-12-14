@@ -1,6 +1,6 @@
 # Changes
 
-## 0.1.1 · development, build 2
+## 0.1.1 · [APK Edition developer preview 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.1-dev.1), build 2
 
 - Added optional AOD after preview Sleep. Wake cancels pending transitions. An expired preview returns to Sleep, including after a pause.
 - Cancel held keyboard actions on multi-touch and input changes. Added a separate Android editor fixture for Thai, English, delete repeat, protected fields and IME restoration.

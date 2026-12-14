@@ -13,9 +13,9 @@ WutOS พัฒนาโดย Wut มีสองสายงาน **APK Editi
 
 ## ดาวน์โหลดรุ่นทดสอบ
 
-[WutOS 0.1.0 Alpha 1 สำหรับ Android 8 ขึ้นไป](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.0-alpha.1) · [ดาวน์โหลด APK ขนาด 166,489 ไบต์](https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.0-alpha.1/WutOS.apk) · [ไฟล์ SHA-256](https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.0-alpha.1/WutOS.apk.sha256)
+[WutOS 0.1.1 APK Edition · Developer Preview 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.1-dev.1) · [ดาวน์โหลด APK ขนาด 170,585 ไบต์](https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.1-dev.1/WutOS.apk) · [ไฟล์ SHA-256](https://github.com/thanawutmalirum29-creator/WutOS/releases/download/v0.1.1-dev.1/WutOS.apk.sha256)
 
-รุ่นนี้ใช้กุญแจเฉพาะบิลด์สำหรับเครื่องทดสอบ แอปที่ลงนามด้วยกุญแจอื่นจะติดตั้งทับไม่ได้ ตรวจ [หลักฐานการเผยแพร่](PROJECT_STATE.md) ก่อนใช้งาน
+Android 8 ขึ้นไป เลขบิลด์ 2 ใช้กุญแจทดสอบต่างจาก [Alpha 1](https://github.com/thanawutmalirum29-creator/WutOS/releases/tag/v0.1.0-alpha.1) และรุ่น Stable ในอนาคต **ติดตั้งทับข้ามกุญแจไม่ได้** ใช้เครื่องทดสอบที่ว่าง หากต้องถอน WutOS ให้เปลี่ยน Home และแป้นพิมพ์กลับก่อน ข้อมูลภายใน WutOS จะหาย ไม่ต้องถอน Wut Browser ดู [หลักฐาน](PROJECT_STATE.md) และ [การลงนามรุ่นถัดไป](docs/signing.md)
 
 ## เริ่มทดสอบ APK Edition
 

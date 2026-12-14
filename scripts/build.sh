@@ -20,6 +20,11 @@ jar cf "$stage/classes.jar" -C "$stage/classes" .
 "$bt/d8" --min-api 26 --lib "$android" --output "$stage" "$stage/classes.jar"
 (cd "$stage"; zip -q -X package.apk classes.dex)
 "$bt/zipalign" -f -p 4 "$stage/package.apk" "$stage/aligned.apk"
+if [[ ${WUT_UNSIGNED_ONLY:-false} == true ]]; then
+    # Protected releases sign on a fresh runner, after host tests and lint.
+    mv "$stage/aligned.apk" build/unsigned.apk
+    exit 0
+fi
 if [[ -n "${WUT_KEYSTORE:-}" ]]; then
     : "${WUT_ALIAS:?}" "${WUT_STORE_PASSWORD:?}" "${WUT_KEY_PASSWORD:?}"
 else
