@@ -68,6 +68,7 @@
     <string name="widget_none">No widgets available on this device.</string>
     <string name="browser_get">Get Wut Browser</string>
     <string name="browser_default">Choose default browser</string>
+    <string name="browser_webview">Android has no active WebView provider. Enable or update Android System WebView in Android settings, then reopen Wut Browser.</string>
     <string name="browser_hint">Web links need a Wut Browser release that supports the Android browser role. Check the Update Center for new versions.</string>
     <string-array name="wallpapers">
         <item>Lagoon</item>

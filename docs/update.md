@@ -45,3 +45,11 @@ WUT_TEST_BROWSER_DIR=build/browser-qa bash tests/tools/device/run.sh
 ```
 
 The Browser compatibility workflow also runs this on PR and manual checks. Scheduled checks verify the release on the host. A successful fixture test leaves live GitHub access from Android, interrupted transfer and interactive installation to the separate end-to-end scenario above.
+
+## Stable 0.2.0
+
+The verifier also accepted [0.2.0](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0) on 2026-12-14. The signed APK has version code 11, 14,152,442 bytes, the same certificate and SHA-256 `d87b736c618b6b1652d6395db251668ebe73468d29fdc29a8b4c0a6ac3094517`. Its manifest still lacks the general link filter. Check role support again after a signed release containing the browser integration ships.
+
+The Home shortcut checks the upstream signer's identity and Android's active WebView provider before opening Wut Browser. A system image may contain a WebView APK without selecting a valid implementation. In that case Home explains how to open Android settings. Home never enables a provider, disables checks or installs a replacement engine.
+
+To reproduce the startup check, use a fresh English Google APIs 35 AVD with an active WebView. From the repo root, run `bash scripts/build.sh`, then `python3 scripts/browser-release.py --output build/WutBrowser.apk >build/browser.json` and `python3 scripts/browser-smoke.py`. This installs both packages, compares the installed browser version with the verified release, taps the Home shortcut, checks the foreground app and event log, takes a screenshot and returns Home. Use disposable devices only.

@@ -30,11 +30,32 @@ public final class Browser {
         return launcher(context) != null;
     }
 
+    // A WebView APK can be present while Android has no active provider. The official
+    // browser needs the provider for startup. This query does not initialize a WebView.
+    private static boolean ready(Activity activity) {
+        if (!UpdatePolicy.trusted(UpdatePolicy.App.BROWSER,
+                UpdateInstall.current(activity, UpdatePolicy.App.BROWSER))) {
+            UpdateActivity.browser(activity);
+            return false;
+        }
+        try {
+            if (android.webkit.WebView.getCurrentWebViewPackage() != null) return true;
+        } catch (RuntimeException unavailable) {
+            // An unavailable provider must not take down Home.
+        }
+        new android.app.AlertDialog.Builder(activity).setTitle(R.string.tools_browser)
+                .setMessage(R.string.browser_webview)
+                .setPositiveButton(R.string.updates_settings, (d, i) -> SettingsActivity.open(activity,
+                        new Intent(android.provider.Settings.ACTION_APPLICATION_SETTINGS)))
+                .setNegativeButton(R.string.cancel, null).show();
+        return false;
+    }
+
     public static void open(Activity activity) {
         try {
             Intent intent = launcher(activity);
             if (intent != null) {
-                activity.startActivity(intent);
+                if (ready(activity)) activity.startActivity(intent);
                 return;
             }
         } catch (android.content.ActivityNotFoundException | SecurityException ignored) {
@@ -45,6 +66,7 @@ public final class Browser {
 
     public static void chooseDefault(Activity activity) {
         if (!available(activity)) { UpdateActivity.browser(activity); return; }
+        if (!ready(activity)) return;
         Intent probe = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://example.org/"))
                 .addCategory(Intent.CATEGORY_BROWSABLE).setPackage(PACKAGE);
         if (activity.getPackageManager().resolveActivity(probe, android.content.pm.PackageManager.MATCH_DEFAULT_ONLY) == null) {

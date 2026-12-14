@@ -8,6 +8,8 @@
 - Wut Browser ใช้ [feat/wut-keyboard-standard → main](https://github.com/thanawutmalirum29-creator/Wut-Browser/pull/25) เพิ่มการรับลิงก์ http/https และการขอสิทธิ์ default ผ่าน Android ผังกลาง Wut Keyboard 1.0.0 อ้างอิงแป้นเดิมที่ c6ac4e9 รักษาการแก้ไขใน 0.1.9 ตรวจร่วมกับงาน 0.2.0 ของต้นทางก่อนส่งต่อ ดู [ขั้นตอนเผยแพร่ต้นทาง](https://github.com/thanawutmalirum29-creator/Wut-Browser/blob/main/docs/RELEASE_PIPELINE.md) โดยเฉพาะกรณีมี draft หรือรอ recovery ของ SHA อื่น
 - แก้ผังและเวลาที่ [standard.json](keyboard/standard.json) เพิ่มเลขรุ่นแล้วใช้ [generate.py](keyboard/README.md) สร้าง bindings ทั้ง IME, Compose และ JS ส่วนการวาดและการติดต่อ editor เป็นหน้าที่ของแต่ละแพลตฟอร์ม ห้ามแก้เฉพาะไฟล์ที่สร้างขึ้นหรือคัดลอก Browser มาเก็บเอง
 
+รุ่นต้นทาง 0.2.0 ออกแล้วบน [GitHub Releases](https://github.com/thanawutmalirum29-creator/Wut-Browser/releases/tag/v0.2.0) ตัวตรวจอิสระยืนยัน code 11 กับลายเซ็นเดิม ตรวจการเปิด Browser บน AVD ที่มี WebView พร้อมใช้ด้วย scripts/browser-smoke.py และตรวจข้อความเมื่อไม่มี provider แยกกัน อย่านับการเรียก activity เพียงอย่างเดียวเป็นการเริ่มแอปสำเร็จ
+
 ## ตรวจซ้ำจาก WutOS
 
 ```bash

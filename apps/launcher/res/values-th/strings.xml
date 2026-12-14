@@ -68,6 +68,7 @@
     <string name="widget_none">ไม่มีวิดเจ็ตในอุปกรณ์นี้</string>
     <string name="browser_get">รับ Wut Browser</string>
     <string name="browser_default">เลือกเบราว์เซอร์เริ่มต้น</string>
+    <string name="browser_webview">Android ยังไม่มี WebView ที่พร้อมใช้ โปรดเปิดใช้หรืออัปเดต Android System WebView ในการตั้งค่า Android แล้วเปิด Wut Browser อีกครั้ง</string>
     <string name="browser_hint">การเปิดลิงก์ต้องใช้ Wut Browser รุ่นที่รองรับเบราว์เซอร์เริ่มต้นของ Android ตรวจสอบรุ่นใหม่ได้ที่ศูนย์อัปเดต</string>
     <string-array name="wallpapers">
         <item>ลากูน</item>
